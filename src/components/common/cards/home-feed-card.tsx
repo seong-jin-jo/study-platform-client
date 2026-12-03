@@ -234,7 +234,7 @@ export function HomeFeedCommunityPostCard({
               scroll={false}
               aria-label={`${data.authorName} 프로필 보기`}
               data-testid="home-feed-author-link"
-              className="flex min-w-0 items-center gap-75 rounded-50 underline decoration-transparent underline-offset-4 transition-colors hover:decoration-current focus-visible:outline-none focus-visible:decoration-current"
+              className="-my-150 flex min-h-550 min-w-0 items-center gap-75 rounded-50 underline decoration-transparent underline-offset-4 transition-colors hover:decoration-current focus-visible:outline-none focus-visible:decoration-current"
             >
               <AuthorAvatar
                 name={data.authorName}
