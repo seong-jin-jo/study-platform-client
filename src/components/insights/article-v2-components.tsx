@@ -212,7 +212,7 @@ export function ArticleTopActions({
         // 그대로 "도움됐어요"를 보여준다.
         aria-label="상단 도움됐어요"
         className={cn(
-          'font-designer-12b inline-flex items-center gap-50 border px-125 py-75',
+          'font-designer-12b inline-flex min-h-550 items-center gap-50 border px-125 py-75',
           personalInteraction?.helpfulByMe
             ? 'data-[state=on]:border-border-brand data-[state=on]:bg-background-accent-rose-subtle data-[state=on]:text-text-brand'
             : 'data-[state=off]:border-border-subtle data-[state=off]:bg-background-default data-[state=off]:text-text-subtle',
@@ -1099,7 +1099,7 @@ export function SectionFeedback({
       <form onSubmit={handleCommentSubmit} className="mt-150">
         <label
           htmlFor={commentInputId}
-          className="font-designer-12b mb-50 block text-text-subtlest"
+          className="font-designer-12b -mt-150 -mb-100 flex min-h-550 items-center text-text-subtlest"
         >
           한 줄 남기기
         </label>

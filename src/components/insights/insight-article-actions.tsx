@@ -301,7 +301,7 @@ export default function InsightArticleActions({
             size="sm"
             variant="round"
             className={cn(
-              'font-designer-12b inline-flex items-center gap-50 rounded-200 border px-125 py-75',
+              'font-designer-12b inline-flex min-h-550 items-center gap-50 rounded-200 border px-125 py-75',
               personalArticleInteraction?.helpfulByMe
                 ? 'data-[state=on]:border-border-brand data-[state=on]:bg-background-accent-rose-subtle data-[state=on]:text-text-brand'
                 : 'data-[state=off]:border-border-subtle data-[state=off]:bg-background-default data-[state=off]:text-text-subtle',

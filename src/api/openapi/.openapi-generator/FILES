@@ -63,6 +63,7 @@ api/growth-hall-of-fame-admin-api.ts
 api/growth-hall-of-fame-api.ts
 api/growth-one-to-one-study-api.ts
 api/home-feed-api.ts
+api/home-news-api.ts
 api/insight-article-access-controller-api.ts
 api/insight-article-access-v2-controller-api.ts
 api/insight-reading-budget-api.ts
@@ -379,6 +380,7 @@ docs/BaseResponseMyOneToOneInquiryCreateResponse.md
 docs/BaseResponseMyOneToOneInquiryDetailResponse.md
 docs/BaseResponseMyOneToOneInquiryDraftResponse.md
 docs/BaseResponseMyOneToOneInquiryListResponse.md
+docs/BaseResponseNewsHomeResponse.md
 docs/BaseResponseNotificationSettingResponse.md
 docs/BaseResponseObject.md
 docs/BaseResponseOpenAlertSubscriptionResponse.md
@@ -437,6 +439,7 @@ docs/BuilderFeedUpdateRequest.md
 docs/BuilderFeedUpdateResponse.md
 docs/BulkUpdateMemberRoleRequestDto.md
 docs/BulkUpdateMemberStatusRequestDto.md
+docs/Bundle.md
 docs/ButtonDto.md
 docs/ByInterest.md
 docs/CalendarDayStatus.md
@@ -710,6 +713,7 @@ docs/HistoryItem.md
 docs/HomeDiscoveryFeedResponse.md
 docs/HomeFeedApi.md
 docs/HomeFeedResponse.md
+docs/HomeNewsApi.md
 docs/HomeworkContentDto.md
 docs/HomeworkDetailResponseDto.md
 docs/HomeworkEditRequest.md
@@ -872,6 +876,7 @@ docs/MissionResponse.md
 docs/MissionResponseDto.md
 docs/MissionUpdateRequest.md
 docs/MonthlyCalendarResponse.md
+docs/More.md
 docs/MyAccountWithdrawalApi.md
 docs/MyAccountWithdrawalRequest.md
 docs/MyAccountWithdrawalResponse.md
@@ -922,6 +927,7 @@ docs/MyQnaSchema.md
 docs/MyQnaStatsResponse.md
 docs/MyRoom.md
 docs/NewMembersWeek.md
+docs/NewsHomeResponse.md
 docs/NicknameAvailabilityResponse.md
 docs/NicknameAvailabilityResponseDto.md
 docs/NoContentResponse.md
@@ -1423,6 +1429,7 @@ models/base-response-my-one-to-one-inquiry-create-response.ts
 models/base-response-my-one-to-one-inquiry-detail-response.ts
 models/base-response-my-one-to-one-inquiry-draft-response.ts
 models/base-response-my-one-to-one-inquiry-list-response.ts
+models/base-response-news-home-response.ts
 models/base-response-notification-setting-response.ts
 models/base-response-object.ts
 models/base-response-open-alert-subscription-response.ts
@@ -1481,6 +1488,7 @@ models/builder-feed-update-request.ts
 models/builder-feed-update-response.ts
 models/bulk-update-member-role-request-dto.ts
 models/bulk-update-member-status-request-dto.ts
+models/bundle.ts
 models/button-dto.ts
 models/by-interest.ts
 models/calendar-day-status.ts
@@ -1851,6 +1859,7 @@ models/mission-response-dto.ts
 models/mission-response.ts
 models/mission-update-request.ts
 models/monthly-calendar-response.ts
+models/more.ts
 models/mvpteam-response.ts
 models/my-account-withdrawal-request.ts
 models/my-account-withdrawal-response.ts
@@ -1895,6 +1904,7 @@ models/my-qna-schema.ts
 models/my-qna-stats-response.ts
 models/my-room.ts
 models/new-members-week.ts
+models/news-home-response.ts
 models/nickname-availability-response-dto.ts
 models/nickname-availability-response.ts
 models/no-content-response.ts

@@ -75,6 +75,7 @@ export * from './api/growth-hall-of-fame-api';
 export * from './api/growth-hall-of-fame-admin-api';
 export * from './api/growth-one-to-one-study-api';
 export * from './api/home-feed-api';
+export * from './api/home-news-api';
 export * from './api/insight-article-access-controller-api';
 export * from './api/insight-article-access-v2-controller-api';
 export * from './api/insight-reading-budget-api';

@@ -120,7 +120,7 @@ export default function HeaderUserDropdown({
   return (
     <>
       <DropdownMenu open={open} onOpenChange={setOpen}>
-        <DropdownMenuTrigger className="focus:outline-none">
+        <DropdownMenuTrigger className="flex min-h-550 items-center focus:outline-none">
           <div className="flex items-center gap-100">
             <UserAvatar
               image={userImg}

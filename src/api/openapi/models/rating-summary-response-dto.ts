@@ -15,11 +15,11 @@
 
 
 /**
- * í‰ì  ì§‘ê³„
+ * í‰ì  ì§‘ê³„
  */
 export interface RatingSummaryResponseDto {
     /**
-     * í‰ê·  í‰ì 
+     * í‰ê·  í‰ì 
      */
     'average'?: number;
 }

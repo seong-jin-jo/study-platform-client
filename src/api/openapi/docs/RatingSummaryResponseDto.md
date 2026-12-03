@@ -1,12 +1,12 @@
 # RatingSummaryResponseDto
 
-í‰ì  ì§‘ê³„
+í‰ì  ì§‘ê³„
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**average** | **number** | í‰ê·  í‰ì  | [optional] [default to undefined]
+**average** | **number** | í‰ê·  í‰ì  | [optional] [default to undefined]
 
 ## Example
 

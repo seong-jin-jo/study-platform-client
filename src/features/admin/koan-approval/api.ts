@@ -43,45 +43,43 @@ const QUEUE_STATUSES: KoanStatus[] = ['REVIEW_PENDING', 'QUEUED'];
 
 export const KOAN_PAGE_SIZE = 20;
 
-export type KoanConsoleList = {
+export type KoanPublishedPage = {
   items: PendingKoan[];
-  /** 아직 못 불러온 게시 화두가 남아 있으면 true. 콘솔이 "더 보기"를 띄운다. */
-  hasMorePublished: boolean;
+  totalPages: number;
 };
 
 /**
- * 검토 대기와 예약은 처리해야 할 큐 전체를, 게시 화두는 최신순 한 페이지씩 부른다.
- * 백엔드가 PUBLISHED 를 published_at DESC 로 주기 때문에 방금 게시한 건은 항상 첫 페이지에
- * 있고, 그보다 오래된 정정 대상은 publishedPage 를 올려 이어 부른다. 고정 page=0 한 장만
- * 부르면 게시 화두가 21건이 되는 순간 정정 진입점(FR-005)이 통째로 막힌다.
+ * 검토 대기와 예약은 처리해야 할 큐라 전체를 부른다. 게시 화두는 부르지 않는다.
+ * 콘솔이 이미 불러 둔 게시 화두를 상태에 들고 있다가 여기에 이어 붙인다.
  */
-export async function getPendingKoans(
-  publishedPage = 0,
-): Promise<KoanConsoleList> {
-  const [queues, published] = await Promise.all([
-    Promise.all(
-      QUEUE_STATUSES.map((status) =>
-        axiosInstance.get<Envelope<KoanPage>>(
-          `admin/koans?status=${status}&page=0&size=${KOAN_PAGE_SIZE}`,
-        ),
+export async function getKoanQueues(): Promise<PendingKoan[]> {
+  const queues = await Promise.all(
+    QUEUE_STATUSES.map((status) =>
+      axiosInstance.get<Envelope<KoanPage>>(
+        `admin/koans?status=${status}&page=0&size=${KOAN_PAGE_SIZE}`,
       ),
     ),
-    Promise.all(
-      Array.from({ length: publishedPage + 1 }, (_, page) =>
-        axiosInstance.get<Envelope<KoanPage>>(
-          `admin/koans?status=PUBLISHED&page=${page}&size=${KOAN_PAGE_SIZE}`,
-        ),
-      ),
-    ),
-  ]);
-  const publishedPages = published.map((response) => response.data.data);
-  const lastPublishedPage = publishedPages[publishedPages.length - 1];
+  );
+  return queues.flatMap((response) => response.data.data.items);
+}
+
+/**
+ * 게시 화두는 최신순 한 페이지만 부른다. 백엔드가 PUBLISHED 를 published_at DESC 로 주기 때문에
+ * 방금 게시한 건은 항상 0페이지에 있고, 그보다 오래된 정정 대상은 페이지를 올려 이어 부른다.
+ *
+ * <p>예전에는 "더 보기"를 N번 누른 상태에서 승인이나 반려를 하면 목록 새로고침이 0페이지부터
+ * N페이지까지 N+1번을 다시 불렀다. 요청이 클릭 수만큼 늘어나는 구조라, 이제는 콘솔이 이미 받은
+ * 페이지를 상태에 유지하고 증분만 부른다.
+ */
+export async function getPublishedKoanPage(
+  page: number,
+): Promise<KoanPublishedPage> {
+  const response = await axiosInstance.get<Envelope<KoanPage>>(
+    `admin/koans?status=PUBLISHED&page=${page}&size=${KOAN_PAGE_SIZE}`,
+  );
   return {
-    items: [
-      ...queues.flatMap((response) => response.data.data.items),
-      ...publishedPages.flatMap((page) => page.items),
-    ],
-    hasMorePublished: publishedPage + 1 < (lastPublishedPage?.totalPages ?? 0),
+    items: response.data.data.items,
+    totalPages: response.data.data.totalPages,
   };
 }
 

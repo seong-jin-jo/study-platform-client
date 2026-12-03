@@ -16,9 +16,11 @@ import {
   layoutIslandNodes,
   SCATTER_HORIZON_PAD,
 } from '@/app/(service)/insights/ui/sprint8-v10-island-layout';
+import AdSlot from '@/components/common/ad-slot';
 import { cn } from '@/components/common/ui/(shadcn)/lib/utils';
 import Button from '@/components/common/ui/button';
 import { formatIslandMapLabel } from '@/components/insights/insight-island-map-label';
+import { formatIslandTourLabel } from '@/components/insights/insight-island-labels';
 import { useAuth } from '@/features/auth/model/use-auth';
 import { useCommunityRoomHubQuery } from '@/hooks/queries/community/use-community-room-hub-query';
 import { useInsightMapQuery } from '@/hooks/queries/insights/use-insight-worldmap-query';
@@ -751,6 +753,10 @@ export default function InsightLearningMap({
         </div>
       </section>
 
+      <div className="mx-auto w-full max-w-insight-ad px-200 pt-100 sm:px-250 lg:px-0">
+        <AdSlot placement="insights" />
+      </div>
+
       {today ? (
         <section className={styles.heroKoan} aria-labelledby="today-koan-title">
           <div className={styles.heroKicker}>오늘의 화두</div>
@@ -772,7 +778,7 @@ export default function InsightLearningMap({
                 href={`/insights/land/${hereIsland.slug}`}
                 className={styles.heroSecondary}
               >
-                {hereIsland.name} 섬 둘러보기
+                {formatIslandTourLabel(hereIsland.name)}
               </Link>
             )}
           </div>

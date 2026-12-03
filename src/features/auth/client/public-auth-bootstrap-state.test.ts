@@ -178,4 +178,63 @@ describe('public document auth bootstrap', () => {
     );
     expect(refresh).toHaveBeenCalledOnce();
   });
+
+  it('case 5 (REG-05 2차): server hint says no refresh_token cookie exists on a genuinely first visit, so no probe fires at all', async () => {
+    // 이게 이번 결함의 본체다: 마커도 없고(진짜 첫 방문) accessToken 도
+    // 없는데, shouldSkipRefreshProbe 만으로는 refresh 프로브를 막지
+    // 못했다(마커가 아직 안 찍혔으므로). 서버가 이 요청에 refresh_token
+    // 쿠키가 없다고 명시적으로 알려주면(hasRefreshTokenHint === false)
+    // 네트워크 프로브 자체를 생략해야 한다.
+    const refresh = vi.fn();
+    const markConfirmedAnonymous = vi.fn();
+    const bootstrap = createSingleFlightPublicAuthBootstrap(
+      () => undefined,
+      refresh,
+      () => false, // confirmed-anonymous 마커 없음(진짜 첫 방문)
+      markConfirmedAnonymous,
+    );
+
+    await expect(bootstrap(false)).resolves.toBe(
+      PUBLIC_AUTH_BOOTSTRAP_STATES.ANONYMOUS,
+    );
+    expect(refresh).not.toHaveBeenCalled();
+    // 프로브 자체를 안 쳤으므로 "실패를 확인했다"는 마커도 남기지 않는다.
+    // 다음 방문에서 서버가 다시 실시간으로 판단하면 되고, 이 마커는
+    // "refresh 를 쳐봤고 무효였다"만 의미해야 한다.
+    expect(markConfirmedAnonymous).not.toHaveBeenCalled();
+  });
+
+  it('case 6 (REG-05 2차): server hint says a refresh_token cookie exists, so the existing probe path still runs and a real login survives', async () => {
+    // 힌트가 true(또는 undefined = 모름)면 기존 동작을 그대로 보존해야
+    // 한다 — 로그인 사용자의 갱신이 이 변경으로 깨지면 안 된다.
+    const refresh = vi.fn().mockResolvedValue({
+      state: CLIENT_AUTH_SESSION_REFRESH_RESULT_STATES.SUCCESS,
+    });
+    const bootstrap = createSingleFlightPublicAuthBootstrap(
+      () => undefined,
+      refresh,
+      () => false,
+    );
+
+    await expect(bootstrap(true)).resolves.toBe(
+      PUBLIC_AUTH_BOOTSTRAP_STATES.AUTHENTICATED,
+    );
+    expect(refresh).toHaveBeenCalledOnce();
+  });
+
+  it('case 7 (REG-05 2차): no hint passed (undefined) falls back to the pre-existing conservative probe, unchanged', async () => {
+    const refresh = vi.fn().mockResolvedValue({
+      state: CLIENT_AUTH_SESSION_REFRESH_RESULT_STATES.SUCCESS,
+    });
+    const bootstrap = createSingleFlightPublicAuthBootstrap(
+      () => undefined,
+      refresh,
+      () => false,
+    );
+
+    await expect(bootstrap()).resolves.toBe(
+      PUBLIC_AUTH_BOOTSTRAP_STATES.AUTHENTICATED,
+    );
+    expect(refresh).toHaveBeenCalledOnce();
+  });
 });

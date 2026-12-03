@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { act, createElement, type ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
+import HomeFeedHero from '@/components/home/home-feed-hero';
 import {
   GuestHomeFeedBody,
   HomeFeedBody,
@@ -55,6 +56,14 @@ vi.mock('@/features/auth/model/use-auth', () => ({
 vi.mock('@/hooks/queries/retention/use-retention-queries', () => ({
   useHomeFeedQuery: vi.fn(),
   useUnifiedSearchQuery: vi.fn(),
+}));
+vi.mock('@/hooks/queries/news/use-home-news-query', () => ({
+  useHomeNewsQuery: () => ({
+    data: { available: false },
+    isPending: false,
+    isError: false,
+    refetch: vi.fn(),
+  }),
 }));
 
 const createPost = (postId: number, title: string) => ({
@@ -123,6 +132,32 @@ const memberFeed: HomeFeedData = {
     sort: 'NEW',
     items: [],
     nextCursor: null,
+  },
+};
+
+const memberFeedWithRecommendations: HomeFeedData = {
+  ...memberFeed,
+  discoveryFeed: {
+    ...memberFeed.discoveryFeed,
+    items: [
+      ...Array.from({ length: 5 }, (_, index) => ({
+        type: 'COMMUNITY_POST' as const,
+        id: `post:${index + 1}`,
+        roomId: index + 1,
+        title: `회원 글 ${index + 1}`,
+        excerpt: '회원 글 요약',
+        stats: { viewCount: 1, commentCount: 0, helpfulCount: 0 },
+      })),
+      {
+        type: 'INSIGHT_ARTICLE',
+        id: 'insight:1',
+        documentId: 'insight-1',
+        slug: 'recommended-insight',
+        title: '추천 인사이트',
+        excerpt: '추천 인사이트 요약',
+        stats: { viewCount: 2, helpfulCount: 1 },
+      },
+    ],
   },
 };
 
@@ -244,6 +279,40 @@ describe('public home feed design parity', () => {
     expect(body.textContent).toContain('Top');
     expect(body.textContent).not.toContain('여기는 뭐 하는 곳인가요');
     expect(body.textContent).not.toContain('입장한 방0/3');
+  });
+
+  it('renders separate inline and rail recommendations beside one external home ad', () => {
+    const body = renderMarkup(
+      createElement(HomeFeedBody, {
+        feed: memberFeedWithRecommendations,
+        sort: 'NEW',
+        onSortChange: vi.fn(),
+        hasNextPage: false,
+        isFetchingNextPage: false,
+        onLoadMore: vi.fn(),
+      }),
+    );
+
+    expect(
+      body.querySelectorAll('[data-testid="home-recommendation-slot"]'),
+    ).toHaveLength(2);
+    expect(body.querySelectorAll('[data-testid="home-ad-slot"]')).toHaveLength(
+      1,
+    );
+    expect(
+      body
+        .querySelector('.home-sticky-rail')
+        ?.querySelectorAll('[data-testid="home-recommendation-slot"]'),
+    ).toHaveLength(1);
+    expect(body.textContent).toContain('제로원이 고른 글');
+  });
+
+  it('hides the external home ad while search results are open', () => {
+    const body = renderMarkup(
+      createElement(HomeFeedHero, { searchQuery: '테스트' }),
+    );
+
+    expect(body.querySelector('[data-testid="home-ad-slot"]')).toBeNull();
   });
 });
 

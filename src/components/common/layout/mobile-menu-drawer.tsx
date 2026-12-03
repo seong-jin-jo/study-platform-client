@@ -63,7 +63,7 @@ export default function MobileMenuDrawer({
         onClick={() => setIsOpen(true)}
         label="메뉴 열기"
         size="md"
-        className="flex flex-col gap-75 p-100 hover:bg-transparent"
+        className="flex h-550 w-550 flex-col gap-75 p-100 hover:bg-transparent"
       >
         <svg
           width="22"
@@ -145,6 +145,7 @@ export default function MobileMenuDrawer({
                       href="/my-page"
                       onClick={close}
                       aria-label="마이페이지"
+                      className="-mx-75 inline-flex min-h-550 min-w-550 items-center justify-center"
                     >
                       <Avatar
                         image={userImg}
@@ -157,7 +158,7 @@ export default function MobileMenuDrawer({
                     onClick={close}
                     label="메뉴 닫기"
                     size="md"
-                    className="p-100 hover:bg-transparent"
+                    className="h-550 w-550 p-100 hover:bg-transparent"
                   >
                     <Image
                       src="/icons/modal-close.svg"

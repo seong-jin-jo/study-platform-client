@@ -13,6 +13,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type ComponentType, type ReactNode, useMemo, useState } from 'react';
+import AdSlot from '@/components/common/ad-slot';
 import { cn } from '@/components/common/ui/(shadcn)/lib/utils';
 import Button from '@/components/common/ui/button';
 import { Skeleton } from '@/components/common/ui/loading-skeleton';
@@ -21,6 +22,11 @@ import TextActionButton from '@/components/common/ui/text-action-button';
 import ToggleButton from '@/components/common/ui/toggle/button';
 import CreateCommunityRoomModal from '@/components/community/modals/create-community-room-modal';
 import JoinCommunityRoomModal from '@/components/community/modals/join-community-room-modal';
+import {
+  getRoomIcon,
+  sortByActivity,
+  sortByPopularity,
+} from '@/components/community/pages/community-room-hub-utils';
 import { useAuthReady } from '@/features/auth/model/use-auth';
 import CommunityAuthorNameTrigger from '@/features/community/ui/community-author-name-trigger';
 import { useCommunityRoomHubQuery } from '@/hooks/queries/community/use-community-room-hub-query';
@@ -46,44 +52,6 @@ const AXIS_LABEL: Record<RoomAxis, string> = {
   job: '직군',
   goal: '목표',
   level: '난이도',
-};
-
-const ROOM_ICONS = {
-  auto: '/community/rooms/icons/room-auto.jpg',
-  deploy: '/community/rooms/icons/room-deploy.jpg',
-  portfolio: '/community/rooms/icons/room-portfolio.jpg',
-  web: '/community/rooms/icons/room-web.jpg',
-} as const;
-
-const sortByActivity = (rooms: CommunityRoomSummary[]) =>
-  rooms.slice().sort((left, right) => {
-    if (right.newPostsToday !== left.newPostsToday) {
-      return right.newPostsToday - left.newPostsToday;
-    }
-
-    return right.memberCount - left.memberCount;
-  });
-
-const sortByPopularity = (rooms: CommunityRoomSummary[]) =>
-  rooms
-    .slice()
-    .sort(
-      (left, right) =>
-        right.memberCount - left.memberCount ||
-        right.newPostsToday - left.newPostsToday,
-    );
-
-const getRoomIcon = (room: CommunityRoomSummary) => {
-  const roomText =
-    `${room.slug} ${room.code} ${room.name} ${room.description}`.toLowerCase();
-
-  if (/자동|automation|office|excel/.test(roomText)) return ROOM_ICONS.auto;
-  if (/배포|deploy|launch|server/.test(roomText)) return ROOM_ICONS.deploy;
-  if (/취업|포트폴리오|portfolio|resume/.test(roomText)) {
-    return ROOM_ICONS.portfolio;
-  }
-
-  return ROOM_ICONS.web;
 };
 
 const RoomCard = ({
@@ -613,6 +581,10 @@ export default function CommunityRoomHubPage({
           ) : null}
         </div>
       </header>
+
+      <div className="mx-auto w-full max-w-page px-200 pt-100 sm:px-300 xl:px-400">
+        <AdSlot placement="community" />
+      </div>
 
       <PageContainer className="flex flex-col gap-250 md:px-300 lg:px-400 xl:gap-300">
         <section

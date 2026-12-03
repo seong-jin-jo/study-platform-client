@@ -1,14 +1,14 @@
 # EvaluationCountResponseDto
 
-í‰ê°€ í•­ëª© ì¹´ìš´íŠ¸
+í‰ê°€ í•­ëª© ì¹´ìš´íŠ¸
 
 ## Properties
 
 Name | Type | Description | Notes
 ------------ | ------------- | ------------- | -------------
-**code** | **string** | í‰ê°€ í•­ëª© ì½”ë“œ | [optional] [default to undefined]
-**label** | **string** | í‰ê°€ í•­ëª© ë¼ë²¨ | [optional] [default to undefined]
-**count** | **number** | í•´ë‹¹ í•­ëª©ì´ ì„ íƒëœ íšŸìˆ˜ | [optional] [default to undefined]
+**code** | **string** | í‰ê°€ í•­ëª© ì½”ë“œ | [optional] [default to undefined]
+**label** | **string** | í‰ê°€ í•­ëª© ë¼ë²¨ | [optional] [default to undefined]
+**count** | **number** | í•´ë‹¹ í•­ëª©ì´ ì„ íƒëœ íšŸìˆ˜ | [optional] [default to undefined]
 
 ## Example
 

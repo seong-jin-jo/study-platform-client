@@ -1,6 +1,6 @@
 # SatisfactionSummaryResponseDto
 
-ë§Œì¡±ë„ ì§‘ê³„
+ë§Œì¡±ë„ ì§‘ê³„
 
 ## Properties
 

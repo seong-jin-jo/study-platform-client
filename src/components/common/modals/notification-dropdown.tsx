@@ -39,7 +39,7 @@ export default function NotificationDropdown() {
         aria-label={
           unreadCount > 0 ? `읽지 않은 알림 ${unreadCount}개` : '알림'
         }
-        className="relative flex size-500 items-center justify-center rounded-full text-text-subtle hover:bg-background-neutral-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-brand"
+        className="relative flex size-550 items-center justify-center rounded-full text-text-subtle hover:bg-background-neutral-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-brand"
       >
         <Bell aria-hidden="true" size={20} />
         {unreadCount > 0 && (

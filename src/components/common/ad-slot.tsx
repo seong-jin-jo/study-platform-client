@@ -1,0 +1,175 @@
+'use client';
+
+import { ChevronRight } from 'lucide-react';
+import Image from 'next/image';
+import Link from 'next/link';
+import Script from 'next/script';
+import { useCallback, useEffect, useRef } from 'react';
+import { cn } from '@/components/common/ui/(shadcn)/lib/utils';
+
+export type AdPlacement = 'home' | 'community' | 'insights' | 'insight-article';
+
+const PROMOTIONS: Record<
+  AdPlacement,
+  { href: string; image: string; title: string; description: string }
+> = {
+  home: {
+    href: '/community',
+    image: '/community/rooms/icons/room-web.jpg',
+    title: '같이 막힌 곳을 풀 공부방을 찾아보세요',
+    description: '오늘 글이 오가는 방부터 가볍게 둘러볼 수 있어요.',
+  },
+  community: {
+    href: '/insights',
+    image: '/insights/worldmap/isl-web.png',
+    title: '공부방에서 이어 볼 인사이트 섬이 열려 있어요',
+    description: '주제별 개념글과 화두를 한 지도에서 찾아보세요.',
+  },
+  insights: {
+    href: '/insights',
+    image: '/insights/worldmap/isl-api.png',
+    title: '지금 열려 있는 섬을 따라가 보세요',
+    description: '개념글을 읽고 같은 주제의 공부방까지 이어갈 수 있어요.',
+  },
+  'insight-article': {
+    href: '/community',
+    image: '/community/rooms/icons/room-auto.jpg',
+    title: '읽은 내용을 같이 시험할 공부방이 있어요',
+    description: '질문과 작업 기록이 오가는 방에서 다음 단계를 이어가세요.',
+  },
+};
+
+declare global {
+  interface Window {
+    adsbygoogle?: Array<Record<string, never>>;
+  }
+}
+
+const getFrameClasses = (placement: AdPlacement) => {
+  if (placement === 'insight-article') {
+    return {
+      frame: 'h-ad-banner-frame lg:h-ad-article-frame',
+      surface: 'overflow-hidden rounded-200 border border-border-subtle',
+    };
+  }
+
+  if (placement === 'community') {
+    return {
+      frame: 'h-ad-banner-frame',
+      surface: 'overflow-hidden rounded-200',
+    };
+  }
+
+  return {
+    frame:
+      'h-ad-banner-frame rounded-200 border border-border-subtle bg-background-default p-100',
+    surface: 'overflow-hidden rounded-125',
+  };
+};
+
+function SelfPromotion({ placement }: { placement: AdPlacement }) {
+  const promotion = PROMOTIONS[placement];
+
+  return (
+    <Link
+      href={promotion.href}
+      className="flex h-full min-w-0 items-center gap-125 bg-background-default px-150 transition-colors hover:bg-fill-neutral-subtle-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+    >
+      <Image
+        src={promotion.image}
+        alt=""
+        width={40}
+        height={40}
+        className="size-500 flex-none rounded-125 object-cover"
+      />
+      <span className="min-w-0 flex-1">
+        <strong className="font-designer-14b text-text-strong line-clamp-2 block break-keep">
+          {promotion.title}
+        </strong>
+        <span className="font-designer-14m lg:font-designer-12m text-text-subtle mt-25 line-clamp-1 block break-keep">
+          {promotion.description}
+        </span>
+      </span>
+      <ChevronRight
+        className="size-200 flex-none text-text-subtle"
+        aria-hidden="true"
+      />
+    </Link>
+  );
+}
+
+function AdSenseUnit({
+  clientId,
+  placement,
+  slotId,
+}: {
+  clientId: string;
+  placement: AdPlacement;
+  slotId: string;
+}) {
+  const initializedRef = useRef(false);
+  const requestAd = useCallback(() => {
+    if (initializedRef.current || !window.adsbygoogle) return;
+    window.adsbygoogle.push({});
+    initializedRef.current = true;
+  }, []);
+
+  useEffect(() => {
+    requestAd();
+  }, [requestAd]);
+
+  return (
+    <>
+      <Script
+        id="google-adsense-script"
+        strategy="afterInteractive"
+        src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(clientId)}`}
+        crossOrigin="anonymous"
+        onReady={requestAd}
+      />
+      <ins
+        className="adsbygoogle block size-full"
+        data-ad-client={clientId}
+        data-ad-slot={slotId}
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+        data-ad-placement={placement}
+      />
+    </>
+  );
+}
+
+export default function AdSlot({
+  className,
+  placement,
+}: {
+  className?: string;
+  placement: AdPlacement;
+}) {
+  const clientId = process.env.NEXT_PUBLIC_GOOGLE_ADSENSE_CLIENT_ID?.trim();
+  const slotId = process.env.NEXT_PUBLIC_GOOGLE_ADSENSE_SLOT_ID?.trim();
+  const hasAdSenseUnit = Boolean(clientId && slotId);
+  const classes = getFrameClasses(placement);
+
+  return (
+    <aside
+      className={cn('flex w-full flex-col', classes.frame, className)}
+      data-testid={
+        placement === 'home' ? 'home-ad-slot' : `ad-slot-${placement}`
+      }
+      data-ad-mode={hasAdSenseUnit ? 'adsense' : 'promotion'}
+    >
+      <div className={cn('min-h-0 w-full flex-1', classes.surface)}>
+        {clientId && slotId ? (
+          <AdSenseUnit
+            clientId={clientId}
+            placement={placement}
+            slotId={slotId}
+          />
+        ) : (
+          <SelfPromotion placement={placement} />
+        )}
+      </div>
+    </aside>
+  );
+}

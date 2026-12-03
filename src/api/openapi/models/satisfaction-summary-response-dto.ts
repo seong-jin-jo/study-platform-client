@@ -15,7 +15,7 @@
 
 
 /**
- * ë§Œì¡±ë„ ì§‘ê³„
+ * ë§Œì¡±ë„ ì§‘ê³„
  */
 export interface SatisfactionSummaryResponseDto {
     /**

@@ -24,7 +24,7 @@ import type { RatingSummaryResponseDto } from './rating-summary-response-dto';
 import type { SatisfactionSummaryResponseDto } from './satisfaction-summary-response-dto';
 
 /**
- * ê·¸ë£¹ìŠ¤í„°ë”” í›„ê¸° ì§‘ê³„ ìƒì„¸ ì‘ë‹µ
+ * ê·¸ë£¹ìŠ¤í„°ë”” í›„ê¸° ì§‘ê³„ ìƒì„¸ ì‘ë‹µ
  */
 export interface GroupStudyReviewDetailResponseDto {
     /**
@@ -32,15 +32,15 @@ export interface GroupStudyReviewDetailResponseDto {
      */
     'totalCount'?: number;
     /**
-     * ë§Œì¡±ë„ ì§‘ê³„
+     * ë§Œì¡±ë„ ì§‘ê³„
      */
     'satisfaction'?: SatisfactionSummaryResponseDto;
     /**
-     * í‰ì  ì§‘ê³„
+     * í‰ì  ì§‘ê³„
      */
     'rating'?: RatingSummaryResponseDto;
     /**
-     * í‰ê°€ í•­ëª© ì§‘ê³„
+     * í‰ê°€ í•­ëª© ì§‘ê³„
      */
     'evaluation'?: EvaluationSummaryResponseDto;
 }

@@ -1,13 +1,6 @@
 'use client';
 
-import {
-  ChevronRight,
-  Flame,
-  LoaderCircle,
-  RotateCw,
-  Search,
-  X,
-} from 'lucide-react';
+import { Flame, LoaderCircle, RotateCw, Search, X } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Fragment, type RefObject, useCallback, useState } from 'react';
@@ -20,10 +13,15 @@ import { cn } from '@/components/common/ui/(shadcn)/lib/utils';
 import Button from '@/components/common/ui/button';
 import LogoLoading from '@/components/common/ui/logo-loading';
 import ToggleButton from '@/components/common/ui/toggle/button';
+import HomeFeedHero from '@/components/home/home-feed-hero';
 import HomeHeroBanner from '@/components/home/home-hero-banner';
+import HomeRecommendationSlot from '@/components/home/home-recommendation-slot';
+import { HomeFeedSlotList } from '@/components/news/home-feed-slot-list';
+import { HomeNewsSlot } from '@/components/news/home-news-bundle';
 import { useAuthReady } from '@/features/auth/model/use-auth';
 import { useIntersectionObserver } from '@/hooks/common/use-intersection-observer';
 import { useCommunityRoomHubQuery } from '@/hooks/queries/community/use-community-room-hub-query';
+import { useHomeNewsFeed } from '@/hooks/queries/news/use-home-news-feed';
 import {
   useHomeFeedQuery,
   useUnifiedSearchQuery,
@@ -318,58 +316,6 @@ function InsightCard({ item }: { item: InsightItem }) {
         helpfulCount: item.stats.helpfulCount,
       }}
     />
-  );
-}
-
-function AdSlot({ insight }: { insight?: InsightItem }) {
-  return (
-    <aside
-      className={cn(
-        'min-h-home-ad-slot rounded-200 border p-200',
-        insight
-          ? 'border-home-card-line bg-white'
-          : 'border-dashed border-gray-300 bg-gray-50',
-      )}
-      aria-label="콘텐츠 추천 자리"
-      data-testid="home-ad-slot"
-    >
-      <span className="inline-flex rounded-full border border-gray-300 bg-white px-100 py-50 font-designer-12b font-black text-gray-600">
-        {insight ? '제로원이 고른 글' : '이 자리'}
-      </span>
-      {insight ? (
-        <Link
-          href={`/insights/${encodeURIComponent(insight.slug)}`}
-          className="mt-125 flex items-center gap-150"
-        >
-          {insight.coverUrl && (
-            <span className="relative size-800 flex-none overflow-hidden rounded-150 bg-gray-100">
-              <Image
-                src={insight.coverUrl}
-                alt=""
-                fill
-                sizes="64px"
-                unoptimized
-                className="object-cover"
-              />
-            </span>
-          )}
-          <span className="min-w-0 flex-1">
-            <b className="line-clamp-2 block text-[14px] leading-[1.42] font-extrabold tracking-[-0.02em] text-gray-900 max-lg:font-designer-16b max-lg:font-extrabold">
-              {insight.title}
-            </b>
-            <span className="mt-50 line-clamp-2 block font-designer-12m leading-[1.55] font-semibold text-gray-600 max-lg:font-designer-16r">
-              인사이트 · 방금 읽은 글 다음에 보면 좋아요
-            </span>
-          </span>
-          <ChevronRight className="size-200 flex-none text-gray-400" />
-        </Link>
-      ) : (
-        <p className="mt-125 font-designer-12b leading-[1.65] font-bold text-gray-500 max-lg:font-designer-16r">
-          <b className="text-gray-800">여기는 나중에 채워질 자리예요.</b> 자리는
-          미리 잡아 두었습니다.
-        </p>
-      )}
-    </aside>
   );
 }
 
@@ -1126,19 +1072,7 @@ export function HomeFeedBody({
   guestRoomLimit?: number;
   recommendedRooms?: CommunityRoomSummary[];
 }) {
-  const orderedItems = [...feed.discoveryFeed.items];
-  const firstInsightIndex = orderedItems.findIndex(
-    (item) => item.type === 'INSIGHT_ARTICLE',
-  );
-  if (firstInsightIndex > 2) {
-    const [firstInsight] = orderedItems.splice(firstInsightIndex, 1);
-    if (firstInsight) {
-      orderedItems.splice(2, 0, firstInsight);
-    }
-  }
-  const insightForAd = orderedItems.find(
-    (item): item is InsightItem => item.type === 'INSIGHT_ARTICLE',
-  );
+  const homeNews = useHomeNewsFeed(feed.discoveryFeed.items, searchQuery);
   const loadMoreRef = useIntersectionObserver(
     useCallback(() => {
       if (hasNextPage && !isFetchingNextPage) {
@@ -1166,14 +1100,7 @@ export function HomeFeedBody({
 
   return (
     <>
-      {/* 비회원 홈과 같은 이유로 본문 폭 안에 가둔다(위 주석 참조).
-          화면 끝까지 늘리면 원본이 과확대돼 사진이 검게 보인다.
-          폭은 정의된 토큰 max-w-page 를 쓴다. 예전에 쓰던 max-w-14750 은
-          --spacing-14750 이 없어 CSS 가 방출되지 않는 죽은 클래스였고,
-          그걸 쓰면 래퍼가 아무것도 가두지 못한다(2026-08-19 dev 실측). */}
-      <div className="mx-auto w-full max-w-page">
-        <HomeHeroBanner />
-      </div>
+      <HomeFeedHero searchQuery={searchQuery} />
       <div className="mx-auto grid w-full max-w-page items-start py-225 lg:grid-cols-[minmax(0,1fr)_var(--spacing-4000)] lg:gap-300 lg:px-350 lg:py-275">
         <div className="min-w-0 px-200 md:px-300 lg:px-0">
           {searchQuery ? (
@@ -1217,20 +1144,30 @@ export function HomeFeedBody({
                 </div>
               ) : (
                 <div className="space-y-300 lg:space-y-400">
-                  {orderedItems.map((item, index) => (
-                    <Fragment key={item.id}>
-                      {renderItem(item, index)}
-                      {index === 2 && (
-                        <FreshPosts
-                          items={feed.discoveryFeed.items}
-                          rooms={feed.myRooms}
-                        />
-                      )}
-                      {(index + 1) % 5 === 0 && (
-                        <AdSlot insight={insightForAd} />
-                      )}
-                    </Fragment>
-                  ))}
+                  <HomeFeedSlotList
+                    slots={homeNews.slots}
+                    renderItem={renderItem}
+                    renderFreshPosts={() => (
+                      <FreshPosts
+                        items={feed.discoveryFeed.items}
+                        rooms={feed.myRooms}
+                      />
+                    )}
+                    renderAd={() => (
+                      <HomeRecommendationSlot
+                        items={feed.discoveryFeed.items}
+                      />
+                    )}
+                    renderNews={(bundleIndex, slotKey) => (
+                      <HomeNewsSlot
+                        state={homeNews.state}
+                        content={homeNews.content}
+                        bundleIndex={bundleIndex}
+                        showMore={slotKey === homeNews.lastNewsSlotKey}
+                        onRetry={() => homeNews.retry()}
+                      />
+                    )}
+                  />
                 </div>
               )}
 
@@ -1275,7 +1212,7 @@ export function HomeFeedBody({
                 recommendedRooms={recommendedRooms}
               />
               <NewMembersCard week={feed.newMembersWeek} />
-              <AdSlot insight={insightForAd} />
+              <HomeRecommendationSlot items={feed.discoveryFeed.items} />
             </>
           )}
         </aside>

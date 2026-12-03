@@ -11,6 +11,7 @@ import {
   isAllowedAppintossHref,
   transformAppintossMarkdownUrl,
 } from '@/components/appintoss/appintoss-content-policy';
+import AdSlot from '@/components/common/ad-slot';
 import { cn } from '@/components/common/ui/(shadcn)/lib/utils';
 import Button from '@/components/common/ui/button';
 import { replaceEmoticonShortcodes } from '@/components/common/ui/editor/emoticon-shortcode';
@@ -1157,7 +1158,7 @@ export default function BlogDetailPage({
         <div className="mx-auto flex min-h-600 max-w-9250 items-center justify-between px-300 sm:px-500 lg:px-0">
           <Link
             href={`/insights/land/${accessMeta.islandSlug}`}
-            className="font-designer-13b text-text-inverse"
+            className="font-designer-13b inline-flex min-h-550 items-center text-text-inverse"
           >
             ← {accessMeta.islandName ?? article.category?.name ?? '개척지'}
           </Link>
@@ -1296,15 +1297,18 @@ export default function BlogDetailPage({
             남겼다. lg:self-start 는 부모 그리드의 lg:items-start 와 같은
             효과를 이 요소에도 명시적으로 박아둔다 — "align-self: start가
             sticky를 막는 원인일 수 있다"는 지시를 문자 그대로 반영. */}
-        <aside
-          className="rail hidden lg:sticky lg:top-875 lg:block lg:self-start"
-          data-testid="article-rail"
-        >
-          <div className="flex flex-col gap-200">
-            <ReadMeter minutes={readingMinutesValue} />
-            <ArticleToc variant="rail" items={tocItems} />
-          </div>
-        </aside>
+        {/* 오른쪽 열: 데스크톱(lg)은 읽기 카드·목차·광고가 한 sticky 덩어리,
+            모바일은 레일이 숨고 광고만 글 끝에 남는다(0.10.14 병합: 광고 슬롯
+            계약 + 레일 sticky 계약). sticky 는 이 래퍼가 전담한다. */}
+        <div className="flex min-w-0 flex-col gap-200 lg:sticky lg:top-875 lg:self-start">
+          <aside className="rail hidden lg:block" data-testid="article-rail">
+            <div className="flex flex-col gap-200">
+              <ReadMeter minutes={readingMinutesValue} />
+              <ArticleToc variant="rail" items={tocItems} />
+            </div>
+          </aside>
+          <AdSlot placement="insight-article" />
+        </div>
       </div>
     </div>
   );

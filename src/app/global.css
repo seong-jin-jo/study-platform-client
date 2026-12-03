@@ -386,6 +386,11 @@
   --spacing-1600: 128px;
   --spacing-1625: 130px;
   --spacing-home-ad-slot: 132px;
+  --spacing-ad-card-creative: 80px;
+  --spacing-ad-banner: 100px;
+  --spacing-ad-banner-frame: 120px;
+  --spacing-ad-rail: 250px;
+  --spacing-ad-article-frame: 270px;
   --spacing-1662: 133px;
   --spacing-1750: 140px;
   --spacing-1837: 147px;
@@ -618,6 +623,10 @@
 
 @utility max-w-page {
   max-width: 1280px;
+}
+
+@utility max-w-insight-ad {
+  max-width: 1120px;
 }
 
 @utility max-w-130px {

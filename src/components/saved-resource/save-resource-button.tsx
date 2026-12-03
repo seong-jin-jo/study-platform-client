@@ -106,7 +106,7 @@ export default function SaveResourceButton({
       className={cn(
         'h-auto gap-50 rounded-100 border-0 bg-transparent text-text-subtle transition-colors hover:bg-background-alternative hover:text-text-default disabled:bg-transparent disabled:text-text-disabled',
         showLabel
-          ? 'min-h-500 px-100 font-designer-13m'
+          ? 'min-h-550 px-100 font-designer-13m'
           : compact
             ? 'min-h-425 min-w-425'
             : 'min-h-500 min-w-500',

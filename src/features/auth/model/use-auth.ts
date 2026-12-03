@@ -25,7 +25,12 @@ import {
 import { decodeJwt } from '@/utils/jwt';
 import { AUTH_COOKIE_NAMES } from './auth-cookie';
 import { useAuthHydration } from './auth-hydration-context';
-import { resolveTokenBackedSession, toNumberMemberId } from './auth-session';
+import {
+  isAnonymousSessionState,
+  resolveTokenBackedSession,
+  shouldAttemptSessionRecovery,
+  toNumberMemberId,
+} from './auth-session';
 import { clearClientAuthState } from './client-auth-cleanup';
 import {
   isAuthSessionStorageEvent,
@@ -202,20 +207,13 @@ const getSnapshotTokenExpiryAt = (
 ): number | undefined =>
   typeof snapshot.data?.exp === 'number' ? snapshot.data.exp * 1000 : undefined;
 
-const shouldRecoverExpiringSession = (
+const isSnapshotTokenAlreadyExpired = (
   snapshot: ClientAuthSnapshot,
   now: number = Date.now(),
 ): boolean => {
-  if (snapshot.sessionState === AUTH_SESSION_STATES.ANONYMOUS) {
-    return false;
-  }
-
   const tokenExpiryAt = getSnapshotTokenExpiryAt(snapshot);
 
-  return (
-    typeof tokenExpiryAt === 'number' &&
-    tokenExpiryAt - now <= CLIENT_AUTH_SESSION_RECOVERY_LEAD_MS
-  );
+  return typeof tokenExpiryAt === 'number' && tokenExpiryAt <= now;
 };
 
 // 하이드레이션 완료 플래그 스토어 — SSR/첫 렌더 false, 마운트 후 true.
@@ -242,6 +240,10 @@ export function useAuth(): UseAuthReturn {
   );
   const snapshotRef = useRef(snapshot);
   const sessionRecoveryTimerRef = useRef<number | undefined>(undefined);
+  // REG-05: 이 탭에서 만료되지 않은 토큰을 한 번이라도 관측했는지 추적한다.
+  // 첫 마운트부터 이미 만료된 토큰(오래된 쿠키 잔재 등)은 이 값이 false인
+  // 상태로 평가되어 갱신 요청을 보내지 않는다(shouldAttemptSessionRecovery).
+  const hasConfirmedLiveTokenRef = useRef(false);
 
   const syncSnapshot = useCallback((): void => {
     setSnapshot((currentSnapshot) => {
@@ -260,8 +262,14 @@ export function useAuth(): UseAuthReturn {
       allowWhenDocumentHidden?: boolean;
     } = {}): Promise<void> => {
       const currentSnapshot = snapshotRef.current;
+      const shouldRecover = shouldAttemptSessionRecovery({
+        sessionState: currentSnapshot.sessionState,
+        tokenExpiryAt: getSnapshotTokenExpiryAt(currentSnapshot),
+        hasConfirmedLiveToken: hasConfirmedLiveTokenRef.current,
+        leadMs: CLIENT_AUTH_SESSION_RECOVERY_LEAD_MS,
+      });
 
-      if (!shouldRecoverExpiringSession(currentSnapshot)) {
+      if (!shouldRecover) {
         syncSnapshot();
 
         return;
@@ -301,6 +309,13 @@ export function useAuth(): UseAuthReturn {
 
   useEffect(() => {
     snapshotRef.current = snapshot;
+
+    if (
+      !isAnonymousSessionState(snapshot.sessionState) &&
+      !isSnapshotTokenAlreadyExpired(snapshot)
+    ) {
+      hasConfirmedLiveTokenRef.current = true;
+    }
   }, [snapshot]);
 
   useEffect(() => {

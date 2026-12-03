@@ -221,7 +221,9 @@ describe('SPRINT8 주요 화면 렌더', () => {
     );
 
     // 회장 2026-11-16 "0편 중 0편 열림" 반복 제거 지시(6c6e0d3) 이후 '편 중' 문구는 지도에서 빠졌다.
-    expect(mapMarkup).not.toContain('개념글 1편 중');
+    // 비회원 진행 문구는 승인 시안 규칙 "개념글 N편"을 따르고 0/0 진행률을 노출하지 않는다.
+    expect(mapMarkup).toMatch(/개념글 \d+편/);
+    expect(mapMarkup).not.toContain('편 중');
     expect(mapMarkup).not.toContain('0편 중 0편');
     expect(listMarkup).toContain('메일로 받아보기');
     expect(listMarkup).toContain('분야별로 들어가기');

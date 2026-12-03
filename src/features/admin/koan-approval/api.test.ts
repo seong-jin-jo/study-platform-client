@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { axiosInstance } from '@/api/client/axios';
 import {
   editKoan,
-  getPendingKoans,
+  getKoanQueues,
+  getPublishedKoanPage,
   markKoanViewed,
   publishKoan,
   rejectKoan,
@@ -88,65 +89,68 @@ describe('통합 화두 승인 API', () => {
     );
   });
 
-  it('CONSOLE-009 목록 조회는 PUBLISHED 까지 불러 정정 경로를 연다', async () => {
+  it('CONSOLE-009 큐 조회는 검토 대기와 예약만 부르고 게시 화두는 부르지 않는다', async () => {
     vi.mocked(axiosInstance.get).mockResolvedValue({
       data: {
         data: { items: [], page: 0, size: 20, totalElements: 0, totalPages: 0 },
       },
     });
 
-    await getPendingKoans();
+    await getKoanQueues();
 
     const requested = vi
       .mocked(axiosInstance.get)
       .mock.calls.map((call) => String(call[0]));
-    expect(requested).toHaveLength(3);
-    expect(requested.some((url) => url.includes('status=PUBLISHED'))).toBe(
-      true,
-    );
+    expect(requested).toEqual([
+      'admin/koans?status=REVIEW_PENDING&page=0&size=20',
+      'admin/koans?status=QUEUED&page=0&size=20',
+    ]);
   });
 
-  it('CONSOLE-010 게시 화두가 한 페이지를 넘으면 더 불러올 수 있다고 알린다', async () => {
-    vi.mocked(axiosInstance.get).mockImplementation(async (url: string) => ({
-      data: {
-        data: {
-          items: [],
-          page: 0,
-          size: 20,
-          totalElements: url.includes('PUBLISHED') ? 45 : 0,
-          totalPages: url.includes('PUBLISHED') ? 3 : 0,
-        },
-      },
-    }));
-
-    const first = await getPendingKoans();
-
-    expect(first.hasMorePublished).toBe(true);
-  });
-
-  it('CONSOLE-011 게시 화두 다음 페이지를 요청하면 그 페이지까지 이어 부른다', async () => {
+  it('CONSOLE-010 게시 화두 조회는 요청한 한 페이지만 부르고 전체 페이지 수를 함께 준다', async () => {
     vi.mocked(axiosInstance.get).mockResolvedValue({
       data: {
         data: {
-          items: [],
-          page: 0,
+          items: [{ ...koan, status: 'PUBLISHED' }],
+          page: 2,
           size: 20,
-          totalElements: 21,
-          totalPages: 2,
+          totalElements: 45,
+          totalPages: 3,
         },
       },
     });
 
-    const page = await getPendingKoans(1);
+    const page = await getPublishedKoanPage(2);
+
+    // 예전에는 "더 보기"를 N번 누른 상태의 새로고침이 0..N 페이지를 전부 다시 불렀다.
+    // 페이지당 요청이 정확히 하나여야 요청량이 클릭 수에 비례해 늘지 않는다.
+    expect(axiosInstance.get).toHaveBeenCalledOnce();
+    expect(axiosInstance.get).toHaveBeenCalledWith(
+      'admin/koans?status=PUBLISHED&page=2&size=20',
+    );
+    expect(page.totalPages).toBe(3);
+    expect(page.items).toHaveLength(1);
+  });
+
+  it('CONSOLE-011 어느 페이지를 부르든 요청 수는 늘 하나다', async () => {
+    vi.mocked(axiosInstance.get).mockResolvedValue({
+      data: {
+        data: { items: [], page: 0, size: 20, totalElements: 0, totalPages: 5 },
+      },
+    });
+
+    for (const page of [0, 1, 2, 3]) {
+      await getPublishedKoanPage(page);
+    }
 
     const published = vi
       .mocked(axiosInstance.get)
-      .mock.calls.map((call) => String(call[0]))
-      .filter((url) => url.includes('status=PUBLISHED'));
+      .mock.calls.map((call) => String(call[0]));
     expect(published).toEqual([
       'admin/koans?status=PUBLISHED&page=0&size=20',
       'admin/koans?status=PUBLISHED&page=1&size=20',
+      'admin/koans?status=PUBLISHED&page=2&size=20',
+      'admin/koans?status=PUBLISHED&page=3&size=20',
     ]);
-    expect(page.hasMorePublished).toBe(false);
   });
 });

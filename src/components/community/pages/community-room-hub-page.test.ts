@@ -126,6 +126,8 @@ describe('SPRINT7 V3 커뮤니티 허브', () => {
     expect(markup).toContain('h-1400');
     expect(markup).toContain('오늘 새 글 3');
     expect(markup).toContain('입장하기');
+    expect(markup).toContain('data-testid="ad-slot-community"');
+    expect(markup).toContain('data-ad-mode="promotion"');
     expect(markup).not.toContain('h-1300');
     expect(markup).not.toContain('background-image');
     expect(markup).not.toContain('role="group"');

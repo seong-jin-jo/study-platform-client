@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPRINT8 픽스처 전제 스펙 4개와 모바일 글자 계약을 실행하는 로컬/CI 러너.
+# SPRINT8 픽스처 전제 스펙 4개, 같은 데이터 계약을 쓰는 광고 슬롯 스펙, 모바일 글자 계약을 실행하는 로컬/CI 러너.
 #
 # e2e/support/fixture-api.ts 가 서술하는 문제: 이 스펙들은 테스트 픽스처 데이터와
 # 상류 장애 주입을 전제하는데, 그 서버가 저장소에 없어 CI 에서 늘
@@ -122,6 +122,7 @@ E2E_PLAYWRIGHT_JSON_OUTPUT_FILE="$REPORT_FILE" \
     e2e/insights/sprint8-lifecycle.spec.ts \
     e2e/insights/sprint8-ui-smoke.spec.ts \
     e2e/insights/sprint8-seo-public.spec.ts \
+    e2e/ads/ad-slots.spec.ts \
     --project=chromium \
     --workers=1 "$@" || SPRINT8_STATUS=$?
 

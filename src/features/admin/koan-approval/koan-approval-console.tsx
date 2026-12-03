@@ -1,13 +1,14 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import Button from '@/components/common/ui/button';
 import BorderedTextarea from '@/components/common/ui/input/bordered-textarea';
 import {
   editKoan,
   cancelKoanSchedule,
   getKoanInventory,
-  getPendingKoans,
+  getKoanQueues,
+  getPublishedKoanPage,
   markKoanViewed,
   PendingKoan,
   publishKoan,
@@ -18,7 +19,11 @@ import {
 const CHANNEL_LABEL = { SITE: '사이트', MAIL: '메일', SOCIAL: '소셜' } as const;
 
 export default function KoanApprovalConsole() {
-  const [items, setItems] = useState<PendingKoan[]>([]);
+  const [queueItems, setQueueItems] = useState<PendingKoan[]>([]);
+  // 이미 불러온 게시 화두를 페이지 단위로 들고 있는다. 새로고침은 0페이지만 다시 부르고
+  // "더 보기"는 다음 한 페이지만 부른다. 예전처럼 0..N 페이지를 매번 다시 부르지 않는다.
+  const [publishedPages, setPublishedPages] = useState<PendingKoan[][]>([]);
+  const [publishedTotalPages, setPublishedTotalPages] = useState(0);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [draft, setDraft] = useState<PendingKoan | null>(null);
   const [rejectReason, setRejectReason] = useState('');
@@ -27,35 +32,67 @@ export default function KoanApprovalConsole() {
   const [inventory, setInventory] = useState<KoanInventory | null>(null);
   const [scheduledPublishAt, setScheduledPublishAt] = useState('');
   const [error, setError] = useState<string | null>(null);
-  // 게시 화두는 최신순 한 페이지씩 불러온다. 오래된 정정 대상은 "더 보기"로 이어 부른다.
-  const [publishedPage, setPublishedPage] = useState(0);
-  const [hasMorePublished, setHasMorePublished] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
 
   const reload = useCallback(async () => {
     setError(null);
     try {
-      const [next, nextInventory] = await Promise.all([
-        getPendingKoans(publishedPage),
+      const [queues, firstPublished, nextInventory] = await Promise.all([
+        getKoanQueues(),
+        getPublishedKoanPage(0),
         getKoanInventory(),
       ]);
-      setItems(next.items);
-      setHasMorePublished(next.hasMorePublished);
+      setQueueItems(queues);
+      // 0페이지만 갈아 끼우고 이미 받아 둔 뒷 페이지는 그대로 둔다.
+      setPublishedPages((pages) => [firstPublished.items, ...pages.slice(1)]);
+      setPublishedTotalPages(firstPublished.totalPages);
       setInventory(nextInventory);
-      if (
-        selectedId &&
-        !next.items.some((item) => item.koanId === selectedId)
-      ) {
-        setSelectedId(null);
-        setDraft(null);
-      }
     } catch {
       setError('검토 대기 목록을 불러오지 못했습니다.');
     }
-  }, [publishedPage, selectedId]);
+  }, []);
+
+  const loadMorePublished = useCallback(async () => {
+    setLoadingMore(true);
+    try {
+      const nextPage = publishedPages.length;
+      const published = await getPublishedKoanPage(nextPage);
+      setPublishedPages((pages) =>
+        // 클릭이 겹쳐 같은 페이지가 두 번 도착해도 자리만 덮어쓴다.
+        pages.length > nextPage
+          ? pages.map((page, index) =>
+              index === nextPage ? published.items : page,
+            )
+          : [...pages, published.items],
+      );
+      setPublishedTotalPages(published.totalPages);
+    } catch {
+      setError('게시된 화두를 더 불러오지 못했습니다.');
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [publishedPages.length]);
 
   useEffect(() => {
     reload().catch(() => {});
   }, [reload]);
+
+  // 같은 화두가 여러 페이지 경계에 걸쳐 두 번 오면 먼저 받은 자리를 남긴다.
+  const items = useMemo(() => {
+    const seen = new Set<number>();
+    return [...queueItems, ...publishedPages.flat()].filter((item) =>
+      seen.has(item.koanId) ? false : seen.add(item.koanId),
+    );
+  }, [queueItems, publishedPages]);
+  const hasMorePublished = publishedPages.length < publishedTotalPages;
+
+  // 목록에서 사라진 화두를 열어 둔 채로 두면 없는 대상에 명령을 보내게 된다.
+  useEffect(() => {
+    if (selectedId && !items.some((item) => item.koanId === selectedId)) {
+      setSelectedId(null);
+      setDraft(null);
+    }
+  }, [items, selectedId]);
 
   const openDetail = async (item: PendingKoan) => {
     setSelectedId(item.koanId);
@@ -182,7 +219,10 @@ export default function KoanApprovalConsole() {
             <Button
               color="outlined"
               data-testid="koan-load-more-published"
-              onClick={() => setPublishedPage((page) => page + 1)}
+              disabled={loadingMore}
+              onClick={() => {
+                loadMorePublished().catch(() => {});
+              }}
             >
               게시된 화두 더 보기
             </Button>

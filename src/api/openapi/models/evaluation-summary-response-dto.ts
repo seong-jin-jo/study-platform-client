@@ -18,15 +18,15 @@
 import type { EvaluationCountResponseDto } from './evaluation-count-response-dto';
 
 /**
- * í‰ê°€ í•­ëª© ì§‘ê³„
+ * í‰ê°€ í•­ëª© ì§‘ê³„
  */
 export interface EvaluationSummaryResponseDto {
     /**
-     * GOOD í‰ê°€ í•­ëª©
+     * GOOD í‰ê°€ í•­ëª©
      */
     'good'?: Array<EvaluationCountResponseDto>;
     /**
-     * DISAPPOINTED í‰ê°€ í•­ëª©
+     * DISAPPOINTED í‰ê°€ í•­ëª©
      */
     'disappointed'?: Array<EvaluationCountResponseDto>;
 }

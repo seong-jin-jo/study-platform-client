@@ -43,8 +43,22 @@ export const createSingleFlightPublicAuthBootstrap = (
 ) => {
   let documentBootstrapPromise: Promise<PublicAuthBootstrapState> | undefined;
 
-  const run = async (): Promise<PublicAuthBootstrapState> => {
+  const run = async (
+    hasRefreshTokenHint: boolean | undefined,
+  ): Promise<PublicAuthBootstrapState> => {
     if (readAccessToken()) return PUBLIC_AUTH_BOOTSTRAP_STATES.AUTHENTICATED;
+
+    // REG-05 (2차): refresh_token은 httpOnly라 클라이언트가 직접 존재
+    // 여부를 못 읽는다. 그래서 진짜 첫 방문(쿠키 0개)도 매번 refresh를
+    // 1회 쳐보고 400을 받았다. 이 탭에 confirmed-anonymous 마커가 아직
+    // 없으니 shouldSkipRefreshProbe도 막지 못했다. hasRefreshTokenHint는
+    // 서버가 이 요청의 실제 쿠키를 읽어 알려주는 값이다. false로 확정되면
+    // (서버가 refresh_token이 없다고 봤다면) 갱신할 세션 자체가 없다는
+    // 뜻이므로 네트워크 프로브 없이 곧장 익명으로 확정한다. undefined(힌트
+    // 없음)는 "모름"으로 취급해 기존처럼 보수적으로 프로브를 친다.
+    if (hasRefreshTokenHint === false) {
+      return PUBLIC_AUTH_BOOTSTRAP_STATES.ANONYMOUS;
+    }
 
     if (shouldSkipRefreshProbe()) {
       return PUBLIC_AUTH_BOOTSTRAP_STATES.ANONYMOUS;
@@ -61,8 +75,8 @@ export const createSingleFlightPublicAuthBootstrap = (
     return PUBLIC_AUTH_BOOTSTRAP_STATES.DEGRADED;
   };
 
-  return () => {
-    documentBootstrapPromise ??= run();
+  return (hasRefreshTokenHint?: boolean) => {
+    documentBootstrapPromise ??= run(hasRefreshTokenHint);
     return documentBootstrapPromise;
   };
 };

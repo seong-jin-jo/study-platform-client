@@ -1894,6 +1894,7 @@
 /* 폰·폴드·태블릿 메타 글자는 같은 13px 하한을 쓴다. 배치 규칙은
    기존 767px/768px 분기를 유지하고 글자 하한만 1023px까지 확장한다. */
 @media (max-width: 1023px) {
+  .stageLabel,
   .stageCount,
   .islandName,
   .islandHere .islandName,
