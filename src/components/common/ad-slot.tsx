@@ -4,7 +4,7 @@ import { ChevronRight } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import Script from 'next/script';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { cn } from '@/components/common/ui/(shadcn)/lib/utils';
 
 export type AdPlacement = 'home' | 'community' | 'insights' | 'insight-article';
@@ -48,7 +48,7 @@ declare global {
 const getFrameClasses = (placement: AdPlacement) => {
   if (placement === 'insight-article') {
     return {
-      frame: 'h-ad-banner-frame lg:h-ad-article-frame',
+      frame: 'h-ad-article-frame',
       surface: 'overflow-hidden rounded-200 border border-border-subtle',
     };
   }
@@ -108,6 +108,8 @@ function AdSenseUnit({
   slotId: string;
 }) {
   const initializedRef = useRef(false);
+  const adUnitRef = useRef<HTMLModElement>(null);
+  const [isUnfilled, setIsUnfilled] = useState(false);
   const requestAd = useCallback(() => {
     if (initializedRef.current || !window.adsbygoogle) return;
     window.adsbygoogle.push({});
@@ -118,6 +120,29 @@ function AdSenseUnit({
     requestAd();
   }, [requestAd]);
 
+  useEffect(() => {
+    const adUnit = adUnitRef.current;
+    if (!adUnit) return;
+
+    const syncAdStatus = () => {
+      setIsUnfilled(adUnit.dataset.adStatus === 'unfilled');
+    };
+    const observer = new MutationObserver(syncAdStatus);
+
+    syncAdStatus();
+    observer.observe(adUnit, {
+      attributeFilter: ['data-ad-status'],
+      attributes: true,
+    });
+
+    return () => observer.disconnect();
+  }, []);
+
+  const height =
+    placement === 'insight-article'
+      ? 'var(--spacing-ad-article-frame)'
+      : 'var(--spacing-ad-banner-frame)';
+
   return (
     <>
       <Script
@@ -127,14 +152,19 @@ function AdSenseUnit({
         crossOrigin="anonymous"
         onReady={requestAd}
       />
-      <ins
-        className="adsbygoogle block size-full"
-        data-ad-client={clientId}
-        data-ad-slot={slotId}
-        data-ad-format="auto"
-        data-full-width-responsive="true"
-        data-ad-placement={placement}
-      />
+      {isUnfilled ? (
+        <SelfPromotion placement={placement} />
+      ) : (
+        <ins
+          ref={adUnitRef}
+          className="adsbygoogle"
+          style={{ display: 'block', height, width: '100%' }}
+          data-ad-client={clientId}
+          data-ad-slot={slotId}
+          data-full-width-responsive="false"
+          data-ad-placement={placement}
+        />
+      )}
     </>
   );
 }
