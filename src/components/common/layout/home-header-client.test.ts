@@ -82,6 +82,32 @@ function renderHeader(
   }).window.document.body;
 }
 
+function resolveResponsiveGap(className: string, width: number) {
+  const gapClasses = className
+    .split(' ')
+    .filter((name) => name.includes('gap-'));
+  let resolved = gapClasses.find((name) => name.startsWith('gap-'));
+
+  if (width >= 1024) {
+    resolved =
+      gapClasses.find((name) => name.startsWith('lg:gap-')) ?? resolved;
+  }
+  if (width >= 1280) {
+    resolved =
+      gapClasses.find((name) => name.startsWith('xl:gap-')) ?? resolved;
+  }
+
+  return resolved?.split(':').at(-1);
+}
+
+function resolveResponsiveVisibility(className: string, width: number) {
+  if (width < 1024 && className.split(' ').includes('max-lg:hidden')) {
+    return 'hidden';
+  }
+
+  return 'visible';
+}
+
 describe('home header audience controls', () => {
   it('shows only the Kakao start action to an anonymous visitor', () => {
     authState.sessionState = AUTH_SESSION_STATES.ANONYMOUS;
@@ -102,6 +128,46 @@ describe('home header audience controls', () => {
     expect(body.textContent).toContain('알림');
     expect(body.textContent).not.toContain('로그인 / 회원가입');
     expect(body.querySelector('a[href="/community/write"]')).not.toBeNull();
+  });
+
+  it.each([
+    768, 780, 820, 1023,
+  ])('keeps the member header actions compact and separate at %ipx', (width) => {
+    authState.sessionState = AUTH_SESSION_STATES.AUTHENTICATED_MEMBER;
+    authState.memberId = 7;
+    const body = renderHeader(AUTH_SESSION_STATES.AUTHENTICATED_MEMBER);
+    const actions = body.querySelector('[data-testid="member-header-actions"]');
+    const desktopActions = body.querySelector(
+      '[data-testid="desktop-header-actions"]',
+    );
+    const myClassIcon = body.querySelector('[data-testid="my-class-icon"]');
+
+    expect(actions).not.toBeNull();
+    expect(actions?.children).toHaveLength(3);
+    expect(desktopActions?.className.split(' ')).toContain('ml-0');
+    expect(resolveResponsiveGap(actions?.className ?? '', width)).toBe(
+      'gap-100',
+    );
+    expect(
+      resolveResponsiveVisibility(
+        myClassIcon?.getAttribute('class') ?? '',
+        width,
+      ),
+    ).toBe('hidden');
+  });
+
+  it('restores the my-class icon from 1024px', () => {
+    authState.sessionState = AUTH_SESSION_STATES.AUTHENTICATED_MEMBER;
+    authState.memberId = 7;
+    const body = renderHeader(AUTH_SESSION_STATES.AUTHENTICATED_MEMBER);
+    const myClassIcon = body.querySelector('[data-testid="my-class-icon"]');
+
+    expect(
+      resolveResponsiveVisibility(
+        myClassIcon?.getAttribute('class') ?? '',
+        1024,
+      ),
+    ).toBe('visible');
   });
 
   it('renders the guest CTA on first paint before hydration resolves (regression: 2026-08-25 empty home header)', () => {

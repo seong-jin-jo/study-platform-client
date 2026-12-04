@@ -120,14 +120,20 @@ export default function HeaderUserDropdown({
   return (
     <>
       <DropdownMenu open={open} onOpenChange={setOpen}>
-        <DropdownMenuTrigger className="flex min-h-550 items-center focus:outline-none">
+        <DropdownMenuTrigger
+          aria-label="사용자 메뉴"
+          className="flex min-h-550 min-w-550 items-center justify-center focus:outline-none lg:min-w-0"
+        >
           <div className="flex items-center gap-100">
             <UserAvatar
               image={userImg}
               fallbackSrc={getDefaultAvatarSrc(memberId)}
             />
             {nickname && (
-              <>
+              <span
+                data-testid="header-user-identity"
+                className="hidden items-center gap-100 lg:flex"
+              >
                 <span className="font-designer-14m text-text-default">
                   {nickname}
                 </span>
@@ -137,7 +143,7 @@ export default function HeaderUserDropdown({
                   </span>
                 )}
                 <ChevronDown className="h-300 w-300 text-text-subtle" />
-              </>
+              </span>
             )}
           </div>
         </DropdownMenuTrigger>
@@ -146,7 +152,7 @@ export default function HeaderUserDropdown({
           align="end"
           alignOffset={-7}
           sideOffset={32}
-          className="w-3725 rounded-200 border-none bg-background-default px-250 pt-300 pb-225 shadow-2 max-lg:hidden"
+          className="w-3725 rounded-200 border-none bg-background-default px-250 pt-300 pb-225 shadow-2"
         >
           <div className="flex items-center gap-225">
             <UserAvatar

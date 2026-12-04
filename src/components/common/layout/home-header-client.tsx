@@ -114,7 +114,10 @@ export default function HomeHeaderClient({
           />
         </form>
 
-        <div className="ml-75 flex shrink-0 items-center gap-100 lg:ml-125 lg:gap-150 xl:ml-0 xl:gap-200">
+        <div
+          data-testid="desktop-header-actions"
+          className="ml-0 flex shrink-0 items-center gap-100 lg:ml-125 lg:gap-150 xl:ml-0 xl:gap-200"
+        >
           {isCompletedMember ? (
             <div className="hidden xl:block">
               <Button
@@ -135,12 +138,20 @@ export default function HomeHeaderClient({
           ) : null}
 
           {isCompletedMember ? (
-            <div className="flex items-center gap-300">
+            <div
+              data-testid="member-header-actions"
+              className="flex items-center gap-100 lg:gap-150 xl:gap-300"
+            >
               <NotificationDropdown />
               <Button asChild size="small" className="font-designer-14m">
                 <Link href="/my-class" className="flex items-center gap-75">
                   마이 클래스
-                  <Monitor size={16} />
+                  <Monitor
+                    aria-hidden="true"
+                    data-testid="my-class-icon"
+                    className="max-lg:hidden"
+                    size={16}
+                  />
                 </Link>
               </Button>
 
