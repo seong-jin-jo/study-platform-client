@@ -4,7 +4,10 @@ import { Loader2, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { ClassOnboardingStatusResponse } from '@/api/openapi';
-import { trackMemberJoin } from '@/components/common/analytics/member-join';
+import {
+  resolveJoinedMemberId,
+  trackSignupComplete,
+} from '@/components/common/analytics/member-join';
 import { cn } from '@/components/common/ui/(shadcn)/lib/utils';
 import IconButton from '@/components/common/ui/icon-button';
 import {
@@ -209,7 +212,9 @@ function OnboardingModalContent({
 
     return completeOnboarding()
       .then(() => {
-        trackMemberJoin();
+        resolveJoinedMemberId()
+          .then(trackSignupComplete)
+          .catch(() => undefined);
         goTo(4);
       })
       .catch(() => {
