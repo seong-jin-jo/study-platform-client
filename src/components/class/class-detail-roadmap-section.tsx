@@ -189,7 +189,7 @@ export function ClassDetailRoadmapSection() {
         바이브 코딩, 나도 해보고 싶은데… 어디서부터?
       </h2>
       <p className="mt-300 font-designer-14r text-gray-800">
-        코드 한 줄 몰라도 괜찮아요.
+        처음 켜는 터미널부터 같이 봐요.
         <br className="hidden md:inline" />
         Claude가 만들고, 학습자가 결정합니다. 터미널 막막했던 그 벽, 여기서
         없애드릴게요.

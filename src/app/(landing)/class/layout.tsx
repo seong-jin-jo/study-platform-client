@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: '바이브 코딩 입문자 코스 | ZERO ONE IT',
   description:
-    '제로에서 시작한 사람이 만든 코스. 코딩 몰라도 OK, 따라만 하면 나도 AI 시대의 경쟁력 UP!',
+    '제로에서 시작한 사람이 만든 바이브 코딩 입문 코스. 설치부터 첫 웹사이트 배포까지 단계별로 따라갑니다.',
   alternates: { canonical: 'https://www.zeroone.it.kr/class' },
   robots: {
     index: true,
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: '바이브 코딩 입문자 코스 | ZERO ONE IT',
     description:
-      '제로에서 시작한 사람이 만든 코스. 코딩 몰라도 OK, 따라만 하면 나도 AI 시대의 경쟁력 UP!',
+      '제로에서 시작한 사람이 만든 바이브 코딩 입문 코스. 설치부터 첫 웹사이트 배포까지 단계별로 따라갑니다.',
     url: 'https://www.zeroone.it.kr/class',
     images: [
       {
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   twitter: {
     title: '바이브 코딩 입문자 코스 | ZERO ONE IT',
     description:
-      '제로에서 시작한 사람이 만든 코스. 코딩 몰라도 OK, 따라만 하면 나도 AI 시대의 경쟁력 UP!',
+      '제로에서 시작한 사람이 만든 바이브 코딩 입문 코스. 설치부터 첫 웹사이트 배포까지 단계별로 따라갑니다.',
   },
 };
 

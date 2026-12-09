@@ -36,13 +36,13 @@ export const TARGET_AUDIENCE: {
 }[] = [
   {
     title: '코딩 쌩초보',
-    desc: '코드 한 줄 몰라도 AI와 대화하며\n완성하는 첫 웹사이트',
+    desc: '개발 경험 없이 AI와 대화하며\n만들어 보는 첫 웹사이트',
     icon: 'code',
     badgeClass: 'bg-rose-300',
   },
   {
     title: '바이브 코딩 관심자',
-    desc: "AI와 함께라면 5일 만에\n첫 배포까지 '무조건' 성공",
+    desc: 'AI와 함께 5일 로드맵으로\n내 사이트 첫 배포에 도전',
     icon: 'rocket',
     badgeClass: 'bg-[#f8c84c]',
   },
