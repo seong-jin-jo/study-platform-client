@@ -3,7 +3,7 @@ import LandingContent from '@/components/landing/landing-content';
 
 export const metadata: Metadata = {
   title: 'ZERO ONE IT | 노베이스 바이브코딩 입문',
-  description: '코딩 몰라도 OK. 따라만 하면 나도 AI 시대의 경쟁력 UP!',
+  description: 'AI로 만들다 멈췄다면, 그 자리를 묻는 공부방이 있어요.',
   keywords: [
     '바이브코딩',
     '노베이스 코딩',
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     url: 'https://www.zeroone.it.kr/home',
     title: 'ZERO ONE IT | Built by people who started at zero.',
     description:
-      '코딩 몰라도 OK. 따라만 하면 나도 AI 시대의 경쟁력 UP! 완전 초보를 위한 바이브코딩 입문.',
+      'AI로 만들다 멈췄다면, 그 자리를 묻는 공부방이 있어요. 개발 안 해본 사람 기준으로 쓴 입문 글도 함께.',
     siteName: 'ZERO ONE IT',
     images: [
       {

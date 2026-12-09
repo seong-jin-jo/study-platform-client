@@ -20,7 +20,8 @@ import { getOrganizationSchema, getWebsiteSchema } from '@/utils/seo';
 
 export const metadata: Metadata = {
   title: 'ZERO ONE IT',
-  description: '코딩 몰라도 OK. 따라만 하면 나도 AI 시대의 경쟁력 UP!',
+  description:
+    '같은 곳에서 막힌 사람이 이미 답을 남겼어요. 0에서 1까지, 개발자가 아닌 사람들의 IT 커뮤니티.',
   keywords: [
     '바이브코딩',
     '노베이스 코딩',
@@ -42,7 +43,8 @@ export const metadata: Metadata = {
     url: 'https://www.zeroone.it.kr',
     siteName: 'ZERO ONE IT',
     title: 'ZERO ONE IT | Built by people who started at zero.',
-    description: '코딩 몰라도 OK. 따라만 하면 나도 AI 시대의 경쟁력 UP!',
+    description:
+      '같은 곳에서 막힌 사람이 이미 답을 남겼어요. 0에서 1까지, 개발자가 아닌 사람들의 IT 커뮤니티.',
     images: [
       {
         url: 'https://www.zeroone.it.kr/images/og-image.png',
