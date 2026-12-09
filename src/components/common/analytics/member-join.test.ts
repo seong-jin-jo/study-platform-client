@@ -29,6 +29,7 @@ const memoryStorage = () => {
   return {
     getItem: (key: string) => map.get(key) ?? null,
     setItem: (key: string, value: string) => void map.set(key, value),
+    removeItem: (key: string) => void map.delete(key),
     clear: () => map.clear(),
   };
 };
@@ -45,7 +46,7 @@ describe('가입 완료 이벤트 3종', () => {
     Object.values(mocks).forEach((m) => m.mockReset());
   });
 
-  it('가입 1건에 member_join·signup_complete·trackSignUp 이 각 1회, 두 번 불러도 각 1회', () => {
+  it('신규 표시 있음: 가입 3종 각 1회, onboarding_complete 0회, 두 번 불러도 각 1회', () => {
     rememberMemberJoinMethod('KAKAO');
     trackSignupComplete('900001');
     trackSignupComplete('900001');
@@ -59,16 +60,41 @@ describe('가입 완료 이벤트 3종', () => {
     expect(mocks.trackSignUp).toHaveBeenCalledWith('900001');
   });
 
-  it('새로고침(탭 세션 초기화)해도 같은 회원 ID 면 다시 나가지 않는다', () => {
+  it('신규 표시 없음(기존 회원): 가입 3종 0회, onboarding_complete 1회, 두 번 불러도 1회', () => {
+    trackSignupComplete('900002');
+    trackSignupComplete('900002');
+
+    expect(window.dataLayer).toEqual([{ event: 'onboarding_complete' }]);
+    expect(mocks.trackGa4Event).not.toHaveBeenCalled();
+    expect(mocks.trackSignUp).not.toHaveBeenCalled();
+  });
+
+  it('표시는 쓰고 나면 지워져 다음 complete 에 다시 쓰이지 않는다', () => {
+    rememberMemberJoinMethod('GOOGLE');
+    trackSignupComplete('900003');
+    window.sessionStorage.clear();
+    trackSignupComplete('900004');
+
+    expect(window.dataLayer).toEqual([
+      { event: 'member_join', method: 'GOOGLE' },
+      { event: 'onboarding_complete' },
+    ]);
+    expect(mocks.trackSignUp).toHaveBeenCalledOnce();
+  });
+
+  it('새로고침(탭 세션 초기화)해도 같은 회원 ID 면 가입이 다시 나가지 않는다', () => {
+    rememberMemberJoinMethod('KAKAO');
     trackSignupComplete('900001');
     window.sessionStorage.clear();
+    rememberMemberJoinMethod('KAKAO');
     trackSignupComplete('900001');
 
     expect(window.dataLayer).toHaveLength(1);
     expect(mocks.trackSignUp).toHaveBeenCalledOnce();
   });
 
-  it('회원 ID 를 모르면 method 는 unknown, 일회용 값으로 trackSignUp 을 한 번 부른다', () => {
+  it('신규인데 회원 ID 를 모르면 method 는 unknown, 일회용 값으로 trackSignUp 을 한 번 부른다', () => {
+    rememberMemberJoinMethod(undefined);
     trackSignupComplete();
     trackSignupComplete();
 
@@ -80,8 +106,6 @@ describe('가입 완료 이벤트 3종', () => {
   });
 
   it('가입 완료를 부르지 않으면(기존 회원 로그인) 아무것도 보내지 않는다', () => {
-    rememberMemberJoinMethod('GOOGLE');
-
     expect(window.dataLayer).toBeUndefined();
     expect(mocks.trackSignUp).not.toHaveBeenCalled();
     expect(mocks.trackGa4Event).not.toHaveBeenCalled();
