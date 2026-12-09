@@ -4,6 +4,7 @@ import { sendGTMEvent } from '@next/third-parties/google';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import { recordAttribution } from '@/api/endpoints/marketing/attribution';
+import { rememberMemberJoinMethod } from '@/components/common/analytics/member-join';
 import {
   type NewMemberOAuthRedirectResult,
   OAUTH_REDIRECT_RESULT_KINDS,
@@ -123,6 +124,7 @@ export const useOAuthRedirectController = (
 
       if (isOAuthRedirectNewMemberSuccess(redirectResult)) {
         resetClientDerivedAuthStateWithQueryCache();
+        rememberMemberJoinMethod(redirectResult.authVendor);
         writeNewMemberSession({
           accessToken: redirectResult.accessToken,
           profileImageUrl: redirectResult.profileImageUrl,
