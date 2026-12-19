@@ -154,4 +154,48 @@ describe('AD 슬롯 환경 계약', () => {
     expect(container.textContent).toContain('인사이트 섬이 열려 있어요');
     expect(container.textContent).not.toContain('AD');
   });
+
+  it('AD-06 홈 글 사이(home-feed) 칸은 120px 높이로 AdSense 를 띄우고 미채움이면 인사이트 섬 홍보로 바꾼다', async () => {
+    vi.stubEnv(
+      'NEXT_PUBLIC_GOOGLE_ADSENSE_CLIENT_ID',
+      'ca-pub-1234567890123456',
+    );
+    vi.stubEnv('NEXT_PUBLIC_GOOGLE_ADSENSE_SLOT_ID', '1234567890');
+    const markup = renderToStaticMarkup(
+      createElement(AdSlot, { placement: 'home-feed' }),
+    );
+    expect(markup).toContain('data-ad-mode="adsense"');
+    expect(markup).toContain('h-ad-banner-frame');
+    expect(markup).toContain(
+      'height:var(--spacing-ad-banner-frame);width:100%',
+    );
+
+    dom = new JSDOM('<!doctype html><html><body></body></html>', {
+      url: 'http://localhost',
+    });
+    vi.stubGlobal('window', dom.window);
+    vi.stubGlobal('document', dom.window.document);
+    vi.stubGlobal('navigator', dom.window.navigator);
+    vi.stubGlobal('MutationObserver', dom.window.MutationObserver);
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    container = document.createElement('div');
+    document.body.append(container);
+    root = createRoot(container);
+
+    await act(async () => {
+      root?.render(createElement(AdSlot, { placement: 'home-feed' }));
+    });
+    const adUnit = container.querySelector<HTMLElement>('ins.adsbygoogle');
+    expect(adUnit?.getAttribute('data-ad-placement')).toBe('home-feed');
+
+    await act(async () => {
+      adUnit?.setAttribute('data-ad-status', 'unfilled');
+      await Promise.resolve();
+    });
+
+    expect(container.querySelector('ins.adsbygoogle')).toBeNull();
+    expect(container.textContent).toContain(
+      '글 읽다 막히면 인사이트 섬에서 개념부터 잡아요',
+    );
+  });
 });

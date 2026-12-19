@@ -4,6 +4,7 @@ import { Flame, LoaderCircle, RotateCw, Search, X } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Fragment, type RefObject, useCallback, useState } from 'react';
+import AdSlot from '@/components/common/ad-slot';
 import {
   formatHomeFeedTime,
   HomeFeedCommunityPostCard,
@@ -1153,11 +1154,7 @@ export function HomeFeedBody({
                         rooms={feed.myRooms}
                       />
                     )}
-                    renderAd={() => (
-                      <HomeRecommendationSlot
-                        items={feed.discoveryFeed.items}
-                      />
-                    )}
+                    renderAd={() => <AdSlot placement="home-feed" />}
                     renderNews={(bundleIndex, slotKey) => (
                       <HomeNewsSlot
                         state={homeNews.state}

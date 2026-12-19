@@ -7,7 +7,12 @@ import Script from 'next/script';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { cn } from '@/components/common/ui/(shadcn)/lib/utils';
 
-export type AdPlacement = 'home' | 'community' | 'insights' | 'insight-article';
+export type AdPlacement =
+  | 'home'
+  | 'home-feed'
+  | 'community'
+  | 'insights'
+  | 'insight-article';
 
 const PROMOTIONS: Record<
   AdPlacement,
@@ -18,6 +23,13 @@ const PROMOTIONS: Record<
     image: '/community/rooms/icons/room-web.jpg',
     title: '같이 막힌 곳을 풀 공부방을 찾아보세요',
     description: '오늘 글이 오가는 방부터 가볍게 둘러볼 수 있어요.',
+  },
+  // 홈 글 목록 사이 광고(회장 12-18 "홈탭 글 사이 적당한 곳에 광고"). 구글이 못 채우면 이 홍보가 뜬다.
+  'home-feed': {
+    href: '/insights',
+    image: '/insights/worldmap/isl-web.png',
+    title: '글 읽다 막히면 인사이트 섬에서 개념부터 잡아요',
+    description: '주제별 개념글을 한 지도에서 이어 볼 수 있어요.',
   },
   community: {
     href: '/insights',
@@ -53,7 +65,7 @@ const getFrameClasses = (placement: AdPlacement) => {
     };
   }
 
-  if (placement === 'community') {
+  if (placement === 'community' || placement === 'home-feed') {
     return {
       frame: 'h-ad-banner-frame',
       surface: 'overflow-hidden rounded-200',

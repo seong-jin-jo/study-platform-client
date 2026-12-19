@@ -86,4 +86,20 @@ describe('HomeNewsBundleCard', () => {
     expect(markup).not.toMatch(/<a(?:\s|>)/);
     expect(markup).toContain('React 20 새 기능 공개');
   });
+  it('출처가 토스면 토스 로고와 출처 이름을 보이고, 모르는 출처는 로고 없이 도메인을 보인다', () => {
+    const toss = renderCard(
+      newsItem({
+        domain: 'toss.tech',
+        sourceLabel: '토스 테크',
+        originalUrl: 'https://toss.tech/article/paper-zero-1',
+      }),
+    );
+    expect(toss).toContain('data-testid="home-news-source-logo"');
+    expect(toss).toContain('alt="토스 로고"');
+    expect(toss).toContain('<span>토스 테크</span>');
+
+    const unknown = renderCard(newsItem());
+    expect(unknown).not.toContain('home-news-source-logo');
+    expect(unknown).toContain('<span>example.com</span>');
+  });
 });

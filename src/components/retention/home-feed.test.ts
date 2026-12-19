@@ -281,7 +281,7 @@ describe('public home feed design parity', () => {
     expect(body.textContent).not.toContain('입장한 방0/3');
   });
 
-  it('renders separate inline and rail recommendations beside one external home ad', () => {
+  it('renders an in-feed ad between posts, keeps the rail recommendation and one external home ad', () => {
     const body = renderMarkup(
       createElement(HomeFeedBody, {
         feed: memberFeedWithRecommendations,
@@ -295,7 +295,15 @@ describe('public home feed design parity', () => {
 
     expect(
       body.querySelectorAll('[data-testid="home-recommendation-slot"]'),
-    ).toHaveLength(2);
+    ).toHaveLength(1);
+    expect(
+      body.querySelectorAll('[data-testid="ad-slot-home-feed"]'),
+    ).toHaveLength(1);
+    expect(
+      body
+        .querySelector('.home-sticky-rail')
+        ?.querySelectorAll('[data-testid="ad-slot-home-feed"]'),
+    ).toHaveLength(0);
     expect(body.querySelectorAll('[data-testid="home-ad-slot"]')).toHaveLength(
       1,
     );

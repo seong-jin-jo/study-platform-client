@@ -8,10 +8,12 @@ import {
   Newspaper,
   RotateCw,
 } from 'lucide-react';
+import Image from 'next/image';
 import { useMemo, useState } from 'react';
 import { formatHomeFeedTime } from '@/components/common/cards/home-feed-card';
 import Button from '@/components/common/ui/button';
 import type { HomeNewsSlotState } from '@/components/news/compose-home-feed-slots';
+import { resolveNewsSourceLogo } from '@/components/news/news-source-logo';
 import type {
   HomeNewsBundle,
   HomeNewsContent,
@@ -48,6 +50,7 @@ function NewsItemRow({
   featuredHeading?: string;
 }) {
   const href = safeExternalUrl(item.originalUrl);
+  const logo = resolveNewsSourceLogo(item);
   const title = (
     <>
       {item.title}
@@ -114,7 +117,7 @@ function NewsItemRow({
           {item.summary}
         </p>
         <p className="font-designer-13m mt-75 flex flex-wrap items-center gap-x-100 gap-y-50 text-text-subtle">
-          <span>{item.domain}</span>
+          <span>{logo ? item.sourceLabel : item.domain}</span>
           {item.sourceType === 'OPS_PICK' ? (
             <span
               className="inline-flex items-center gap-25 text-rose-700"
@@ -141,6 +144,16 @@ function NewsItemRow({
           </span>
         </p>
       </div>
+      {logo && (
+        <Image
+          src={logo.src}
+          alt={`${logo.name} 로고`}
+          width={48}
+          height={48}
+          className="size-600 shrink-0 self-start rounded-150 border border-border-subtle object-cover"
+          data-testid="home-news-source-logo"
+        />
+      )}
     </article>
   );
 }
