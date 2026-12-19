@@ -198,4 +198,30 @@ describe('AD 슬롯 환경 계약', () => {
       '글 읽다 막히면 인사이트 섬에서 개념부터 잡아요',
     );
   });
+
+  it('AD-07 광고 스크립트가 아직 없을 때 마운트돼도 광고 요청을 큐에 넣는다', async () => {
+    vi.stubEnv(
+      'NEXT_PUBLIC_GOOGLE_ADSENSE_CLIENT_ID',
+      'ca-pub-1234567890123456',
+    );
+    vi.stubEnv('NEXT_PUBLIC_GOOGLE_ADSENSE_SLOT_ID', '1234567890');
+    dom = new JSDOM('<!doctype html><html><body></body></html>', {
+      url: 'http://localhost',
+    });
+    vi.stubGlobal('window', dom.window);
+    vi.stubGlobal('document', dom.window.document);
+    vi.stubGlobal('navigator', dom.window.navigator);
+    vi.stubGlobal('MutationObserver', dom.window.MutationObserver);
+    vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+    expect(dom.window.adsbygoogle).toBeUndefined();
+    container = document.createElement('div');
+    document.body.append(container);
+    root = createRoot(container);
+
+    await act(async () => {
+      root?.render(createElement(AdSlot, { placement: 'home-feed' }));
+    });
+
+    expect(dom.window.adsbygoogle).toHaveLength(1);
+  });
 });

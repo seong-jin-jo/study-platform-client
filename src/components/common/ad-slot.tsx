@@ -123,7 +123,10 @@ function AdSenseUnit({
   const adUnitRef = useRef<HTMLModElement>(null);
   const [isUnfilled, setIsUnfilled] = useState(false);
   const requestAd = useCallback(() => {
-    if (initializedRef.current || !window.adsbygoogle) return;
+    if (initializedRef.current) return;
+    // 스크립트가 아직 로딩 중이어도 큐에 넣는다(구글 표준 패턴). 로딩 중에 마운트된 칸은
+    // next/script onReady 가 다시 불리지 않아 요청이 빠지고 빈 칸으로 남았다(패치 0011 운영 관찰).
+    window.adsbygoogle = window.adsbygoogle || [];
     window.adsbygoogle.push({});
     initializedRef.current = true;
   }, []);
