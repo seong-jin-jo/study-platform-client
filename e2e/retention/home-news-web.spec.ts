@@ -119,7 +119,7 @@ test.describe('홈 IT 소식 웹 화면 @responsive', () => {
       await page.goto('/', { waitUntil: 'domcontentloaded' });
       const bundle = page.getByTestId('home-news-bundle');
       await expect(bundle).toBeVisible();
-      await expect(bundle.getByText('오늘 가장 도움된 소식')).toBeVisible();
+      await expect(bundle.getByText('가장 도움된 소식')).toBeVisible();
       await expect(bundle.getByRole('link')).toHaveAttribute(
         'rel',
         'noopener noreferrer nofollow ugc',

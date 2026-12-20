@@ -1,8 +1,8 @@
 import { cva } from 'class-variance-authority';
+import { cn } from '@/components/common/ui/(shadcn)/lib/utils';
 import ArrowBackIcon from 'public/icons/keyboard-arrow-left.svg';
 import ArrowForwardIcon from 'public/icons/keyboard-arrow-right.svg';
 import MoreIcon from 'public/icons/more.svg';
-import { cn } from '@/components/common/ui/(shadcn)/lib/utils';
 
 // 보이는 중간 페이지
 // 1) 1~4 페이지: 앞에서부터 5개 페이지 표시 (1,2,3,4,5, ... , totalPages)
@@ -69,7 +69,7 @@ export const PAGINATION_HIT_GEOMETRY = {
   gapPx: 4,
 } as const;
 
-const pageButtonVariants = cva(
+export const pageButtonVariants = cva(
   cn(
     "relative flex h-500 w-500 shrink-0 items-center justify-center rounded-50 font-designer-14r outline-none before:absolute before:content-[''] focus-visible:ring-2 focus-visible:ring-focus-ring md:h-400 md:w-400",
     PAGINATION_HIT_GEOMETRY.expansionClass,

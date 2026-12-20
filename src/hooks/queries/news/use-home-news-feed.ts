@@ -17,7 +17,7 @@ export function useHomeNewsFeed(
     ? 'hidden'
     : query.isPending
       ? 'loading'
-      : query.isError
+      : query.isError && !result // 30초 갱신이 한 번 실패해도 보이던 소식은 둔다
         ? 'error'
         : !result?.available || !content?.enabled
           ? 'hidden'

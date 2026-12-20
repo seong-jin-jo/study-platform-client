@@ -124,6 +124,18 @@ export function Page() {
 
 ### 4. Robots.txt & Sitemap ✅
 
+#### IT 소식 (`/news`, `/news/[newsId]`, `/rss.xml`, 2026-12-20)
+
+- 소식마다 우리 주소가 있고 서버 HTML 에 제목·요약·해설·원문 링크가 들어간다.
+- `indexable=false`(우리 해설이 없는 소식)는 `noindex,follow` 이고 사이트맵에서 빠진다.
+- 404 는 API 가 404·410 을 준 때뿐이다. API 장애는 오류로 내서 색인에서 지워지지 않게 한다.
+- 소식 API 가 없거나 실패해도 다른 사이트맵은 그대로 나온다.
+
+#### 테스트 사이트 색인 금지 (`src/config/staging-robots-header.ts`)
+
+- `test.zeroone.it.kr` 응답에만 `X-Robots-Tag: noindex` 를 붙인다.
+- 테스트 사이트를 robots.txt 로 막지 않는다. 막으면 구글이 noindex 를 읽지 못한다.
+
 #### Robots.txt (`src/app/robots.ts`)
 
 ```typescript

@@ -44,7 +44,7 @@ const kinds = (slots: HomeFeedSlot<Item>[]) =>
   );
 
 describe('composeHomeFeedSlots', () => {
-  it('TC-WEB-01 정상: 3·9·15번째 커뮤니티 글 뒤에 소식 묶음을 둔다', () => {
+  it('TC-WEB-01 정상: 첫 묶음은 피드에서 빼고 9·15번째 커뮤니티 글 뒤에 다음 묶음을 둔다', () => {
     const slots = composeHomeFeedSlots({
       items: posts(15),
       newsState: 'ready',
@@ -60,33 +60,30 @@ describe('composeHomeFeedSlots', () => {
       if (slot.kind === 'news') communityCountsAtNews.push(communityCount);
     }
 
-    expect(communityCountsAtNews).toEqual([3, 9, 15]);
+    expect(communityCountsAtNews).toEqual([9, 15]);
+    expect(kinds(slots).filter((kind) => kind.startsWith('news'))).toEqual([
+      'news:1',
+      'news:2',
+    ]);
   });
 
-  it('TC-WEB-02 경계: 3번째 글에서는 FreshPosts 다음에 소식을 둔다', () => {
-    const slots = composeHomeFeedSlots({
-      items: posts(3),
-      newsState: 'ready',
-      bundles: bundles(1),
-    });
+  it('TC-WEB-02 거절: 묶음이 하나뿐이거나 준비 전·숨김이면 피드 안에는 소식이 없다', () => {
+    const states = [
+      ['ready', bundles(1)],
+      ['loading', []],
+      ['error', []],
+      ['empty', []],
+      ['hidden', bundles(3)],
+    ] as const;
 
-    expect(kinds(slots).slice(-3)).toEqual(['item', 'freshPosts', 'news:0']);
-  });
-
-  it('TC-WEB-03 거절: 글이 3개 미만이거나 기능이 숨김이면 소식 상태 칸도 만들지 않는다', () => {
-    const tooShort = composeHomeFeedSlots({
-      items: posts(2),
-      newsState: 'loading',
-      bundles: [],
-    });
-    const hidden = composeHomeFeedSlots({
-      items: posts(6),
-      newsState: 'hidden',
-      bundles: bundles(1),
-    });
-
-    expect(tooShort.some((slot) => slot.kind === 'news')).toBe(false);
-    expect(hidden.some((slot) => slot.kind === 'news')).toBe(false);
+    for (const [newsState, newsBundles] of states) {
+      const slots = composeHomeFeedSlots({
+        items: posts(15),
+        newsState,
+        bundles: [...newsBundles],
+      });
+      expect(slots.some((slot) => slot.kind === 'news')).toBe(false);
+    }
   });
 
   it('TC-WEB-04 경계: 소식 바로 다음 글 경계의 광고를 한 글 뒤로 미룬다', () => {
@@ -122,26 +119,28 @@ describe('composeHomeFeedSlots', () => {
     expect(kinds(slots).slice(-2)).toEqual(['item', 'ad']);
   });
 
-  it('TC-WEB-06 경계: 5번째 인사이트 바로 다음에 소식이 오면 추천을 미룬다', () => {
+  it('TC-WEB-06 경계: 광고 차례 바로 다음에 소식이 오면 광고를 미룬다', () => {
     const items: Item[] = [
-      ...posts(2),
+      ...posts(8),
       { id: 'insight:1', type: 'INSIGHT_ARTICLE' },
       { id: 'insight:2', type: 'INSIGHT_ARTICLE' },
-      { id: 'insight:3', type: 'INSIGHT_ARTICLE' },
-      { id: 'post:3', type: 'COMMUNITY_POST' },
-      { id: 'post:4', type: 'COMMUNITY_POST' },
-      { id: 'post:5', type: 'COMMUNITY_POST' },
+      ...posts(12).slice(8),
     ];
     const slots = composeHomeFeedSlots({
       items,
       newsState: 'ready',
-      bundles: bundles(1),
+      bundles: bundles(2),
     });
-    const newsIndex = slots.findIndex((slot) => slot.kind === 'news');
-    const adIndex = slots.findIndex((slot) => slot.kind === 'ad');
-
-    expect(newsIndex).toBeGreaterThan(-1);
-    expect(adIndex).toBeGreaterThan(newsIndex + 2);
+    // 8번째 글, 인사이트 2(열 번째 항목이라 광고 차례), 9번째 글 순서다. 소식 바로 다음 글도 건너뛴다.
+    expect(kinds(slots).slice(-7)).toEqual([
+      'item',
+      'item',
+      'news:1',
+      'item',
+      'item',
+      'ad',
+      'item',
+    ]);
   });
 
   it('TC-WEB-07 회귀: 첫 인사이트를 기존대로 세 번째 항목으로 당긴다', () => {

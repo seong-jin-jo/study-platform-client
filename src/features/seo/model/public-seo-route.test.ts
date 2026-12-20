@@ -19,6 +19,8 @@ describe('PUBLIC_SEO exact route matcher', () => {
     '/insights/koans/42',
     '/community',
     '/community/91',
+    '/news',
+    '/news/15',
     '/community/questions/501',
     '/community/rooms/17',
     '/members/11111111-1111-4111-8111-111111111111',
@@ -27,6 +29,9 @@ describe('PUBLIC_SEO exact route matcher', () => {
   });
 
   it.each([
+    '/news/0',
+    '/news/abc',
+    '/news/15/edit',
     '/insights/weekly',
     '/insights/land',
     '/insights/koans/write',

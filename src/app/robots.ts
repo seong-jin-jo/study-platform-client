@@ -15,6 +15,8 @@ export default function robots(): MetadataRoute.Robots {
           '/insights',
           '/insights/*',
           '/members/*',
+          '/news',
+          '/news/*',
         ],
         disallow: [
           '/login',

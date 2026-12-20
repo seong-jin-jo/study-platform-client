@@ -2,7 +2,7 @@ import { getByRole, queryByRole } from '@testing-library/dom';
 import { createRequire } from 'node:module';
 import { act, createElement, type ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import HomeFeedHero from '@/components/home/home-feed-hero';
 import {
   GuestHomeFeedBody,
@@ -57,12 +57,16 @@ vi.mock('@/hooks/queries/retention/use-retention-queries', () => ({
   useHomeFeedQuery: vi.fn(),
   useUnifiedSearchQuery: vi.fn(),
 }));
+const homeNewsQuery = vi.hoisted(() => ({
+  current: {} as Record<string, unknown>,
+}));
 vi.mock('@/hooks/queries/news/use-home-news-query', () => ({
   useHomeNewsQuery: () => ({
     data: { available: false },
     isPending: false,
     isError: false,
     refetch: vi.fn(),
+    ...homeNewsQuery.current,
   }),
 }));
 
@@ -191,6 +195,77 @@ async function renderInDom(element: ReactElement) {
 
   return { container, root };
 }
+
+const readyNews = {
+  available: true,
+  content: {
+    enabled: true,
+    bundles: [
+      {
+        bundleIndex: 0,
+        featuredNewsId: null,
+        featuredHeading: null,
+        items: [
+          {
+            newsId: 15,
+            title: '맨 위에 보일 소식',
+            summary: '요약',
+            domain: 'toss.tech',
+            originalUrl: 'https://toss.tech/article/1',
+            sourceLabel: '토스 테크',
+            sourceType: 'OPS_PICK',
+            publishedAt: '2026-12-18T09:00:00+09:00',
+            helpfulCount: 0,
+            commentCount: 0,
+            myHelpful: false,
+            imageUrl: 'https://static.toss.im/cover.png',
+            hasDetail: true,
+          },
+        ],
+      },
+    ],
+    more: { items: [], remaining: 0 },
+  },
+};
+
+describe('home news lead slot', () => {
+  afterEach(() => {
+    homeNewsQuery.current = {};
+  });
+
+  const guestText = () =>
+    renderMarkup(
+      createElement(GuestHomeFeedBody, { postFeed, publicFeed, roomLimit: 3 }),
+    ).textContent ?? '';
+
+  it('첫 소식 묶음을 지금 뜨는 글보다 먼저 한 번만 보인다', () => {
+    homeNewsQuery.current = { data: readyNews };
+    const text = guestText();
+
+    expect(text.split('최근 IT 소식')).toHaveLength(2);
+    expect(text.indexOf('맨 위에 보일 소식')).toBeLessThan(
+      text.indexOf('지금 뜨는 글'),
+    );
+  });
+
+  it('갱신이 실패해도 보이던 소식을 오류로 바꾸지 않고, 처음부터 실패하면 알린다', () => {
+    homeNewsQuery.current = { data: readyNews, isError: true };
+    expect(guestText()).toContain('맨 위에 보일 소식');
+
+    homeNewsQuery.current = { data: undefined, isError: true };
+    expect(guestText()).toContain('소식을 불러오지 못했어요');
+  });
+
+  it('소식이 하나도 없으면 맨 위에 빈 칸을 만들지 않는다', () => {
+    homeNewsQuery.current = {
+      data: {
+        available: true,
+        content: { ...readyNews.content, bundles: [] },
+      },
+    };
+    expect(guestText()).not.toContain('IT 소식');
+  });
+});
 
 describe('public home feed design parity', () => {
   it('renders all guest-only blocks and omits member-only controls', () => {

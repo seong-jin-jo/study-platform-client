@@ -1116,6 +1116,15 @@ export function HomeFeedBody({
                   필요한 순간에 읽고, 묻고, 배울 수 있어요.
                 </p>
               </div>
+              {homeNews.state !== 'hidden' && homeNews.state !== 'empty' && (
+                <HomeNewsSlot
+                  state={homeNews.state}
+                  content={homeNews.content}
+                  bundleIndex={0}
+                  showMore={homeNews.lastNewsSlotKey === undefined}
+                  onRetry={() => homeNews.retry()}
+                />
+              )}
               <TrendingStrip
                 items={feed.discoveryFeed.items}
                 rooms={feed.myRooms}

@@ -1,25 +1,41 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/api/endpoints/community/community-seo.server', () => ({
-  getCommunitySitemapResourcesInServer: vi.fn(),
+  getCommunitySitemapResourcesInServer: vi.fn(async () => []),
 }));
 vi.mock('@/api/endpoints/community/public-profile.server', () => ({
-  getPublicProfileSitemapResourcesInServer: vi.fn(),
+  getPublicProfileSitemapResourcesInServer: vi.fn(async () => []),
 }));
 vi.mock('@/api/product/article-access', () => ({
   fetchPublicSitemapCatalog: vi.fn(),
 }));
 vi.mock('./insight-seo.server', () => ({
   getInsightMapForSeo: vi.fn(),
+  getInsightSitemapResourcesInServer: vi.fn(async () => [
+    {
+      type: 'ARTICLE',
+      resourceKey: 'a',
+      canonicalPath: '/insights/a',
+      updatedAt: '2026-08-16T06:00:00+09:00',
+    },
+  ]),
 }));
+const { getNewsSitemapResourcesInServer } = vi.hoisted(() => ({
+  getNewsSitemapResourcesInServer: vi.fn(),
+}));
+vi.mock('@/api/endpoints/news/news.server', () => ({
+  getNewsSitemapResourcesInServer,
+}));
+
 import {
   buildPartitions,
   buildSitemapIndexXml,
   buildUrlsetXml,
+  collectSitemapResources,
   resourcesForPartition,
+  type SitemapResource,
   STATIC_SITEMAP_PATHS,
   verifyPartition,
-  type SitemapResource,
 } from './sitemap.server';
 
 const resource = (key: string): SitemapResource => ({
@@ -69,6 +85,7 @@ describe('atomic sitemap partitions', () => {
       '/insights',
       '/insights/koans',
       '/community',
+      '/news',
     ]);
   });
 
@@ -161,5 +178,42 @@ describe('atomic sitemap partitions', () => {
       (Object as unknown as { groupBy?: unknown }).groupBy =
         originalObjectGroupBy;
     }
+  });
+});
+
+describe('소식 사이트맵', () => {
+  const newsResource = (key: string) => ({
+    key,
+    canonicalPath: `/news/${key}`,
+    updatedAt: '2026-12-19T09:10:00+09:00',
+  });
+
+  it('색인에 NEWS 묶음을 만들고 묶음 범위 안의 소식만 낸다', async () => {
+    getNewsSitemapResourcesInServer.mockResolvedValue([
+      newsResource('9'),
+      newsResource('15'),
+    ]);
+    const index = buildSitemapIndexXml(
+      buildPartitions(await collectSitemapResources()),
+    );
+    expect(index).toContain('/sitemaps/news/');
+
+    const shard = await collectSitemapResources({
+      type: 'NEWS',
+      lowerExclusiveKey: null,
+      upperInclusiveKey: '9',
+    });
+    expect(shard.map((item) => item.canonicalPath)).toEqual(['/news/9']);
+  });
+
+  it('소식 API 가 실패해도 다른 사이트맵은 그대로 나온다', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    getNewsSitemapResourcesInServer.mockRejectedValue(new Error('down'));
+    const resources = await collectSitemapResources();
+
+    expect(resources.some((item) => item.canonicalPath === '/insights/a')).toBe(
+      true,
+    );
+    expect(resources.some((item) => item.type === 'NEWS')).toBe(false);
   });
 });

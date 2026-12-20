@@ -1,35 +1,22 @@
 'use client';
 
-import {
-  ArrowUp,
-  BadgeCheck,
-  ExternalLink,
-  MessageCircle,
-  Newspaper,
-  RotateCw,
-} from 'lucide-react';
-import Image from 'next/image';
+import { ExternalLink, RotateCw } from 'lucide-react';
+import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { formatHomeFeedTime } from '@/components/common/cards/home-feed-card';
 import Button from '@/components/common/ui/button';
 import type { HomeNewsSlotState } from '@/components/news/compose-home-feed-slots';
-import { resolveNewsSourceLogo } from '@/components/news/news-source-logo';
+import {
+  NewsLeadImage,
+  NewsSourceMark,
+  NewsThumbnail,
+} from '@/components/news/news-thumbnail';
 import type {
   HomeNewsBundle,
   HomeNewsContent,
   HomeNewsItem,
 } from '@/types/news/home-news';
-
-function safeExternalUrl(value: string) {
-  try {
-    const url = new URL(value);
-    return url.protocol === 'http:' || url.protocol === 'https:'
-      ? url.toString()
-      : undefined;
-  } catch {
-    return undefined;
-  }
-}
+import { safeExternalUrl } from '@/utils/external-url';
 
 function orderBundleItems(bundle: HomeNewsBundle) {
   if (bundle.featuredNewsId === null) return bundle.items;
@@ -40,121 +27,126 @@ function orderBundleItems(bundle: HomeNewsBundle) {
   return [featured, ...bundle.items.filter((item) => item !== featured)];
 }
 
-function NewsItemRow({
+function NewsTitle({
   item,
-  featured,
-  featuredHeading,
+  className,
 }: {
   item: HomeNewsItem;
-  featured: boolean;
-  featuredHeading?: string;
+  className: string;
 }) {
+  // 소식 페이지가 있는 백엔드면 우리 페이지로, 없으면 원문으로 보낸다.
+  // after: 로 사진까지 같은 링크로 덮어, 누를 곳은 넓히고 링크는 하나로 둔다.
+  const linkClass = `${className} hover:text-rose-700 after:absolute after:inset-0`;
+  if (item.hasDetail) {
+    return (
+      <Link href={`/news/${item.newsId}`} className={linkClass}>
+        {item.title}
+      </Link>
+    );
+  }
+
   const href = safeExternalUrl(item.originalUrl);
-  const logo = resolveNewsSourceLogo(item);
-  const title = (
-    <>
-      {item.title}
-      {href && (
-        <ExternalLink
-          aria-hidden
-          className="ml-50 inline size-150 align-text-bottom text-text-disabled-strong"
-        />
-      )}
-    </>
-  );
+  if (!href) return <p className={className}>{item.title}</p>;
 
   return (
-    <article
-      className="flex gap-150 border-t border-border-subtle py-175 first:border-t-0"
-      data-testid="home-news-item"
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer nofollow ugc"
+      className={linkClass}
     >
-      <div
-        role="img"
-        aria-label={`도움됨 ${item.helpfulCount}`}
-        className="font-designer-13b flex min-h-550 min-w-550 shrink-0 flex-col items-center justify-center self-start rounded-150 border border-border-subtle text-text-subtle"
-        data-testid="home-news-vote"
-      >
-        <ArrowUp aria-hidden className="size-200" />
-        <span aria-hidden>{item.helpfulCount}</span>
-      </div>
-      <div className="min-w-0 flex-1">
-        {featured && featuredHeading && (
-          <p className="font-designer-13b mb-75 text-rose-700">
-            {featuredHeading}
-          </p>
-        )}
-        {href ? (
-          <a
-            href={href}
-            target="_blank"
-            rel="noopener noreferrer nofollow ugc"
-            className={
-              featured
-                ? 'font-designer-18b min-h-550 line-clamp-2 text-text-strong hover:text-rose-700'
-                : 'font-designer-16b min-h-550 line-clamp-2 text-text-strong hover:text-rose-700'
-            }
-          >
-            {title}
-          </a>
-        ) : (
-          <p
-            className={
-              featured
-                ? 'font-designer-18b line-clamp-2 text-text-strong'
-                : 'font-designer-16b line-clamp-2 text-text-strong'
-            }
-          >
-            {title}
-          </p>
-        )}
-        <p
-          className={
-            featured
-              ? 'font-designer-15r mt-50 line-clamp-2 text-text-default'
-              : 'font-designer-14r mt-50 line-clamp-2 text-text-subtle'
-          }
-        >
-          {item.summary}
-        </p>
-        <p className="font-designer-13m mt-75 flex flex-wrap items-center gap-x-100 gap-y-50 text-text-subtle">
-          <span>{logo ? item.sourceLabel : item.domain}</span>
-          {item.sourceType === 'OPS_PICK' ? (
-            <span
-              className="inline-flex items-center gap-25 text-rose-700"
-              data-testid="home-news-curated"
-            >
-              <BadgeCheck aria-hidden className="size-150" />
-              제로원이 고른 소식
-            </span>
-          ) : (
-            <span>
-              {item.sourceType === 'MEMBER_SHARE'
-                ? `${item.sourceLabel} 공유`
-                : item.sourceLabel}
-            </span>
-          )}
-          <span>{formatHomeFeedTime(item.publishedAt)}</span>
-          <span className="inline-flex items-center gap-25">
-            <MessageCircle
-              aria-hidden
-              className="size-150"
-              data-testid="home-news-comment-icon"
-            />
-            의견 {item.commentCount}
-          </span>
-        </p>
-      </div>
-      {logo && (
-        <Image
-          src={logo.src}
-          alt={`${logo.name} 로고`}
-          width={48}
-          height={48}
-          className="size-600 shrink-0 self-start rounded-150 border border-border-subtle object-cover"
-          data-testid="home-news-source-logo"
+      {item.title}
+      <ExternalLink
+        aria-hidden
+        className="ml-50 inline size-150 align-text-bottom text-text-disabled-strong"
+      />
+    </a>
+  );
+}
+
+function NewsMeta({ item }: { item: HomeNewsItem }) {
+  const source =
+    item.sourceType === 'MEMBER_SHARE'
+      ? `${item.sourceLabel} 공유`
+      : item.sourceLabel;
+
+  return (
+    <p className="font-designer-13m mt-75 flex flex-wrap items-center gap-x-100 gap-y-50 text-text-subtle">
+      <span className="inline-flex items-center gap-75">
+        <NewsSourceMark item={item} />
+        {source}
+      </span>
+      <span>{formatHomeFeedTime(item.publishedAt)}</span>
+      {item.helpfulCount > 0 && <span>도움됨 {item.helpfulCount}</span>}
+      {item.commentCount > 0 && <span>의견 {item.commentCount}</span>}
+    </p>
+  );
+}
+
+function MostHelpfulLabel() {
+  return (
+    <p className="font-designer-13b mb-75 text-rose-700">가장 도움된 소식</p>
+  );
+}
+
+const CARD_FOCUS =
+  'rounded-150 has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-rose-700';
+
+function NewsLead({
+  item,
+  imageSrc,
+  mostHelpful,
+  onImageFail,
+}: {
+  item: HomeNewsItem;
+  imageSrc: string;
+  mostHelpful: boolean;
+  onImageFail: () => void;
+}) {
+  return (
+    <article
+      className={`relative ${CARD_FOCUS}`}
+      data-testid="home-news-item"
+      data-news-layout="lead"
+    >
+      <NewsLeadImage src={imageSrc} onFail={onImageFail} />
+      <div className="mt-150">
+        {mostHelpful && <MostHelpfulLabel />}
+        <NewsTitle
+          item={item}
+          className="font-designer-18b line-clamp-2 min-h-550 text-text-strong"
         />
-      )}
+        <NewsMeta item={item} />
+      </div>
     </article>
+  );
+}
+
+function NewsRow({
+  item,
+  mostHelpful = false,
+}: {
+  item: HomeNewsItem;
+  mostHelpful?: boolean;
+}) {
+  return (
+    <div className="border-t border-border-subtle py-200 first:border-t-0 first:pt-0 last:pb-0">
+      <article
+        className={`relative flex gap-175 ${CARD_FOCUS}`}
+        data-testid="home-news-item"
+        data-news-layout="row"
+      >
+        <div className="min-w-0 flex-1">
+          {mostHelpful && <MostHelpfulLabel />}
+          <NewsTitle
+            item={item}
+            className="font-designer-16b line-clamp-2 min-h-550 text-text-strong"
+          />
+          <NewsMeta item={item} />
+        </div>
+        <NewsThumbnail item={item} />
+      </article>
+    </div>
   );
 }
 
@@ -168,53 +160,94 @@ export function HomeNewsBundleCard({
   showMore: boolean;
 }) {
   const [expanded, setExpanded] = useState(false);
+  const [failedLeadSrc, setFailedLeadSrc] = useState<string>();
   const items = useMemo(() => orderBundleItems(bundle), [bundle]);
-  const featuredNewsId = bundle.featuredNewsId;
-  const moreCount = more.items.length;
+  const [lead, ...rest] = items;
+  if (!lead) return null;
+
+  const hasNewsPage = items.some((item) => item.hasDetail);
+  // 소식 페이지가 있으면 "모두 보기"로 가므로 펼치기 버튼은 두지 않는다.
+  const hasMoreButton = showMore && !hasNewsPage && more.items.length > 0;
+  const leadSrc = safeExternalUrl(lead.imageUrl);
+  // 사진이 없거나 깨진 첫 소식은 큰 빈 칸 대신 나머지와 같은 줄로 보인다.
+  const leadImage = leadSrc === failedLeadSrc ? undefined : leadSrc;
+  const rows = [
+    ...(leadImage ? rest : items),
+    ...(hasMoreButton && expanded ? more.items : []),
+  ];
+  const mostHelpful =
+    bundle.bundleIndex === 0 &&
+    lead.newsId === bundle.featuredNewsId &&
+    lead.helpfulCount > 0 &&
+    rest.every((item) => item.helpfulCount <= lead.helpfulCount);
 
   return (
     <section
-      className="rounded-200 border border-home-card-line bg-white px-200 py-150 sm:px-300"
+      className="rounded-200 border border-home-card-line bg-white px-200 pt-100 pb-200 sm:px-300"
       aria-labelledby={`home-news-heading-${bundle.bundleIndex}`}
       data-testid="home-news-bundle"
     >
-      <div className="flex min-h-550 items-center gap-75">
-        <Newspaper aria-hidden className="size-250 text-text-default" />
+      <div className="mb-50 flex min-h-550 items-center justify-between gap-100">
         <h2
           id={`home-news-heading-${bundle.bundleIndex}`}
           className="font-designer-18b text-text-strong"
         >
-          오늘 들어온 IT 소식
+          최근 IT 소식
         </h2>
-      </div>
-      <div>
-        {items.map((item) => (
-          <NewsItemRow
-            key={item.newsId}
-            item={item}
-            featured={item.newsId === featuredNewsId}
-            featuredHeading={bundle.featuredHeading ?? undefined}
-          />
-        ))}
-        {showMore &&
-          expanded &&
-          more.items.map((item) => (
-            <NewsItemRow key={item.newsId} item={item} featured={false} />
-          ))}
-      </div>
-      {showMore && moreCount > 0 && (
-        <div className="border-t border-border-subtle pt-100 text-right">
-          <Button
-            type="button"
-            color="outlined"
-            size="small"
-            className="ml-auto min-h-550"
-            aria-expanded={expanded}
-            onClick={() => setExpanded((current) => !current)}
+        {hasNewsPage && (
+          <Link
+            href="/news"
+            aria-label="IT 소식 모두 보기"
+            className="font-designer-14m inline-flex min-h-550 items-center text-text-subtle hover:text-rose-700"
           >
-            {expanded ? '소식 접기' : `소식 ${moreCount}개 더 보기`}
-          </Button>
-        </div>
+            모두 보기
+          </Link>
+        )}
+      </div>
+      <div
+        className={
+          leadImage && rows.length > 0
+            ? 'grid gap-200 lg:grid-cols-2 lg:gap-300'
+            : ''
+        }
+      >
+        {leadImage && (
+          <NewsLead
+            item={lead}
+            imageSrc={leadImage}
+            mostHelpful={mostHelpful}
+            onImageFail={() => setFailedLeadSrc(leadImage)}
+          />
+        )}
+        {rows.length > 0 && (
+          <div
+            className={
+              leadImage
+                ? 'border-t border-border-subtle pt-200 lg:border-t-0 lg:pt-0'
+                : ''
+            }
+          >
+            {rows.map((item) => (
+              <NewsRow
+                key={item.newsId}
+                item={item}
+                mostHelpful={mostHelpful && item === lead}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+      {hasMoreButton && (
+        <Button
+          type="button"
+          color="outlined"
+          size="small"
+          className="mt-150 min-h-550 w-full"
+          aria-expanded={expanded}
+          onClick={() => setExpanded((current) => !current)}
+        >
+          {expanded ? '소식 접기' : `소식 ${more.items.length}개 더 보기`}
+        </Button>
       )}
     </section>
   );
@@ -228,9 +261,20 @@ export function HomeNewsLoading() {
       data-testid="home-news-loading"
     >
       <div className="h-250 w-1/3 rounded-100 bg-background-disabled" />
-      <div className="mt-200 h-200 w-full rounded-100 bg-background-disabled" />
-      <div className="mt-100 h-200 w-3/4 rounded-100 bg-background-disabled" />
-      <div className="mt-200 h-200 w-5/6 rounded-100 bg-background-disabled" />
+      <div className="mt-150 grid gap-200 lg:grid-cols-2 lg:gap-300">
+        <div>
+          <div className="aspect-[1200/630] w-full rounded-150 bg-background-disabled" />
+          <div className="mt-150 h-550 w-5/6 rounded-100 bg-background-disabled" />
+        </div>
+        <div className="space-y-400">
+          {[0, 1].map((row) => (
+            <div key={row} className="flex gap-175">
+              <div className="h-550 flex-1 rounded-100 bg-background-disabled" />
+              <div className="aspect-[4/3] w-1400 rounded-150 bg-background-disabled" />
+            </div>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }
@@ -261,20 +305,6 @@ export function HomeNewsError({ onRetry }: { onRetry: () => void }) {
   );
 }
 
-export function HomeNewsEmpty() {
-  return (
-    <section
-      className="rounded-200 border border-home-card-line bg-white p-200 sm:p-300"
-      data-testid="home-news-empty"
-    >
-      <h2 className="font-designer-16b text-text-strong">아직 없어요</h2>
-      <p className="font-designer-14r mt-75 text-text-subtle">
-        새 IT 소식이 들어오면 이 자리에서 바로 볼 수 있어요.
-      </p>
-    </section>
-  );
-}
-
 export function HomeNewsSlot({
   state,
   content,
@@ -290,7 +320,6 @@ export function HomeNewsSlot({
 }) {
   if (state === 'loading') return <HomeNewsLoading />;
   if (state === 'error') return <HomeNewsError onRetry={onRetry} />;
-  if (state === 'empty') return <HomeNewsEmpty />;
 
   const bundle = content?.bundles[bundleIndex];
   if (!bundle || !content) return null;

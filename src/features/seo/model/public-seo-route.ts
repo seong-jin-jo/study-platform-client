@@ -4,7 +4,13 @@ const CANONICAL_UUID =
 
 const ARTICLE_RESERVED_SEGMENTS = new Set(['weekly', 'koans', 'land']);
 const POST_RESERVED_SEGMENTS = new Set(['write', 'questions', 'rooms']);
-const PUBLIC_SEO_ROOTS = new Set(['home', 'insights', 'community', 'members']);
+const PUBLIC_SEO_ROOTS = new Set([
+  'home',
+  'insights',
+  'community',
+  'members',
+  'news',
+]);
 const ENCODED_PATH_CONTROL = /%(?:25){0,2}(?:00|0a|0d|2f|5c)/i;
 const RAW_PATH_CONTROL = /[\0\r\n\\]/;
 
@@ -81,7 +87,7 @@ const decodePathSegments = (pathname: string): string[] | undefined => {
 const isPublicSeoSegments = (segments: string[]): boolean => {
   if (segments.length === 0) return true;
   if (segments.length === 1) {
-    return ['home', 'insights', 'community'].includes(segments[0]);
+    return ['home', 'insights', 'community', 'news'].includes(segments[0]);
   }
 
   if (segments.length === 2) {
@@ -97,6 +103,7 @@ const isPublicSeoSegments = (segments: string[]): boolean => {
       );
     }
     if (root === 'members') return CANONICAL_UUID.test(identifier);
+    if (root === 'news') return POSITIVE_INTEGER.test(identifier);
     return false;
   }
 
@@ -117,6 +124,9 @@ const isPublicSeoSegments = (segments: string[]): boolean => {
 const hasInvalidPublicIdentifier = (segments: string[]): boolean => {
   if (segments.length === 2 && segments[0] === 'members') {
     return !CANONICAL_UUID.test(segments[1]);
+  }
+  if (segments.length === 2 && segments[0] === 'news') {
+    return !POSITIVE_INTEGER.test(segments[1]);
   }
   if (segments.length !== 3) return false;
   const [root, branch, identifier] = segments;

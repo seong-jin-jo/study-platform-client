@@ -18,7 +18,8 @@ export type HomeFeedSlot<T extends FeedItemLike> =
   | { kind: 'news'; key: string; bundleIndex: number }
   | { kind: 'ad'; key: string };
 
-const NEWS_COMMUNITY_BOUNDARIES = [3, 9, 15] as const;
+// 첫 묶음(0번)은 피드 위에 따로 놓는다. 여기는 그다음 묶음이 들어갈 자리다.
+const NEWS_COMMUNITY_BOUNDARIES = [9, 15] as const;
 
 function orderFeedItems<T extends FeedItemLike>(items: T[]) {
   const orderedItems = [...items];
@@ -38,9 +39,8 @@ function newsBundleCount(
   newsState: HomeNewsSlotState,
   bundles: HomeNewsBundle[],
 ) {
-  if (newsState === 'hidden') return 0;
-  if (newsState === 'ready') return Math.min(bundles.length, 3);
-  return 1;
+  if (newsState !== 'ready') return 0;
+  return Math.min(bundles.length - 1, NEWS_COMMUNITY_BOUNDARIES.length);
 }
 
 export function composeHomeFeedSlots<T extends FeedItemLike>({
@@ -78,8 +78,8 @@ export function composeHomeFeedSlots<T extends FeedItemLike>({
     if (shouldInsertNews) {
       slots.push({
         kind: 'news',
-        key: `news:${bundleIndex}`,
-        bundleIndex,
+        key: `news:${bundleIndex + 1}`,
+        bundleIndex: bundleIndex + 1,
       });
     }
 

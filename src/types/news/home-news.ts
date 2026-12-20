@@ -12,6 +12,9 @@ export interface HomeNewsItem {
   helpfulCount: number;
   commentCount: number;
   myHelpful: boolean;
+  // 소식 상세 API 가 없는 옛 백엔드 응답에는 아래 두 값이 없다.
+  imageUrl?: string | null;
+  hasDetail?: boolean;
 }
 
 export interface HomeNewsBundle {

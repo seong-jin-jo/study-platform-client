@@ -53,7 +53,7 @@ const meta: Meta<typeof HomeNewsBundleCard> = {
   args: {
     bundle: {
       bundleIndex: 0,
-      featuredNewsId: null,
+      featuredNewsId: 1,
       featuredHeading: null,
       items,
     },
@@ -76,10 +76,10 @@ export const ApprovedAlignment: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await expect(
-      canvas.getByRole('heading', { name: '오늘 들어온 IT 소식' }),
+      canvas.getByRole('heading', { name: '최근 IT 소식' }),
     ).toBeInTheDocument();
-    await expect(canvas.getByRole('img', { name: '도움됨 9' })).toBeVisible();
-    await expect(canvas.getAllByText('제로원이 고른 소식')).toHaveLength(2);
+    await expect(canvas.getByText('가장 도움된 소식')).toBeVisible();
+    await expect(canvas.getByText('도움됨 9')).toBeVisible();
     await expect(canvas.getByText('의견 3')).toBeVisible();
   },
 };

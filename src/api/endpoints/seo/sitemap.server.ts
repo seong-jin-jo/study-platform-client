@@ -1,6 +1,8 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { getCommunitySitemapResourcesInServer } from '@/api/endpoints/community/community-seo.server';
 import { getPublicProfileSitemapResourcesInServer } from '@/api/endpoints/community/public-profile.server';
+import { getNewsSitemapResourcesInServer } from '@/api/endpoints/news/news.server';
+import { escapeXml } from '@/utils/xml';
 import { getInsightSitemapResourcesInServer } from './insight-seo.server';
 
 const SITE_ORIGIN = 'https://www.zeroone.it.kr';
@@ -14,6 +16,7 @@ export const STATIC_SITEMAP_PATHS = [
   '/insights',
   '/insights/koans',
   '/community',
+  '/news',
 ] as const;
 
 export interface SitemapResource {
@@ -25,7 +28,8 @@ export interface SitemapResource {
     | 'POST'
     | 'ROOM'
     | 'QUESTION'
-    | 'PROFILE';
+    | 'PROFILE'
+    | 'NEWS';
   key: string;
   canonicalPath: string;
   updatedAt: string;
@@ -118,10 +122,40 @@ const staticResources = () => {
   }));
 };
 
+const newsResources = async (): Promise<SitemapResource[]> =>
+  (await getNewsSitemapResourcesInServer()).map((resource) => ({
+    type: 'NEWS' as const,
+    ...resource,
+  }));
+
+// 소식 API 는 웹보다 늦게 배포될 수 있다. 소식이 실패해도 글·방·질문 사이트맵은
+// 그대로 나가야 하므로 색인을 만들 때만 빈 목록으로 떨어뜨린다.
+const newsResourcesOrEmpty = async (): Promise<SitemapResource[]> => {
+  try {
+    return await newsResources();
+  } catch (error) {
+    console.error('[sitemap-index] 소식 목록을 건너뜀', error);
+    return [];
+  }
+};
+
 const floorForType = (type: SitemapResource['type']) => {
   if (type === 'ARTICLE') return '';
   if (type === 'PROFILE') return '00000000-0000-0000-0000-000000000000';
   return '0';
+};
+
+const compareResourceKeys = (
+  type: SitemapResource['type'],
+  left: string,
+  right: string,
+) => {
+  if (['ISLAND', 'KOAN', 'POST', 'ROOM', 'QUESTION', 'NEWS'].includes(type)) {
+    const leftValue = BigInt(left);
+    const rightValue = BigInt(right);
+    return leftValue < rightValue ? -1 : leftValue > rightValue ? 1 : 0;
+  }
+  return Buffer.compare(Buffer.from(left, 'utf8'), Buffer.from(right, 'utf8'));
 };
 
 export const collectSitemapResources = async (scope?: {
@@ -140,6 +174,16 @@ export const collectSitemapResources = async (scope?: {
       .toSorted((left, right) => left.key.localeCompare(right.key));
   }
 
+  if (scope?.type === 'NEWS') {
+    return (await newsResources()).filter(
+      (resource) =>
+        (scope.lowerExclusiveKey === null ||
+          compareResourceKeys('NEWS', resource.key, scope.lowerExclusiveKey) >
+            0) &&
+        compareResourceKeys('NEWS', resource.key, scope.upperInclusiveKey) <= 0,
+    );
+  }
+
   const range = scope
     ? {
         partitionStartExclusive:
@@ -147,7 +191,7 @@ export const collectSitemapResources = async (scope?: {
         partitionEndInclusive: scope.upperInclusiveKey,
       }
     : {};
-  const [insights, community, profiles] = await Promise.all([
+  const [insights, community, profiles, news] = await Promise.all([
     !scope || ['ARTICLE', 'ISLAND', 'KOAN'].includes(scope.type)
       ? getInsightSitemapResourcesInServer({
           ...range,
@@ -163,6 +207,7 @@ export const collectSitemapResources = async (scope?: {
     !scope || scope.type === 'PROFILE'
       ? getPublicProfileSitemapResourcesInServer(range)
       : [],
+    scope ? [] : newsResourcesOrEmpty(),
   ]);
 
   return [
@@ -185,29 +230,9 @@ export const collectSitemapResources = async (scope?: {
       canonicalPath: resource.canonicalPath,
       updatedAt: resource.updatedAt,
     })),
+    ...news,
   ];
 };
-
-const compareResourceKeys = (
-  type: SitemapResource['type'],
-  left: string,
-  right: string,
-) => {
-  if (['ISLAND', 'KOAN', 'POST', 'ROOM', 'QUESTION'].includes(type)) {
-    const leftValue = BigInt(left);
-    const rightValue = BigInt(right);
-    return leftValue < rightValue ? -1 : leftValue > rightValue ? 1 : 0;
-  }
-  return Buffer.compare(Buffer.from(left, 'utf8'), Buffer.from(right, 'utf8'));
-};
-
-const escapeXml = (value: string) =>
-  value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&apos;');
 
 const renderUrlsetXml = (resources: SitemapResource[]) => {
   const body = resources

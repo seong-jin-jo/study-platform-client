@@ -7,6 +7,7 @@ import {
   BUILD_TARGETS,
   resolveBuildTarget,
 } from './src/config/next-build-target';
+import { STAGING_ROBOTS_HEADER } from './src/config/staging-robots-header';
 import {
   APP_BUILD_METADATA,
   createAppIdentityHeaders,
@@ -61,6 +62,11 @@ const cspImgSrcHosts = [
   'https://c.clarity.ms',
   'https://c.bing.com',
   'https://www.facebook.com',
+  // 소식 원문 글의 대표 이미지(수집 대상 4곳)
+  'https://static.toss.im',
+  'https://d2-serving.pstatic.net',
+  'https://t1.kakaocdn.net',
+  'https://miro.medium.com',
 ] as const;
 
 const cspConnectSrcHosts = [
@@ -145,6 +151,7 @@ export const nextConfig: NextConfig = {
           },
         ],
       },
+      STAGING_ROBOTS_HEADER,
     ];
   },
   // standalone: 빌드 산출물에 필요한 node_modules만 .next/standalone 에 포함되어

@@ -18,6 +18,7 @@ const LLMS_TXT = `# ZERO ONE IT
 정본 경로
 - 글 모음: https://www.zeroone.it.kr/insights
 - 커뮤니티: https://www.zeroone.it.kr/community
+- IT 소식과 해설: https://www.zeroone.it.kr/news
 - 자주 묻는 질문: https://www.zeroone.it.kr/faq
 - 운영 기록: https://blog.zeroone.it.kr
 

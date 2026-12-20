@@ -23,6 +23,7 @@ describe('llms.txt route', () => {
 
     expect(body).toContain('https://www.zeroone.it.kr/insights');
     expect(body).toContain('https://www.zeroone.it.kr/community');
+    expect(body).toContain('https://www.zeroone.it.kr/news');
     expect(body).toContain('https://www.zeroone.it.kr/faq');
   });
 

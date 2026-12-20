@@ -41,40 +41,58 @@ function renderCard(item: HomeNewsItem) {
 }
 
 describe('HomeNewsBundleCard', () => {
-  it('TC-WEB-09 정상: 강조 소식과 안전한 외부 링크 속성을 렌더한다', () => {
+  it('TC-WEB-09 정상: 안전한 외부 링크 속성과 도움됨·의견 수를 렌더한다', () => {
     const markup = renderCard(newsItem());
 
-    expect(markup).toContain('오늘 가장 도움된 소식');
+    expect(markup).toContain('>최근 IT 소식</h2>');
+    expect(markup).not.toContain('오늘 들어온');
     expect(markup).toContain('target="_blank"');
     expect(markup).toContain('rel="noopener noreferrer nofollow ugc"');
+    expect(markup).toContain('도움됨 12');
     expect(markup).toContain('의견 3');
   });
 
-  it('TC-WEB-11 정상: 승인 A안 표현 4곳(제목·투표 칸·선별 표시·의견 아이콘)을 렌더한다', () => {
-    const markup = renderCard(newsItem());
+  it('TC-WEB-11 경계: 표를 받은 소식에만 가장 도움된 소식을 붙이고 0은 숨긴다', () => {
+    expect(renderCard(newsItem())).toContain('가장 도움된 소식');
 
-    expect(markup).toContain('>오늘 들어온 IT 소식</h2>');
-    expect(markup).not.toContain('>IT 소식</h2>');
-    expect(markup).toMatch(
-      /data-testid="home-news-vote"[^>]*>.*?<svg[^>]*aria-hidden="true".*?<span aria-hidden="true">12<\/span>/,
-    );
-    expect(markup).toContain('aria-label="도움됨 12"');
-    expect(markup).not.toContain('>도움됨 12<');
-    expect(markup).toContain('example.com');
-    expect(markup).toContain('제로원이 고른 소식');
-    expect(markup).toMatch(
-      /data-testid="home-news-comment-icon"[^>]*aria-hidden="true"|aria-hidden="true"[^>]*data-testid="home-news-comment-icon"/,
-    );
-    expect(markup).toMatch(/<\/svg>의견 3<\/span>/);
+    const noVotes = renderCard(newsItem({ helpfulCount: 0, commentCount: 0 }));
+    expect(noVotes).not.toContain('가장 도움된 소식');
+    expect(noVotes).not.toContain('도움됨 0');
+    expect(noVotes).not.toContain('의견 0');
   });
 
-  it('TC-WEB-12 거절: 운영 선별이 아닌 소식에는 제로원이 고른 소식을 붙이지 않는다', () => {
+  it('TC-WEB-12 정상: 회원이 공유한 소식은 공유한 사람을 밝힌다', () => {
     const markup = renderCard(
       newsItem({ sourceType: 'MEMBER_SHARE', sourceLabel: '서버지니' }),
     );
 
-    expect(markup).not.toContain('제로원이 고른 소식');
     expect(markup).toContain('서버지니 공유');
+  });
+
+  it('첫 소식은 큰 사진, 나머지는 목록 사진으로 보인다', () => {
+    const image = (newsId: number) => `https://static.toss.im/${newsId}.png`;
+    const items = [1, 2, 3].map((newsId) =>
+      newsItem({ newsId, imageUrl: image(newsId), hasDetail: true }),
+    );
+    const markup = renderToStaticMarkup(
+      createElement(HomeNewsBundleCard, {
+        bundle: { ...bundle(items[1]!), items },
+        more: { items: [newsItem({ newsId: 4 })], remaining: 0 },
+        showMore: true,
+      }),
+    );
+    const widths = [
+      ...markup.matchAll(
+        /<img[^>]*src="https:\/\/static\.toss\.im\/(\d)\.png"[^>]*width="(\d+)"/g,
+      ),
+    ].map(([, id, width]) => [id, width]);
+
+    expect(widths).toEqual([
+      ['2', '1200'],
+      ['1', '112'],
+      ['3', '112'],
+    ]);
+    expect(markup).not.toContain('개 더 보기');
   });
 
   it('TC-WEB-10 거절: http(s)가 아닌 URL은 클릭 링크로 만들지 않는다', () => {
@@ -86,20 +104,87 @@ describe('HomeNewsBundleCard', () => {
     expect(markup).not.toMatch(/<a(?:\s|>)/);
     expect(markup).toContain('React 20 새 기능 공개');
   });
-  it('출처가 토스면 토스 로고와 출처 이름을 보이고, 모르는 출처는 로고 없이 도메인을 보인다', () => {
+  it('출처가 토스면 이름 옆에 로고를 두고, 모르는 출처는 이름만 보인다', () => {
     const toss = renderCard(
-      newsItem({
-        domain: 'toss.tech',
-        sourceLabel: '토스 테크',
-        originalUrl: 'https://toss.tech/article/paper-zero-1',
-      }),
+      newsItem({ domain: 'toss.tech', sourceLabel: '토스 테크' }),
     );
-    expect(toss).toContain('data-testid="home-news-source-logo"');
-    expect(toss).toContain('alt="토스 로고"');
-    expect(toss).toContain('<span>토스 테크</span>');
+    expect(toss).toMatch(
+      /<img[^>]*data-testid="home-news-source-logo"[^>]*>토스 테크<\/span>/,
+    );
 
     const unknown = renderCard(newsItem());
     expect(unknown).not.toContain('home-news-source-logo');
-    expect(unknown).toContain('<span>example.com</span>');
+    expect(unknown).toContain('>Example Dev</span>');
+  });
+
+  it('소식 페이지가 있으면 제목이 우리 주소로 가고 모두 보기를 보인다', () => {
+    const markup = renderCard(newsItem({ newsId: 15, hasDetail: true }));
+
+    expect(markup).toMatch(/<a [^>]*href="\/news\/15"/);
+    expect(markup).not.toContain('https://example.com/react-20');
+    expect(markup).not.toContain('nofollow');
+    expect(markup).not.toContain('target="_blank"');
+    expect(markup).toContain('모두 보기');
+  });
+
+  it('옛 백엔드 응답이면 원문 링크를 유지하고 모두 보기를 숨긴다', () => {
+    const markup = renderCard(newsItem());
+
+    expect(markup).toContain('href="https://example.com/react-20"');
+    expect(markup).not.toContain('모두 보기');
+  });
+
+  it('첫 소식에 쓸 사진이 없으면 큰 칸 없이 모두 목록 줄로 보인다', () => {
+    const toss = { domain: 'toss.tech', sourceLabel: '토스 테크' };
+
+    const withImage = renderCard(
+      newsItem({ ...toss, imageUrl: 'https://static.toss.im/cover.png' }),
+    );
+    expect(withImage).toContain('data-news-layout="lead"');
+    expect(withImage).not.toContain('news-image-fallback');
+
+    for (const imageUrl of [undefined, null, 'javascript:alert(1)']) {
+      const markup = renderCard(newsItem({ ...toss, imageUrl }));
+      expect(markup).not.toContain('data-news-layout="lead"');
+      expect(markup).not.toContain('data-testid="news-image"');
+      expect(markup).toContain('data-testid="news-image-fallback"');
+    }
+  });
+
+  it('목록 사진은 글이 길어도 세로로 늘어나지 않는다', () => {
+    const toss = { domain: 'toss.tech', sourceLabel: '토스 테크' };
+    const first = newsItem({
+      ...toss,
+      imageUrl: 'https://static.toss.im/1.png',
+    });
+    const second = newsItem({ ...first, newsId: 2 });
+    const markup = renderToStaticMarkup(
+      createElement(HomeNewsBundleCard, {
+        bundle: { ...bundle(first), items: [first, second] },
+        more: { items: [], remaining: 0 },
+        showMore: false,
+      }),
+    );
+
+    expect(markup).toMatch(/<img[^>]*width="112"[^>]*class="[^"]*self-start/);
+  });
+
+  it('제목 링크가 카드 전체를 덮는다', () => {
+    const markup = renderCard(newsItem({ hasDetail: true }));
+
+    expect(markup).toMatch(/<article class="relative /);
+    expect(markup).toMatch(/<a [^>]*class="[^"]*after:absolute after:inset-0/);
+  });
+
+  it('피드 중간 묶음에는 가장 도움된 소식을 다시 붙이지 않는다', () => {
+    const markup = renderToStaticMarkup(
+      createElement(HomeNewsBundleCard, {
+        bundle: { ...bundle(newsItem()), bundleIndex: 1 },
+        more: { items: [], remaining: 0 },
+        showMore: false,
+      }),
+    );
+
+    expect(markup).not.toContain('가장 도움된 소식');
   });
 });
