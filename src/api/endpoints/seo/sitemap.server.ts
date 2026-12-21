@@ -17,6 +17,7 @@ export const STATIC_SITEMAP_PATHS = [
   '/insights/koans',
   '/community',
   '/news',
+  '/class/claude-code-challenge',
 ] as const;
 
 export interface SitemapResource {

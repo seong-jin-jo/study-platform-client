@@ -159,6 +159,17 @@ export const nextConfig: NextConfig = {
   output: 'standalone',
   // 세미나 모객용 정적 랜딩. public/seminar/1/index.html 을 확장자 없는
   // 깔끔한 URL(/seminar/1)로 서빙한다. (middleware 는 /seminar 를 BYPASS 처리)
+  // 코드 없는 /seminar 는 1:1 챌린지 랜딩으로 보낸다. 정확히 /seminar 만 매칭하므로
+  // /seminar/[code] 와 /seminar/1 rewrite 는 영향받지 않는다.
+  async redirects() {
+    return [
+      {
+        source: '/seminar',
+        destination: '/class/claude-code-challenge',
+        permanent: false,
+      },
+    ];
+  },
   async rewrites() {
     return [
       {

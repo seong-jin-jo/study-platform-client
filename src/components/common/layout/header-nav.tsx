@@ -16,15 +16,33 @@ interface NavItem {
   comingSoon: boolean;
   badge?: string;
   external?: boolean;
+  /** 이 접두어 아래 경로에서는 이 항목을 켜지 않는다(다른 항목이 맡는다). */
+  excludePrefixes?: string[];
 }
 
+export const CHALLENGE_HREF = '/class/claude-code-challenge';
+
 const NAV_ITEMS: NavItem[] = [
-  { href: '/class', label: '클래스', comingSoon: false },
-  // 정적 페이지 /seminar/1/index.html 미배포로 404. 파일 배포되면 external 링크로 복구.
-  { href: '/seminar', label: '세미나', comingSoon: true },
+  { href: CHALLENGE_HREF, label: '1:1 챌린지', comingSoon: false },
+  {
+    href: '/class',
+    label: '클래스',
+    comingSoon: false,
+    excludePrefixes: [CHALLENGE_HREF],
+  },
   { href: '/community', label: '커뮤니티', comingSoon: false },
   { href: '/insights', label: '인사이트', comingSoon: false },
 ];
+
+export function isNavItemActive(
+  pathname: string,
+  item: Pick<NavItem, 'href' | 'excludePrefixes'>,
+) {
+  if (item.excludePrefixes?.some((prefix) => pathname.startsWith(prefix))) {
+    return false;
+  }
+  return pathname.startsWith(item.href);
+}
 
 function ComingSoonNavItem({
   label,
@@ -115,7 +133,7 @@ export default function HeaderNav({ isLoggedIn: _isLoggedIn }: HeaderNavProps) {
   return (
     <nav className="font-designer-14m flex min-w-0 grow items-center gap-50 px-0 whitespace-nowrap lg:gap-75 lg:px-75 xl:shrink-0 xl:grow-0 xl:gap-100 xl:px-100">
       {NAV_ITEMS.map((item) => {
-        const isActive = pathname.startsWith(item.href);
+        const isActive = isNavItemActive(pathname, item);
 
         if (item.comingSoon) {
           return (

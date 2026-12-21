@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 
+import { CHALLENGE_HREF } from '@/components/common/layout/header-nav';
 import LogoutConfirmModal from '@/components/common/modals/logout-confirm-modal';
 import { cn } from '@/components/common/ui/(shadcn)/lib/utils';
 import Avatar from '@/components/common/ui/avatar';
@@ -29,10 +30,10 @@ interface NavItem {
 }
 
 // 클래스/커뮤니티/인사이트는 390 하단 탭바(mobile-tab-bar.tsx)로 이동했다.
-// 이 드로어는 탭바에 없는 보조 목적지(세미나 Coming Soon)와 계정 메뉴만 남긴다.
-// 정적 페이지 /seminar/1/index.html 미배포로 404. 파일 배포되면 external 링크로 복구.
+// 이 드로어는 탭바에 없는 보조 목적지(1:1 챌린지)와 계정 메뉴만 남긴다.
+// 탭바는 RN 앱과 4칸 계약이라 칸을 늘리지 않고 드로어에만 둔다.
 const NAV_ITEMS: NavItem[] = [
-  { href: '/seminar', label: '세미나', comingSoon: true },
+  { href: CHALLENGE_HREF, label: '1:1 챌린지', comingSoon: false },
 ];
 
 interface MobileMenuDrawerProps {

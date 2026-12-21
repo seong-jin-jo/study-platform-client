@@ -86,6 +86,7 @@ describe('atomic sitemap partitions', () => {
       '/insights/koans',
       '/community',
       '/news',
+      '/class/claude-code-challenge',
     ]);
   });
 
