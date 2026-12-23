@@ -12,10 +12,13 @@ import {
   NewsPagination,
   newsListPath,
 } from '@/components/news/news-pagination';
+import { NewsSnsCard } from '@/components/news/news-sns-card';
 import {
   NewsSourceMark,
   NewsThumbnail,
 } from '@/components/news/news-thumbnail';
+import { NewsVideoCard } from '@/components/news/news-video-card';
+import { parseYoutubeVideoId } from '@/components/news/news-video-id';
 import { createUrl, SEO_CONFIG } from '@/utils/seo';
 
 // 공통 레이아웃의 공유 태그를 끈다. 켜 두면 사이트 기본 이미지가 먼저 나와
@@ -89,36 +92,66 @@ export default async function NewsListPage({
         </p>
       ) : (
         <ul>
-          {news.items.map((item) => (
-            <li
-              key={item.newsId}
-              className="flex gap-200 border-t border-border-subtle py-250 first:border-t-0"
-            >
-              <div className="min-w-0 flex-1">
-                <h2>
-                  <Link
-                    href={`/news/${item.newsId}`}
-                    className="font-designer-18b line-clamp-2 min-h-550 text-text-strong hover:text-rose-700"
-                  >
-                    {item.title}
-                  </Link>
+          {news.items.map((item) =>
+            !item.snsPost && parseYoutubeVideoId(item.originalUrl) ? (
+              <li key={item.newsId} className="py-150">
+                <NewsVideoCard
+                  videoId={parseYoutubeVideoId(item.originalUrl) as string}
+                  title={item.title}
+                  channel={item.sourceLabel}
+                  sourceMark={<NewsSourceMark item={item} />}
+                  publishedAt={item.publishedAt}
+                  summary={item.summary}
+                  detailHref={`/news/${item.newsId}`}
+                  headingLevel="h2"
+                  testId="news-list-video-item"
+                  className="rounded-200 border"
+                />
+              </li>
+            ) : item.snsPost ? (
+              <li key={item.newsId} className="py-150">
+                <h2 className="sr-only">
+                  <Link href={`/news/${item.newsId}`}>{item.title}</Link>
                 </h2>
-                <p className="font-designer-15r mt-50 line-clamp-2 text-text-subtle">
-                  {item.summary}
-                </p>
-                <p className="font-designer-13m mt-75 flex flex-wrap items-center gap-x-100 text-text-subtle">
-                  <span className="inline-flex items-center gap-75">
-                    <NewsSourceMark item={item} />
-                    {item.sourceLabel}
-                  </span>
-                  <time dateTime={item.publishedAt}>
-                    {formatNewsDate(item.publishedAt)}
-                  </time>
-                </p>
-              </div>
-              <NewsThumbnail item={item} />
-            </li>
-          ))}
+                <NewsSnsCard
+                  post={item.snsPost}
+                  summary={item.summary}
+                  detailHref={`/news/${item.newsId}`}
+                  testId="news-list-sns-item"
+                  className="rounded-200 border"
+                />
+              </li>
+            ) : (
+              <li
+                key={item.newsId}
+                className="flex gap-200 border-t border-border-subtle py-250 first:border-t-0"
+              >
+                <div className="min-w-0 flex-1">
+                  <h2>
+                    <Link
+                      href={`/news/${item.newsId}`}
+                      className="font-designer-18b line-clamp-2 min-h-550 text-text-strong hover:text-rose-700"
+                    >
+                      {item.title}
+                    </Link>
+                  </h2>
+                  <p className="font-designer-15r mt-50 line-clamp-2 text-text-subtle">
+                    {item.summary}
+                  </p>
+                  <p className="font-designer-13m mt-75 flex flex-wrap items-center gap-x-100 text-text-subtle">
+                    <span className="inline-flex items-center gap-75">
+                      <NewsSourceMark item={item} />
+                      {item.sourceLabel}
+                    </span>
+                    <time dateTime={item.publishedAt}>
+                      {formatNewsDate(item.publishedAt)}
+                    </time>
+                  </p>
+                </div>
+                <NewsThumbnail item={item} />
+              </li>
+            ),
+          )}
         </ul>
       )}
       <NewsPagination page={page} totalPages={totalPages} />

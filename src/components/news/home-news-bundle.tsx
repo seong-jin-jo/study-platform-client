@@ -6,11 +6,14 @@ import { useMemo, useState } from 'react';
 import { formatHomeFeedTime } from '@/components/common/cards/home-feed-card';
 import Button from '@/components/common/ui/button';
 import type { HomeNewsSlotState } from '@/components/news/compose-home-feed-slots';
+import { NewsSnsCard } from '@/components/news/news-sns-card';
 import {
   NewsLeadImage,
   NewsSourceMark,
   NewsThumbnail,
 } from '@/components/news/news-thumbnail';
+import { NewsVideoCard } from '@/components/news/news-video-card';
+import { parseYoutubeVideoId } from '@/components/news/news-video-id';
 import type {
   HomeNewsBundle,
   HomeNewsContent,
@@ -129,6 +132,41 @@ function NewsRow({
   item: HomeNewsItem;
   mostHelpful?: boolean;
 }) {
+  if (item.snsPost) {
+    // X·Threads 글은 우리 소식 줄 대신 원문 카드로 보인다(회장 12-22).
+    return (
+      <div className="border-t border-border-subtle py-200 first:border-t-0 first:pt-0 last:pb-0">
+        {mostHelpful && <MostHelpfulLabel />}
+        <NewsTitle item={item} className="sr-only" />
+        <NewsSnsCard
+          post={item.snsPost}
+          summary={item.summary}
+          detailHref={item.hasDetail ? `/news/${item.newsId}` : undefined}
+          testId="home-news-sns-item"
+          className="rounded-150 border border-home-card-line px-175 py-175 sm:rounded-150 lg:px-200 lg:py-200"
+        />
+        <NewsMeta item={item} />
+      </div>
+    );
+  }
+  const videoId = parseYoutubeVideoId(item.originalUrl);
+  if (videoId) {
+    // 유튜브 영상 소식은 우리 소식 줄 대신 영상 카드로 보인다(회장 12-23).
+    return (
+      <div className="border-t border-border-subtle py-200 first:border-t-0 first:pt-0 last:pb-0">
+        {mostHelpful && <MostHelpfulLabel />}
+        <NewsVideoCard
+          videoId={videoId}
+          title={item.title}
+          summary={item.summary}
+          detailHref={item.hasDetail ? `/news/${item.newsId}` : undefined}
+          testId="home-news-video-item"
+          className="rounded-150 border border-home-card-line px-175 py-175 sm:rounded-150 lg:px-200 lg:py-200"
+        />
+        <NewsMeta item={item} />
+      </div>
+    );
+  }
   return (
     <div className="border-t border-border-subtle py-200 first:border-t-0 first:pt-0 last:pb-0">
       <article
@@ -168,7 +206,10 @@ export function HomeNewsBundleCard({
   const hasNewsPage = items.some((item) => item.hasDetail);
   // 소식 페이지가 있으면 "모두 보기"로 가므로 펼치기 버튼은 두지 않는다.
   const hasMoreButton = showMore && !hasNewsPage && more.items.length > 0;
-  const leadSrc = safeExternalUrl(lead.imageUrl);
+  const leadSrc =
+    lead.snsPost || parseYoutubeVideoId(lead.originalUrl)
+      ? undefined
+      : safeExternalUrl(lead.imageUrl);
   // 사진이 없거나 깨진 첫 소식은 큰 빈 칸 대신 나머지와 같은 줄로 보인다.
   const leadImage = leadSrc === failedLeadSrc ? undefined : leadSrc;
   const rows = [

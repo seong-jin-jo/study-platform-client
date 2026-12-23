@@ -1,5 +1,25 @@
 export type HomeNewsSourceType = 'OPS_PICK' | 'MEMBER_SHARE' | 'GITHUB_RELEASE';
 
+export type NewsSnsPlatform = 'X' | 'Threads';
+
+/**
+ * X·Threads 에서 수집한 글 원문. 본문(text)은 고치지 않은 그대로다.
+ * 이 값이 있는 소식은 우리 소식 카드 대신 원문 카드로 보인다(summary 는 "제로원 한 줄").
+ */
+export interface NewsSnsPost {
+  platform: NewsSnsPlatform;
+  handle: string;
+  displayName: string | null;
+  avatarUrl: string | null;
+  text: string;
+  postUrl: string;
+  postedAt: string | null;
+  imageUrl: string | null;
+  likeCount: number;
+  repostCount: number;
+  replyCount: number;
+}
+
 export interface HomeNewsItem {
   newsId: number;
   title: string;
@@ -15,6 +35,8 @@ export interface HomeNewsItem {
   // 소식 상세 API 가 없는 옛 백엔드 응답에는 아래 두 값이 없다.
   imageUrl?: string | null;
   hasDetail?: boolean;
+  /** X·Threads 글이면 원문 카드 데이터. 옛 백엔드 응답에는 없다. */
+  snsPost?: NewsSnsPost | null;
 }
 
 export interface HomeNewsBundle {

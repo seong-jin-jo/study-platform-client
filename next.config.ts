@@ -47,6 +47,11 @@ const cspScriptSrcHosts = [
   'https://googleads.g.doubleclick.net',
   'https://connect.facebook.net',
   'https://karrot-pixel.business.daangn.com',
+  // X·Threads 공식 임베드(소식 상세, 12-22)
+  'https://platform.twitter.com',
+  'https://cdn.syndication.twimg.com',
+  'https://www.threads.com',
+  'https://www.threads.net',
 ] as const;
 
 const cspImgSrcHosts = [
@@ -67,6 +72,13 @@ const cspImgSrcHosts = [
   'https://d2-serving.pstatic.net',
   'https://t1.kakaocdn.net',
   'https://miro.medium.com',
+  // X·Threads 원문 글의 아바타와 사진(소식 SNS 카드, 12-22)
+  'https://pbs.twimg.com',
+  'https://abs.twimg.com',
+  'https://*.cdninstagram.com',
+  'https://*.fbcdn.net',
+  // 유튜브 영상 카드 썸네일(소식 영상 카드, 12-23)
+  'https://i.ytimg.com',
 ] as const;
 
 const cspConnectSrcHosts = [
@@ -87,6 +99,8 @@ const cspConnectSrcHosts = [
   'https://collect.daangn.com',
   'https://karrot-dsp-conversion-event.daangn.com',
   'https://karrot-pixel.business.daangn.com',
+  'https://syndication.twitter.com',
+  'https://cdn.syndication.twimg.com',
 ] as const;
 
 export const nextConfig: NextConfig = {
@@ -115,7 +129,7 @@ export const nextConfig: NextConfig = {
       // 둘 다 포함)을 재사용한다.
       `media-src 'self' blob: data: ${cspImgSrcHosts.join(' ')}`,
       // 토스 결제창 iframe + 유튜브 nocookie embed iframe 허용
-      'frame-src https://pay.toss.im https://cert.tosspayments.com https://www.youtube-nocookie.com',
+      'frame-src https://pay.toss.im https://cert.tosspayments.com https://www.youtube-nocookie.com https://platform.twitter.com https://syndication.twitter.com https://www.threads.com https://www.threads.net',
       "font-src 'self' data:",
       "worker-src 'self' blob:",
     ].join('; ');

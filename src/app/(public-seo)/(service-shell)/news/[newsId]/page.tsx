@@ -11,7 +11,10 @@ import {
   newsUrl,
   splitParagraphs,
 } from '@/components/news/news-content';
+import { NewsSnsEmbed } from '@/components/news/news-sns-embed';
 import { NewsHeroImage } from '@/components/news/news-thumbnail';
+import { NewsVideoPlayer } from '@/components/news/news-video-card';
+import { parseYoutubeVideoId } from '@/components/news/news-video-id';
 import { safeExternalUrl } from '@/utils/external-url';
 import { createUrl, SEO_CONFIG } from '@/utils/seo';
 
@@ -43,7 +46,11 @@ export default async function NewsDetailPage({
   const description = newsDescription(news);
   const commentary = splitParagraphs(news.commentary);
   const originalUrl = safeExternalUrl(news.originalUrl);
-  const image = safeExternalUrl(news.imageUrl) ?? createUrl(SEO_CONFIG.ogImage);
+  const snsPost = news.snsPost ?? undefined;
+  const videoId = snsPost ? null : parseYoutubeVideoId(news.originalUrl);
+  const image =
+    safeExternalUrl(news.imageUrl ?? snsPost?.imageUrl) ??
+    createUrl(SEO_CONFIG.ogImage);
   const publisher = {
     '@type': 'Organization',
     name: SEO_CONFIG.siteName,
@@ -102,10 +109,25 @@ export default async function NewsDetailPage({
           </time>
         </p>
       </header>
-      <NewsHeroImage imageUrl={news.imageUrl} title={news.title} />
-      <p className="font-designer-18r whitespace-pre-line text-text-default">
-        {news.summary}
-      </p>
+      {snsPost ? (
+        // X·Threads 글은 원문(공식 임베드, 실패하면 우리 카드)이 본문이고 우리 요약은 "제로원 한 줄"로 곁들인다.
+        <NewsSnsEmbed post={snsPost} summary={news.summary} />
+      ) : videoId ? (
+        // 유튜브 영상 소식: 썸네일과 재생 버튼만 그리고, 누르면 그 자리에서 임베드로 바뀐다.
+        <>
+          <NewsVideoPlayer videoId={videoId} title={news.title} />
+          <p className="font-designer-18r whitespace-pre-line text-text-default">
+            {news.summary}
+          </p>
+        </>
+      ) : (
+        <>
+          <NewsHeroImage imageUrl={news.imageUrl} title={news.title} />
+          <p className="font-designer-18r whitespace-pre-line text-text-default">
+            {news.summary}
+          </p>
+        </>
+      )}
       {commentary.length > 0 && (
         <section className="flex flex-col gap-200">
           <h2 className="font-designer-20b text-text-strong">제로원 해설</h2>
@@ -131,7 +153,7 @@ export default async function NewsDetailPage({
           }
           className="font-designer-16b inline-flex min-h-550 items-center gap-75 self-start text-rose-700"
         >
-          {news.sourceLabel} 원문 보기
+          {videoId ? '유튜브에서 보기' : `${news.sourceLabel} 원문 보기`}
           <ExternalLink aria-hidden className="size-200" />
         </a>
       )}

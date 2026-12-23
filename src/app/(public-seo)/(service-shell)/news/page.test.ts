@@ -61,6 +61,20 @@ describe('소식 목록 서버 HTML', () => {
     );
   });
 
+  it('영상 카드에도 출처 로고가 남는다', async () => {
+    getNewsPageInServer.mockResolvedValue({
+      items: [{ ...news, originalUrl: 'https://youtu.be/cuun2hXB_Zg' }],
+      page: 0,
+      size: 20,
+      totalElements: 1,
+      hasNext: false,
+    });
+    const html = await render();
+
+    expect(html).toContain('data-testid="news-list-video-item"');
+    expect(html).toContain('data-testid="home-news-source-logo"');
+  });
+
   it('2쪽은 자기 주소를 대표 주소로 쓴다', async () => {
     const html = await render('2');
 

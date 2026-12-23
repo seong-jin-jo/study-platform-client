@@ -1,4 +1,4 @@
-import type { HomeNewsSourceType } from '@/types/news/home-news';
+import type { HomeNewsSourceType, NewsSnsPost } from '@/types/news/home-news';
 
 export interface NewsDetail {
   newsId: number;
@@ -17,6 +17,8 @@ export interface NewsDetail {
   commentCount: number;
   /** 우리 해설이 있어 검색에 내보낼 수 있는 소식인가. */
   indexable: boolean;
+  /** X·Threads 글이면 원문 카드 데이터. 아니면 null(옛 백엔드 응답에는 없다). */
+  snsPost?: NewsSnsPost | null;
 }
 
 export interface NewsPage {
