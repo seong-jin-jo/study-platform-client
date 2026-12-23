@@ -43,6 +43,7 @@
     "test:sprint8:ingress": "node scripts/test/sprint8-nginx-ingress-contract.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
     "@hookform/resolvers": "^5.2.1",
     "@lottiefiles/dotlottie-react": "^0.18.9",
     "@next/third-parties": "^16.2.6",

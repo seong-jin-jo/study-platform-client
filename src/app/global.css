@@ -1418,3 +1418,131 @@
     );
   }
 }
+
+/* 제로워니 상담 채팅(features/zerowoni-chat). 폰은 하단 탭 바 위, 안전영역 반영. */
+.zerowoni-dock {
+  position: fixed;
+  left: calc(var(--spacing-200) + env(safe-area-inset-left, 0px));
+  bottom: calc(var(--tabbar-height) + var(--spacing-200) + var(--sat-b));
+  width: var(--zerowoni-w);
+  height: var(--zerowoni-h);
+  --zerowoni-hop: -10px;
+}
+
+.zerowoni-dock,
+.zerowoni-hint {
+  /* 캐릭터 크기. 말풍선 위치도 이 값에서 계산한다. */
+  /* 그림은 투명 여백을 잘라 낸 파일(-crop)이라 가로 123:세로 96 비율을 그대로 쓴다. */
+  --zerowoni-w: 56px;
+  --zerowoni-h: 44px;
+}
+
+.zerowoni-bounce {
+  transform-origin: 50% 100%;
+  animation: zerowoni-bounce 0.72s ease-in-out infinite;
+}
+
+@keyframes zerowoni-bounce {
+  0%,
+  100% {
+    transform: translateY(0) scale(1.04, 0.96);
+  }
+  45% {
+    transform: translateY(var(--zerowoni-hop, -10px)) scale(0.98, 1.03);
+  }
+}
+
+.zerowoni-panel {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  height: min(80dvh, 640px);
+  border-radius: var(--radius-300) var(--radius-300) 0 0;
+  animation: zerowoni-sheet-in 0.2s ease-out;
+}
+
+.zerowoni-composer {
+  padding-bottom: max(var(--spacing-150), var(--sat-b));
+}
+
+.zerowoni-dot {
+  animation: zerowoni-dot 1s ease-in-out infinite;
+}
+
+@keyframes zerowoni-sheet-in {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+@keyframes zerowoni-dot {
+  0%,
+  100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* 첫 방문 때만 잠깐 뜨는 말풍선. 데스크톱 전용. */
+.zerowoni-hint {
+  position: fixed;
+  left: calc(var(--spacing-600) + var(--spacing-700));
+  /* 캐릭터가 통통 튀어 올라도(최대 16px) 말풍선이 머리를 가리지 않게 24px 띄운다. */
+  bottom: calc(var(--spacing-600) + var(--zerowoni-h) + var(--spacing-300));
+  animation: zerowoni-hint-in 0.3s ease-out;
+}
+
+@keyframes zerowoni-hint-in {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+
+@media (min-width: 768px) {
+  /* 데스크톱은 보이는 캐릭터 폭 150px(잘린 그림 164:129 비율), 구석에 붙지 않게 여백을 48px 로 둔다. */
+  .zerowoni-dock {
+    left: var(--spacing-600);
+    bottom: var(--spacing-600);
+    --zerowoni-hop: -16px;
+  }
+
+  .zerowoni-dock,
+  .zerowoni-hint {
+    --zerowoni-w: 150px;
+    --zerowoni-h: 118px;
+  }
+
+  .zerowoni-panel {
+    inset-inline: auto;
+    left: var(--spacing-600);
+    bottom: var(--spacing-600);
+    width: 360px;
+    height: 520px;
+    border-radius: var(--radius-300);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zerowoni-bounce,
+  .zerowoni-panel,
+  .zerowoni-hint,
+  .zerowoni-dot {
+    animation: none;
+  }
+}
+
+/* 운영 전용(패치 0015): "새로운 기능" 카드도 데스크톱 왼쪽 아래라 제로워니와 겹친다.
+   캐릭터가 있으면 카드를 그 위(캐릭터 높이 118px + 간격)로 올리고, 카드가 떠 있는 동안 첫 방문 말풍선은 숨긴다. */
+@media (min-width: 768px) {
+  body:has(.zerowoni-dock) .whats-new-card-position {
+    bottom: calc(var(--spacing-600) + 118px + var(--spacing-200));
+  }
+
+  body:has(.whats-new-card-position) .zerowoni-hint {
+    display: none;
+  }
+}

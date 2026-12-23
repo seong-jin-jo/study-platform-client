@@ -15,6 +15,7 @@ import FloatingClassActionButtons from '@/components/common/ui/floating-class-ac
 import GlobalToast from '@/components/common/ui/global-toast';
 import { createAuthHydrationSession } from '@/features/auth/model/auth-hydration-session';
 import { readServerAuthSession } from '@/features/auth/model/server-auth-session';
+import ZerowoniChat from '@/features/zerowoni-chat/ui/zerowoni-chat';
 import MainProvider from '@/providers';
 import { getOrganizationSchema, getWebsiteSchema } from '@/utils/seo';
 
@@ -91,6 +92,7 @@ export default async function LandingPageLayout({
         <GlobalToast />
         <FloatingClassActionButtons />
         <MobileTabBar />
+        <ZerowoniChat />
         <GlobalOnboardingGate />
       </MainProvider>
     </>

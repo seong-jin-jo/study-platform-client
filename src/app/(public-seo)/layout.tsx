@@ -7,6 +7,7 @@ import PageViewTracker from '@/components/common/analytics/page-view-tracker';
 import GlobalToast from '@/components/common/ui/global-toast';
 import { PublicAuthBootstrap } from '@/features/auth/client/public-auth-bootstrap';
 import { AUTH_COOKIE_NAMES } from '@/features/auth/model/auth-cookie';
+import ZerowoniChat from '@/features/zerowoni-chat/ui/zerowoni-chat';
 import MainProvider from '@/providers';
 import { getServerCookie } from '@/utils/server-cookie';
 
@@ -46,6 +47,7 @@ export default async function PublicSeoLayout({
           <GlobalToast />
           <PageViewTracker />
           {children}
+          <ZerowoniChat />
         </PublicAuthBootstrap>
       </MainProvider>
     </>

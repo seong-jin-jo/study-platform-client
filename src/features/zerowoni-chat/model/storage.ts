@@ -1,0 +1,67 @@
+// 로그인하러 나갔다 돌아와도 대화를 이어가기 위한 sessionStorage 보관.
+import { MAX_HISTORY_MESSAGES } from './constants';
+
+const STORAGE_KEY = 'zerowoni-chat:v1';
+
+export interface StoredMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  text: string;
+  /** login: 로그인 카드, limit: 상한 안내. 일반 답은 비어 있다. */
+  kind?: 'login' | 'limit';
+}
+
+export interface StoredChat {
+  messages: StoredMessage[];
+  /** 로그인 카드를 만나 답을 못 받은 질문. 로그인 뒤 자동으로 다시 보낸다. */
+  pendingQuestion?: string;
+  open: boolean;
+}
+
+const isStoredMessage = (value: unknown): value is StoredMessage => {
+  if (!value || typeof value !== 'object') return false;
+  const v = value as Record<string, unknown>;
+  return (
+    typeof v.id === 'string' &&
+    (v.role === 'user' || v.role === 'assistant') &&
+    typeof v.text === 'string' &&
+    (v.kind === undefined || v.kind === 'login' || v.kind === 'limit')
+  );
+};
+
+export const loadChat = (): StoredChat | undefined => {
+  try {
+    const raw = window.sessionStorage.getItem(STORAGE_KEY);
+    if (!raw) return undefined;
+    const parsed = JSON.parse(raw) as Partial<StoredChat>;
+    if (!Array.isArray(parsed.messages)) return undefined;
+    return {
+      messages: parsed.messages
+        .filter(isStoredMessage)
+        .slice(-MAX_HISTORY_MESSAGES * 2),
+      pendingQuestion:
+        typeof parsed.pendingQuestion === 'string'
+          ? parsed.pendingQuestion
+          : undefined,
+      open: parsed.open === true,
+    };
+  } catch {
+    return undefined;
+  }
+};
+
+export const saveChat = (chat: StoredChat): void => {
+  try {
+    window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(chat));
+  } catch {
+    // 저장소가 막힌 브라우저(사생활 보호 모드 등)에서는 복원만 포기한다.
+  }
+};
+
+export const clearChat = (): void => {
+  try {
+    window.sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // 위와 같다.
+  }
+};

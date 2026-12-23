@@ -17,6 +17,7 @@ import { ServiceFloatingClassActionButtons } from '@/components/common/ui/floati
 import GlobalToast from '@/components/common/ui/global-toast';
 import { createAuthHydrationSession } from '@/features/auth/model/auth-hydration-session';
 import { readServerAuthSession } from '@/features/auth/model/server-auth-session';
+import ZerowoniChat from '@/features/zerowoni-chat/ui/zerowoni-chat';
 import MainProvider from '@/providers';
 
 export const metadata: Metadata = {
@@ -64,6 +65,7 @@ export default async function ServiceLayout({
           </Suspense>
         </div>
         <MobileTabBar />
+        <ZerowoniChat />
         <GlobalOnboardingGate />
         {profileModal}
       </MainProvider>
