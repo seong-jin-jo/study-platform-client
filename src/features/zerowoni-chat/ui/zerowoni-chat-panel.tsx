@@ -170,9 +170,10 @@ export default function ZerowoniChatPanel({
           data-testid="zerowoni-usage"
           className="shrink-0 border-b border-border-subtle bg-fill-neutral-default-default px-200 py-75 font-designer-13m text-text-subtle"
         >
-          운영자가 가난해서 하루 {usage.limit}번만 답해요
-          {usage.remaining !== undefined &&
-            ` · 오늘 남은 답변 ${usage.remaining}`}
+          {/* 공유 카운터가 없으면 인스턴스마다 따로 세므로 숫자를 약속하지 않는다. */}
+          {usage.remaining === undefined
+            ? '운영자가 가난해서 답할 수 있는 횟수가 하루에 정해져 있어요'
+            : `운영자가 가난해서 하루 ${usage.limit}번만 답해요 · 오늘 남은 답변 ${usage.remaining}`}
         </p>
       )}
 

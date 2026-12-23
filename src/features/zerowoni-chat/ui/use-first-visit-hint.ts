@@ -2,6 +2,9 @@ import { useEffect, useSyncExternalStore } from 'react';
 
 const HINT_KEY = 'zerowoni-chat:hint-seen:v1';
 const HINT_MS = 6_000;
+// 이만큼 지난 뒤에도 화면에 그려져 있어야 '봤음'으로 친다(다른 카드에 가려 숨을 수 있다).
+const HINT_SEEN_MS = 1_000;
+const HINT_SELECTOR = '[data-testid="zerowoni-hint"]';
 const DESKTOP_QUERY = '(min-width: 768px)';
 
 // 첫 방문 판정은 페이지를 연 뒤 한 번만 읽어 두고(저장소는 읽기만), 화면에 뜬 뒤에
@@ -52,9 +55,15 @@ export function useFirstVisitHint(suppressed: boolean): boolean {
 
   useEffect(() => {
     if (!eligible) return;
-    markSeen();
+    const seenTimer = window.setTimeout(() => {
+      const hint = document.querySelector(HINT_SELECTOR);
+      if (hint && window.getComputedStyle(hint).display !== 'none') markSeen();
+    }, HINT_SEEN_MS);
     const timer = window.setTimeout(finish, HINT_MS);
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(seenTimer);
+      window.clearTimeout(timer);
+    };
   }, [eligible]);
 
   useEffect(() => {

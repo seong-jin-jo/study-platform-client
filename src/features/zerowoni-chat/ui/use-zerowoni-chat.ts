@@ -121,7 +121,8 @@ export function useZerowoniChat({
   );
 
   const request = useCallback(
-    async (history: ChatMessage[]) => {
+    // resumed: 로그인 복귀 뒤 자동으로 다시 보낸 요청
+    async (history: ChatMessage[], resumed = false) => {
       const placeholder: ChatMessage = {
         id: newId(),
         role: 'assistant',
@@ -150,8 +151,9 @@ export function useZerowoniChat({
           return;
         }
         if (kind === 'login_required') {
-          const question = history.at(-1)?.text ?? '';
-          setPendingQuestion(question);
+          // 자동으로 다시 보낸 질문이 또 거절되면 예약하지 않는다(무한 반복 방지).
+          // 사용자가 로그인 버튼을 누르면 persistBeforeLogin 이 다시 예약한다.
+          if (!resumed) setPendingQuestion(history.at(-1)?.text ?? '');
           patchMessage(placeholder.id, {
             text: '로그인하면 이어서 상담할 수 있어요',
             kind: 'login',
@@ -231,30 +233,16 @@ export function useZerowoniChat({
     [request, sending],
   );
 
-  // 로그인을 마치고 돌아오면 못 받은 질문을 이어서 보낸다.
-  const resumedRef = useRef(false);
+  // 로그인을 마치고 돌아오면 못 받은 질문을 이어서 보낸다. 질문당 한 번만 보낸다.
   useEffect(() => {
-    if (
-      !hydrated ||
-      !isAuthenticated ||
-      !pendingQuestion ||
-      sending ||
-      resumedRef.current
-    ) {
-      return;
-    }
+    if (!hydrated || !isAuthenticated || !pendingQuestion || sending) return;
     const last = messagesRef.current.at(-1);
     if (last?.kind !== 'login') return;
-    resumedRef.current = true;
     const history = messagesRef.current.filter((m) => m.kind !== 'login');
     setPendingQuestion(undefined);
     setMessages(history);
     setOpen(true);
-    request(history)
-      .finally(() => {
-        resumedRef.current = false;
-      })
-      .catch(() => undefined);
+    request(history, true).catch(() => undefined);
   }, [hydrated, isAuthenticated, pendingQuestion, sending, request]);
 
   const openPanel = useCallback(() => {
@@ -268,11 +256,16 @@ export function useZerowoniChat({
   }, []);
 
   const persistBeforeLogin = useCallback(() => {
+    const current = messagesRef.current;
+    const unanswered =
+      current.at(-1)?.kind === 'login'
+        ? current.findLast((m) => m.role === 'user')?.text
+        : undefined;
     saveChat({
-      messages: messagesRef.current
+      messages: current
         .filter((m) => !m.streaming)
         .map(({ id, role, text, kind }) => ({ id, role, text, kind })),
-      pendingQuestion,
+      pendingQuestion: pendingQuestion ?? unanswered,
       open: true,
     });
   }, [pendingQuestion]);

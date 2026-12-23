@@ -9,6 +9,7 @@ import { useZerowoniChat } from './use-zerowoni-chat';
 import ZerowoniChatPanel from './zerowoni-chat-panel';
 import { isZerowoniHiddenPath } from '../model/hidden-paths';
 import { trackZerowoni } from '../model/track';
+import './zerowoni-chat.css';
 
 export default function ZerowoniChatWidget() {
   const pathname = usePathname();

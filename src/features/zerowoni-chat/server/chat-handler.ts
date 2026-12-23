@@ -1,3 +1,4 @@
+import { isIPv6 } from 'node:net';
 import { z } from 'zod';
 import type { ZerowoniConfig } from './config';
 import type { SiteContext } from './prompt';
@@ -112,8 +113,49 @@ export const trustedClientIp = (
       : (request.headers.get('x-vercel-forwarded-for') ??
         request.headers.get('x-real-ip'));
   const first = value?.split(',')[0]?.trim();
-  return first || undefined;
+  return first ? ipBucket(first) : undefined;
 };
+
+/** IPv6 는 한 사람이 /64 안에서 주소를 마음대로 바꿀 수 있어 앞 64비트로 묶는다. */
+export const ipBucket = (ip: string): string => {
+  const address = ip.split('%')[0].toLowerCase();
+  if (!isIPv6(address)) return address;
+  const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(address);
+  if (mapped) return mapped[1];
+  const [head, tail] = address.split('::');
+  const left = head ? head.split(':') : [];
+  const right = tail ? tail.split(':') : [];
+  const gap =
+    tail === undefined ? 0 : Math.max(0, 8 - left.length - right.length);
+  const groups = [...left, ...Array<string>(gap).fill('0'), ...right];
+  return `${groups
+    .slice(0, 4)
+    .map((group) => Number.parseInt(group, 16).toString(16))
+    .join(':')}::/64`;
+};
+
+const ALLOWED_ORIGIN_HOSTS = ['www.zeroone.it.kr', 'zeroone.it.kr'];
+
+/**
+ * 다른 사이트가 방문자 브라우저로 부르는 요청을 거른다. 브라우저는 POST 에 Origin 을 붙인다.
+ * 운영 도메인과, 요청을 받은 바로 그 호스트(미리보기·테스트·로컬)만 받는다.
+ * Origin 이 없는 요청은 브라우저의 교차 출처 요청이 아니라서 상한으로만 막는다.
+ */
+export const isAllowedOrigin = (request: Request): boolean => {
+  const origin = request.headers.get('origin');
+  if (origin === null) return true;
+  try {
+    const { host } = new URL(origin);
+    const self = request.headers.get('host') ?? new URL(request.url).host;
+    return host === self || ALLOWED_ORIGIN_HOSTS.includes(host);
+  } catch {
+    return false;
+  }
+};
+
+const isJsonRequest = (request: Request): boolean =>
+  request.headers.get('content-type')?.split(';')[0].trim().toLowerCase() ===
+  'application/json';
 
 const turnCookieHeader = (
   deps: ChatDeps,
@@ -162,6 +204,12 @@ export const handleChat = async (
 ): Promise<Response> => {
   const { config, store } = deps;
   if (!config) return json('disabled', {}, 503);
+  if (!isAllowedOrigin(request)) {
+    return json('reply', { error: 'forbidden_origin' }, 403);
+  }
+  if (!isJsonRequest(request)) {
+    return json('reply', { error: 'unsupported_media_type' }, 415);
+  }
 
   let parsedBody: z.infer<typeof bodySchema>;
   try {
@@ -247,8 +295,8 @@ export const handleChat = async (
     await refund();
     return json('reply', { text: ERROR_MESSAGE, failed: true });
   }
+  // 빈 답은 모델을 이미 부른 것이라 상한 자리를 되돌리지 않는다.
   if (first.done) {
-    await refund();
     return json('reply', { text: ERROR_MESSAGE, failed: true });
   }
 

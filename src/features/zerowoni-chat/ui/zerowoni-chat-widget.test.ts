@@ -142,9 +142,12 @@ describe('ZW-07 위젯 렌더', () => {
     expect(still?.className).toContain('motion-reduce:block');
   });
 
-  it('global.css 가 reduced-motion 에서 통통 튀는 움직임을 멈춘다', () => {
+  it('zerowoni-chat.css 가 reduced-motion 에서 통통 튀는 움직임을 멈춘다', () => {
     const css = readFileSync(
-      path.join(process.cwd(), 'src/app/global.css'),
+      path.join(
+        process.cwd(),
+        'src/features/zerowoni-chat/ui/zerowoni-chat.css',
+      ),
       'utf8',
     );
     const block = css.slice(
@@ -283,6 +286,27 @@ describe('ZW-08 질문과 로그인 카드 흐름', () => {
   });
 });
 
+describe('ZW-11 로그인 상태인데 서버가 계속 로그인을 요구할 때', () => {
+  it('질문 1번에 POST 는 최대 2번이고, 로그인 버튼용 질문은 남는다', async () => {
+    mocks.authenticated = true;
+    const fetchMock = fakeServer(() => loginResponse());
+    vi.stubGlobal('fetch', fetchMock);
+    await mount();
+    await click('[data-testid="zerowoni-widget"]');
+    await click('[data-testid="zerowoni-chips"] button');
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    });
+    const posts = fetchMock.mock.calls.filter(
+      ([, init]) => init?.method === 'POST',
+    );
+    expect(posts).toHaveLength(2);
+    expect(
+      container.querySelector('[data-testid="zerowoni-login"]'),
+    ).not.toBeNull();
+  });
+});
+
 const click = async (selector: string) =>
   act(async () => {
     await userEvent.click(container.querySelector(selector) as Element);
@@ -290,7 +314,7 @@ const click = async (selector: string) =>
 
 describe('ZW-09 데스크톱 크기·위치', () => {
   const css = readFileSync(
-    path.join(process.cwd(), 'src/app/global.css'),
+    path.join(process.cwd(), 'src/features/zerowoni-chat/ui/zerowoni-chat.css'),
     'utf8',
   );
   const blockAfter = (start: number) => {
@@ -324,6 +348,9 @@ describe('ZW-09 데스크톱 크기·위치', () => {
     expect(
       container.querySelector('[data-testid="zerowoni-hint"]')?.textContent,
     ).toBe('궁금한 거 물어봐요');
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 1_100));
+    });
     expect(window.localStorage.getItem('zerowoni-chat:hint-seen:v1')).toBe('1');
 
     // 페이지를 다시 연 것과 같게 판정을 비운다(본 표시는 localStorage 에 남아 있다).
@@ -332,6 +359,21 @@ describe('ZW-09 데스크톱 크기·위치', () => {
     root = createRoot(container);
     await mount();
     expect(container.querySelector('[data-testid="zerowoni-hint"]')).toBeNull();
+  });
+
+  it('CSS 가 말풍선을 숨기고 있으면 본 것으로 저장하지 않는다', async () => {
+    const style = document.createElement('style');
+    style.textContent = '.zerowoni-hint { display: none; }';
+    document.head.appendChild(style);
+    setDesktop(true);
+    await mount();
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 1_100));
+    });
+    expect(
+      window.localStorage.getItem('zerowoni-chat:hint-seen:v1'),
+    ).toBeNull();
+    style.remove();
   });
 
   it('폰에서는 말풍선이 뜨지 않고, 눌러서 열면 말풍선이 사라진다', async () => {
@@ -403,7 +445,7 @@ describe('ZW-10 하루 한정 문구와 남은 횟수', () => {
     await act(async () => {});
     expect(
       container.querySelector('[data-testid="zerowoni-usage"]')?.textContent,
-    ).toBe('운영자가 가난해서 하루 100번만 답해요');
+    ).toBe('운영자가 가난해서 답할 수 있는 횟수가 하루에 정해져 있어요');
   });
 
   it('오늘 몫이 끝났으면 안내와 카톡 링크를 보이고 입력을 잠근다', async () => {

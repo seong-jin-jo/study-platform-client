@@ -1,5 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import { type ChatDeps, handleChat, prepareMessages } from './chat-handler';
+import {
+  type ChatDeps,
+  handleChat,
+  ipBucket,
+  prepareMessages,
+} from './chat-handler';
 import { readZerowoniConfig } from './config';
 import {
   createTurnCookieValue,
@@ -241,10 +246,66 @@ describe('ZW-05 입력 검증', () => {
     const response = await handleChat(
       new Request('http://localhost/api/zerowoni/chat', {
         method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: '{"messages": []}',
       }),
       makeDeps(),
     );
     expect(response.status).toBe(400);
+  });
+});
+
+describe('ZW-S4 빈 답·IPv6·출처 검사', () => {
+  it('빈 답도 IP 상한에 들어간다', async () => {
+    const streamReply = vi.fn(async function* (): AsyncGenerator<string> {});
+    const deps = makeDeps({
+      streamReply,
+      config: { ...baseConfig, ipDailyMax: 2 },
+    });
+    await post(deps);
+    await post(deps);
+    const third = await post(deps);
+    expect(third.headers.get('x-zerowoni-kind')).toBe('limit');
+    expect(streamReply).toHaveBeenCalledTimes(2);
+  });
+
+  it('같은 /64 의 IPv6 는 한 사람으로 센다', async () => {
+    const deps = makeDeps({ config: { ...baseConfig, ipDailyMax: 1 } });
+    await (await post(deps, 'q', undefined, '2001:db8:1:2::1')).text();
+    const same = await post(
+      deps,
+      'q',
+      undefined,
+      '2001:0db8:0001:0002:ffff::9',
+    );
+    expect(same.headers.get('x-zerowoni-kind')).toBe('limit');
+    const other = await post(deps, 'q', undefined, '2001:db8:1:3::1');
+    expect(other.headers.get('x-zerowoni-kind')).toBe('reply');
+    expect(ipBucket('::ffff:1.2.3.4')).toBe('1.2.3.4');
+    expect(ipBucket('1.2.3.4')).toBe('1.2.3.4');
+  });
+
+  it.each([
+    ['https://evil.example', 'application/json', 403],
+    ['null', 'application/json', 403],
+    ['https://other.vercel.app', 'application/json', 403],
+    ['https://www.zeroone.it.kr', 'text/plain', 415],
+    ['https://www.zeroone.it.kr', 'application/json', 200],
+    ['https://zeroone.it.kr', 'application/json; charset=utf-8', 200],
+    ['https://preview-x.vercel.app', 'application/json', 200],
+  ])('Origin %s, %s 는 %i', async (origin, type, status) => {
+    const streamReply = vi.fn(async function* () {
+      yield '답';
+    });
+    const response = await handleChat(
+      new Request('https://preview-x.vercel.app/api/zerowoni/chat', {
+        method: 'POST',
+        headers: { origin, 'content-type': type },
+        body: JSON.stringify({ messages: [{ role: 'user', content: 'q' }] }),
+      }),
+      makeDeps({ streamReply }),
+    );
+    expect(response.status).toBe(status);
+    expect(streamReply).toHaveBeenCalledTimes(status === 200 ? 1 : 0);
   });
 });

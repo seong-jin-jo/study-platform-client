@@ -281,6 +281,7 @@ export function RoadmapTab({ slug }: { slug: string }) {
         course?.canPurchase &&
         course?.plans?.[0]?.planCode && (
           <div
+            data-bottom-cta="roadmap"
             className="mobile-tabbar-safe-bottom fixed bottom-0 left-0 right-0 z-50 border-t border-border-subtle bg-background-default px-600 pt-300 shadow-3"
             style={{
               paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 24px)',

@@ -640,6 +640,7 @@ function FloatingCTABar() {
 
   return (
     <div
+      data-bottom-cta="landing"
       className="liquid-glass mobile-tabbar-safe-bottom-sm fixed bottom-0 left-0 z-40 w-full overflow-hidden rounded-none bg-gray-0 px-500 pt-300 sm:bottom-1250 sm:left-1/2 sm:w-[calc(100vw-2rem)] sm:-translate-x-1/2 sm:max-w-9250 sm:rounded-2000 sm:bg-gray-0/60 sm:px-700 sm:shadow-3 sm:ring-1 sm:ring-inset sm:ring-gray-0/50"
       style={{
         paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 24px)',
