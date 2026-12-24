@@ -65,10 +65,10 @@ export default function LockedArticleView({
     <main className="min-h-screen bg-background-alternative pb-1000">
       <div className="mx-auto max-w-3xl px-250 pt-400 sm:px-400 sm:pt-600">
         <Link
-          href={`/insights/land/${teaser.islandSlug}`}
+          href="/insights"
           className="font-designer-13b inline-flex min-h-550 items-center text-text-subtle"
         >
-          ← {teaser.islandName ?? '개척지'}
+          ← 인사이트
         </Link>
 
         {authDegraded && (
@@ -114,9 +114,6 @@ export default function LockedArticleView({
                       ? `물길 ${teaser.unlockCost}개로 이 편을 엽니다`
                       : '로그인하면 하루 다섯 물길이 생깁니다'}
                   </p>
-                  <p className="font-designer-12r mt-25 text-text-subtle">
-                    화두는 물길 없이 언제든 읽을 수 있어요.
-                  </p>
                 </div>
               </div>
               <Button
@@ -143,14 +140,6 @@ export default function LockedArticleView({
               </Button>
             </div>
 
-            {teaser.freeAlternative && (
-              <Link
-                href={`/insights/koans/${teaser.freeAlternative.koanId}`}
-                className="font-designer-13b mt-175 flex min-h-550 items-center justify-between rounded-150 border border-border-subtle px-175 text-text-default"
-              >
-                물길 없이 읽는 화두 보기 <span aria-hidden>→</span>
-              </Link>
-            )}
           </div>
         </article>
       </div>

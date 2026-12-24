@@ -1,4 +1,4 @@
-import type { HomeNewsBundle } from '@/types/news/home-news';
+import type { HomeNewsItem } from '@/types/news/home-news';
 
 export type HomeNewsSlotState =
   | 'hidden'
@@ -15,11 +15,15 @@ interface FeedItemLike {
 export type HomeFeedSlot<T extends FeedItemLike> =
   | { kind: 'item'; key: string; item: T; itemIndex: number }
   | { kind: 'freshPosts'; key: string }
-  | { kind: 'news'; key: string; bundleIndex: number }
+  | { kind: 'news'; key: string; news: HomeNewsItem }
+  | { kind: 'newsStatus'; key: string; status: 'loading' | 'error' }
   | { kind: 'ad'; key: string };
 
-// 첫 묶음(0번)은 피드 위에 따로 놓는다. 여기는 그다음 묶음이 들어갈 자리다.
-const NEWS_COMMUNITY_BOUNDARIES = [9, 15] as const;
+/**
+ * 커뮤니티 글 2개마다 소식 1건. 글과 소식을 시간순으로 섞으면 매일 들어오는 소식이
+ * 위를 다 차지해 사람 글이 밀리고, 1개마다 넣으면 소식에 닿지 않는 광고 자리가 없다.
+ */
+export const COMMUNITY_POSTS_PER_NEWS = 2;
 
 function orderFeedItems<T extends FeedItemLike>(items: T[]) {
   const orderedItems = [...items];
@@ -35,78 +39,64 @@ function orderFeedItems<T extends FeedItemLike>(items: T[]) {
   return orderedItems;
 }
 
-function newsBundleCount(
-  newsState: HomeNewsSlotState,
-  bundles: HomeNewsBundle[],
-) {
-  if (newsState !== 'ready') return 0;
-  return Math.min(bundles.length - 1, NEWS_COMMUNITY_BOUNDARIES.length);
-}
-
 export function composeHomeFeedSlots<T extends FeedItemLike>({
   items,
   newsState,
-  bundles,
+  news,
 }: {
   items: T[];
   newsState: HomeNewsSlotState;
-  bundles: HomeNewsBundle[];
+  news: HomeNewsItem[];
 }): HomeFeedSlot<T>[] {
   const orderedItems = orderFeedItems(items);
   const slots: HomeFeedSlot<T>[] = [];
-  const availableNewsBundles = newsBundleCount(newsState, bundles);
+  const status =
+    newsState === 'loading' || newsState === 'error' ? newsState : undefined;
+  const queue = newsState === 'ready' ? [...news] : [];
   let communityCount = 0;
   let pendingAd = false;
   let adSequence = 0;
+  let statusPlaced = false;
+
+  const placeNews = () => {
+    if (status && !statusPlaced) {
+      slots.push({ kind: 'newsStatus', key: 'news-status', status });
+      statusPlaced = true;
+      return true;
+    }
+    const next = queue.shift();
+    if (!next) return false;
+    slots.push({ kind: 'news', key: `news:${next.newsId}`, news: next });
+    return true;
+  };
 
   orderedItems.forEach((item, itemIndex) => {
     slots.push({ kind: 'item', key: `item:${item.id}`, item, itemIndex });
-    if (item.type === 'COMMUNITY_POST') communityCount += 1;
 
     if (itemIndex === 2) {
       slots.push({ kind: 'freshPosts', key: 'fresh-posts' });
     }
 
-    const bundleIndex = NEWS_COMMUNITY_BOUNDARIES.indexOf(
-      communityCount as (typeof NEWS_COMMUNITY_BOUNDARIES)[number],
-    );
-    const shouldInsertNews =
-      item.type === 'COMMUNITY_POST' &&
-      bundleIndex >= 0 &&
-      bundleIndex < availableNewsBundles;
-
-    if (shouldInsertNews) {
-      slots.push({
-        kind: 'news',
-        key: `news:${bundleIndex + 1}`,
-        bundleIndex: bundleIndex + 1,
-      });
+    let placedNews = false;
+    if (item.type === 'COMMUNITY_POST') {
+      communityCount += 1;
+      if (communityCount % COMMUNITY_POSTS_PER_NEWS === 0) {
+        placedNews = placeNews();
+      }
     }
 
-    const adDue = (itemIndex + 1) % 5 === 0;
-    pendingAd ||= adDue;
+    pendingAd ||= (itemIndex + 1) % 5 === 0;
 
-    const previousSlot = slots.at(-2);
-    const nextItem = orderedItems[itemIndex + 1];
-    const nextBundleIndex = NEWS_COMMUNITY_BOUNDARIES.indexOf(
-      (communityCount + 1) as (typeof NEWS_COMMUNITY_BOUNDARIES)[number],
-    );
-    const newsFollowsNextItem =
-      nextItem?.type === 'COMMUNITY_POST' &&
-      nextBundleIndex >= 0 &&
-      nextBundleIndex < availableNewsBundles;
-
-    if (
-      pendingAd &&
-      !shouldInsertNews &&
-      previousSlot?.kind !== 'news' &&
-      !newsFollowsNextItem
-    ) {
+    // 광고는 외부 소식 카드 바로 옆에 두지 않는다(소식 앞에는 항상 글이 온다).
+    if (pendingAd && !placedNews) {
       slots.push({ kind: 'ad', key: `ad:${adSequence}` });
       adSequence += 1;
       pendingAd = false;
     }
   });
+
+  // 글이 모자라 차례가 오지 않아도 소식 한 건은 보인다. 남은 소식을 끝에 몰지는 않는다.
+  if (communityCount < COMMUNITY_POSTS_PER_NEWS) placeNews();
 
   return slots;
 }

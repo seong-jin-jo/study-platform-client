@@ -3,6 +3,10 @@
 import { GraduationCap, Home, MessagesSquare, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import {
+  ComingSoonButton,
+  SoonBadge,
+} from '@/components/common/layout/class-coming-soon';
 import { cn } from '@/components/common/ui/(shadcn)/lib/utils';
 
 // PublicMemberShell 공유 내비 계약(docs/design/app-release/ui-architecture.md §2).
@@ -12,6 +16,7 @@ interface TabItem {
   href: string;
   label: string;
   icon: typeof Home;
+  comingSoon?: boolean;
 }
 
 const TAB_ITEMS: TabItem[] = [
@@ -23,7 +28,13 @@ const TAB_ITEMS: TabItem[] = [
     label: '커뮤니티',
     icon: MessagesSquare,
   },
-  { id: 'CLASSES', href: '/class', label: '클래스', icon: GraduationCap },
+  {
+    id: 'CLASSES',
+    href: '/class',
+    label: '클래스',
+    icon: GraduationCap,
+    comingSoon: true,
+  },
 ];
 
 function isTabActive(pathname: string, href: string) {
@@ -79,8 +90,26 @@ export default function MobileTabBar({ className }: MobileTabBarProps) {
         paddingRight: 'var(--sat-r)',
       }}
     >
-      {TAB_ITEMS.map(({ id, href, label, icon: Icon }) => {
+      {TAB_ITEMS.map(({ id, href, label, icon: Icon, comingSoon }) => {
         const isActive = isTabActive(pathname, href);
+        if (comingSoon) {
+          return (
+            <ComingSoonButton
+              key={id}
+              testId={`mobile-tab-${id.toLowerCase()}`}
+              className={cn(
+                'flex min-h-700 flex-1 cursor-pointer flex-col items-center justify-center gap-25 py-75 text-center active:bg-fill-neutral-default-default',
+                isActive ? 'text-text-brand' : 'text-text-subtle',
+              )}
+            >
+              <Icon aria-hidden="true" size={22} strokeWidth={1.75} />
+              <span className="font-designer-12m inline-flex items-center gap-50 leading-none">
+                {label}
+                <SoonBadge />
+              </span>
+            </ComingSoonButton>
+          );
+        }
         return (
           <Link
             key={id}

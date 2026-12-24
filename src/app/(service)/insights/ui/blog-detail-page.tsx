@@ -1155,23 +1155,14 @@ export default function BlogDetailPage({
         />
       ) : null}
       <div className="sticky top-[3px] z-20 bg-fill-neutral-strong-default text-text-inverse">
-        <div className="mx-auto flex min-h-600 max-w-9250 items-center justify-between px-300 sm:px-500 lg:px-0">
+        <div className="mx-auto flex min-h-600 max-w-9250 items-center px-300 sm:px-500 lg:px-0">
           <Link
-            href={`/insights/land/${accessMeta.islandSlug}`}
+            href="/insights"
             className="font-designer-13b inline-flex min-h-550 items-center text-text-inverse"
           >
-            ← {accessMeta.islandName ?? article.category?.name ?? '개척지'}
+            ← 인사이트
           </Link>
-          <span className="font-designer-12b text-text-inverse opacity-70">
-            {accessMeta.ordinal}번째 물길
-          </span>
         </div>
-        <progress
-          aria-label={`${accessMeta.ordinal}번째 물길`}
-          className="block h-25 w-full appearance-none overflow-hidden bg-fill-neutral-default-default [&::-moz-progress-bar]:bg-fill-warning-default [&::-webkit-progress-bar]:bg-fill-neutral-default-default [&::-webkit-progress-value]:bg-fill-warning-default"
-          max={8}
-          value={Math.min(8, accessMeta.ordinal)}
-        />
       </div>
       {authDegraded && (
         <div className="font-designer-13m mx-auto mt-150 max-w-9250 rounded-150 border border-border-warning bg-background-accent-yellow-subtle p-150 text-text-warning">
@@ -1199,8 +1190,7 @@ export default function BlogDetailPage({
           {/* 헤더 영역 */}
           <header className="mb-225 border-b border-border-subtle pb-200">
             <p className="font-designer-12b text-text-subtlest">
-              {accessMeta.islandName ?? article.category?.name ?? '개척지'} ·
-              개념글
+              {accessMeta.islandName ?? article.category?.name ?? '인사이트'}
             </p>
 
             {/* 제목 */}

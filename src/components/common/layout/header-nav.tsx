@@ -2,8 +2,10 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import {
+  ComingSoonButton,
+  SoonBadge,
+} from '@/components/common/layout/class-coming-soon';
 import { cn } from '@/components/common/ui/(shadcn)/lib/utils';
 
 interface HeaderNavProps {
@@ -27,7 +29,7 @@ const NAV_ITEMS: NavItem[] = [
   {
     href: '/class',
     label: '클래스',
-    comingSoon: false,
+    comingSoon: true,
     excludePrefixes: [CHALLENGE_HREF],
   },
   { href: '/community', label: '커뮤니티', comingSoon: false },
@@ -44,89 +46,6 @@ export function isNavItemActive(
   return pathname.startsWith(item.href);
 }
 
-function ComingSoonNavItem({
-  label,
-  isActive,
-}: {
-  label: string;
-  isActive: boolean;
-}) {
-  const anchorRef = useRef<HTMLDivElement>(null);
-  const [tooltipPos, setTooltipPos] = useState<{
-    top: number;
-    left: number;
-  } | null>(null);
-
-  const updatePosition = () => {
-    const rect = anchorRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    setTooltipPos({
-      top: rect.bottom,
-      left: rect.left + rect.width / 2,
-    });
-  };
-
-  return (
-    <div
-      ref={anchorRef}
-      className="relative shrink-0 whitespace-nowrap p-100"
-      onMouseEnter={updatePosition}
-      onMouseLeave={() => setTooltipPos(null)}
-    >
-      <span
-        className={cn(
-          'cursor-default',
-          isActive ? 'text-text-brand' : 'text-text-subtle',
-        )}
-      >
-        {label}
-      </span>
-      {/* 헤더의 mix-blend-multiply compositing group을 탈출하기 위해 portal로 body에 렌더링 */}
-      {tooltipPos &&
-        typeof document !== 'undefined' &&
-        createPortal(
-          <div
-            className="fixed z-50 -translate-x-1/2 pt-50"
-            style={{ top: tooltipPos.top, left: tooltipPos.left }}
-          >
-            <div className="relative flex items-center justify-center rounded-100 bg-background-brand-default px-125 py-75">
-              <div
-                className="absolute left-1/2 -translate-x-1/2"
-                style={{
-                  top: -21,
-                  width: 41,
-                  height: 41,
-                }}
-              >
-                <div
-                  className="absolute"
-                  style={{
-                    bottom: '25%',
-                    left: '10.26%',
-                    right: '10.26%',
-                    top: '4.88%',
-                  }}
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    alt=""
-                    aria-hidden="true"
-                    className="block size-full max-w-none"
-                    src="/icons/comming-soon-arrow.svg"
-                  />
-                </div>
-              </div>
-              <p className="font-designer-13m whitespace-nowrap text-gray-0">
-                Coming Soon
-              </p>
-            </div>
-          </div>,
-          document.body,
-        )}
-    </div>
-  );
-}
-
 export default function HeaderNav({ isLoggedIn: _isLoggedIn }: HeaderNavProps) {
   const pathname = usePathname();
 
@@ -137,11 +56,17 @@ export default function HeaderNav({ isLoggedIn: _isLoggedIn }: HeaderNavProps) {
 
         if (item.comingSoon) {
           return (
-            <ComingSoonNavItem
+            <ComingSoonButton
               key={item.label}
-              label={item.label}
-              isActive={isActive}
-            />
+              testId="nav-class-coming-soon"
+              className={cn(
+                'inline-flex min-h-550 shrink-0 cursor-pointer items-center gap-50 p-100 whitespace-nowrap',
+                isActive ? 'text-text-brand' : 'text-text-subtle',
+              )}
+            >
+              {item.label}
+              <SoonBadge />
+            </ComingSoonButton>
           );
         }
 

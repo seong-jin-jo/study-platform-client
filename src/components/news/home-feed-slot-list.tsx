@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from 'react';
 import type { HomeFeedSlot } from '@/components/news/compose-home-feed-slots';
+import type { HomeNewsItem } from '@/types/news/home-news';
 
 interface FeedItemLike {
   id: string;
@@ -12,19 +13,22 @@ export function HomeFeedSlotList<T extends FeedItemLike>({
   renderFreshPosts,
   renderAd,
   renderNews,
+  renderNewsStatus,
 }: {
   slots: HomeFeedSlot<T>[];
   renderItem: (item: T, index: number) => ReactNode;
   renderFreshPosts: () => ReactNode;
   renderAd?: () => ReactNode;
-  renderNews: (bundleIndex: number, slotKey: string) => ReactNode;
+  renderNews: (news: HomeNewsItem) => ReactNode;
+  renderNewsStatus: (status: 'loading' | 'error') => ReactNode;
 }) {
   return slots.map((slot) => (
     <Fragment key={slot.key}>
       {slot.kind === 'item' && renderItem(slot.item, slot.itemIndex)}
       {slot.kind === 'freshPosts' && renderFreshPosts()}
       {slot.kind === 'ad' && renderAd?.()}
-      {slot.kind === 'news' && renderNews(slot.bundleIndex, slot.key)}
+      {slot.kind === 'news' && renderNews(slot.news)}
+      {slot.kind === 'newsStatus' && renderNewsStatus(slot.status)}
     </Fragment>
   ));
 }

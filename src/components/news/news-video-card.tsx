@@ -163,12 +163,15 @@ export function NewsVideoCard({
         </p>
       )}
       {one && (
-        <p
-          className="font-designer-14r mt-100 text-text-default"
-          data-testid="news-video-summary"
-        >
-          {one}
-        </p>
+        <div className="mt-150 rounded-150 bg-background-neutral-subtle px-150 py-125">
+          <p className="font-designer-12b text-text-brand">제로원 한 줄</p>
+          <p
+            className="font-designer-14r mt-50 text-text-default"
+            data-testid="news-video-summary"
+          >
+            {one}
+          </p>
+        </div>
       )}
       <div className="font-designer-13b mt-150 flex flex-wrap items-center gap-x-150 gap-y-50 border-t border-border-subtle pt-150 text-text-subtle">
         <a

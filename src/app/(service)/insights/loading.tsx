@@ -1,5 +1,4 @@
 import SurfacePanel from '@/components/common/ui/surface-panel';
-import Link from 'next/link';
 
 export default function InsightsLoading() {
   return (
@@ -8,7 +7,7 @@ export default function InsightsLoading() {
         as="section"
         radius="lg"
         className="p-300"
-        aria-label="학습지도를 불러오는 중"
+        aria-label="인사이트를 불러오는 중"
       >
         <div className="bg-background-disabled h-250 w-1/3 animate-pulse rounded-100" />
         <div className="mt-200 grid gap-100 md:grid-cols-3">
@@ -19,12 +18,6 @@ export default function InsightsLoading() {
             />
           ))}
         </div>
-        <Link
-          href="/insights/koans"
-          className="font-designer-14b mt-300 inline-flex min-h-600 items-center justify-center rounded-150 border border-border-default px-300 text-text-strong"
-        >
-          기다리지 않고 화두 보기
-        </Link>
       </SurfacePanel>
     </div>
   );

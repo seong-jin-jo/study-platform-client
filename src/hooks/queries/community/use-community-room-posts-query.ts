@@ -26,7 +26,8 @@ export const PUBLIC_COMMUNITY_POSTS_QUERY_KEY = [
 export const usePublicCommunityPostsQuery = (enabled = true) =>
   useQuery({
     queryKey: PUBLIC_COMMUNITY_POSTS_QUERY_KEY,
-    queryFn: () => getCommunityPosts({ page: 1, size: 5 }),
+    // 소식이 글 2개마다 1건 들어가므로 글이 5개면 소식이 2건밖에 안 보인다.
+    queryFn: () => getCommunityPosts({ page: 1, size: 10 }),
     enabled,
     retry: false,
   });
