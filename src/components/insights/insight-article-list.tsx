@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import type { InsightArticleSummary } from '@/features/insight-articles/model/article-list';
+import type { InsightArticleSummary } from '@/components/insights/article-list';
 
 const KST_DATE = new Intl.DateTimeFormat('ko-KR', {
   timeZone: 'Asia/Seoul',

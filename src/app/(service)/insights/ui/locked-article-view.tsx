@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { LockKeyhole, Waves } from 'lucide-react';
+import { LockKeyhole } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { axiosInstance } from '@/api/client/axios';
@@ -35,7 +35,7 @@ export default function LockedArticleView({
       router.push(
         buildLoginPathForInsightCallback(
           callbackPath,
-          `/insights/land/${encodeURIComponent(teaser.islandSlug)}`,
+          '/insights',
         ),
       );
       return;
@@ -96,7 +96,7 @@ export default function LockedArticleView({
           <div className="p-250 sm:p-400">
             <div className="font-designer-12b flex items-center gap-75 text-text-brand">
               <LockKeyhole className="size-175" aria-hidden />
-              {teaser.ordinal}번째 물길
+              잠긴 글
             </div>
             <h1 className="font-designer-28b mt-125 text-text-strong sm:font-designer-36b">
               {teaser.title}
@@ -107,12 +107,15 @@ export default function LockedArticleView({
 
             <div className="mt-300 rounded-175 bg-background-alternative p-200">
               <div className="flex items-center gap-100">
-                <Waves className="size-225 text-text-warning" aria-hidden />
+                <LockKeyhole
+                  className="size-225 text-text-warning"
+                  aria-hidden
+                />
                 <div>
                   <p className="font-designer-14b text-text-strong">
                     {effectiveMemberId
-                      ? `물길 ${teaser.unlockCost}개로 이 편을 엽니다`
-                      : '로그인하면 하루 다섯 물길이 생깁니다'}
+                      ? `열람권 ${teaser.unlockCost}개로 이 글을 엽니다`
+                      : '로그인하면 하루 열람권 5개가 생깁니다'}
                   </p>
                 </div>
               </div>
@@ -131,11 +134,11 @@ export default function LockedArticleView({
                 data-testid="unlock-article"
               >
                 {pending
-                  ? '물길을 여는 중이에요'
+                  ? '글을 여는 중이에요'
                   : budgetEmpty
-                    ? '내일 아침 물이 차면 열립니다'
+                    ? '오늘 열람권을 다 썼어요. 내일 다시 열 수 있어요'
                     : effectiveMemberId
-                      ? '이 편 열기'
+                      ? '이 글 열기'
                       : '3초 로그인'}
               </Button>
             </div>

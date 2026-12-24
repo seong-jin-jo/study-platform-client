@@ -117,16 +117,20 @@ test.describe('홈 IT 소식 웹 화면 @responsive', () => {
     for (const width of verificationWidths) {
       await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
       await page.goto('/', { waitUntil: 'domcontentloaded' });
-      const bundle = page.getByTestId('home-news-bundle');
-      await expect(bundle).toBeVisible();
-      await expect(bundle.getByText('가장 도움된 소식')).toBeVisible();
-      await expect(bundle.getByRole('link')).toHaveAttribute(
+      await expect(page.getByTestId('home-news-bundle')).toHaveCount(0);
+      const card = page.getByTestId('home-news-item').first();
+      await expect(card).toBeVisible();
+      const original = card.getByRole('link', { name: /원문 보기/ });
+      await expect(original).toHaveAttribute(
         'rel',
         'noopener noreferrer nofollow ugc',
       );
-      const titleLinkBox = await bundle.getByRole('link').first().boundingBox();
-      expect(titleLinkBox?.height).toBeGreaterThanOrEqual(44);
-      const undersizedText = await bundle
+      const originalBox = await original.boundingBox();
+      expect(originalBox?.height).toBeGreaterThanOrEqual(44);
+      await expect(
+        page.getByRole('link', { name: '소식 더 보기' }),
+      ).toHaveAttribute('href', '/news');
+      const undersizedText = await card
         .locator('p, span, a, button')
         .evaluateAll((elements) =>
           elements.flatMap((element) => {

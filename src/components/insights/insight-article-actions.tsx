@@ -1,7 +1,7 @@
 'use client';
 
 import { sendGTMEvent } from '@next/third-parties/google';
-import { Sparkles, ThumbsUp, Users } from 'lucide-react';
+import { ThumbsUp, Users } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { recordInsightView } from '@/api/endpoints/insights/insight-worldmap-api';
@@ -241,13 +241,8 @@ export default function InsightArticleActions({
         if (completionRequested.current) return;
         completionRequested.current = true;
         recordProgress(documentId, {
-          onSuccess: (result) => {
-            showToast(
-              result.island.conqueredNow
-                ? '이 땅의 물길을 모두 열었어요.'
-                : '여기까지 읽은 기록을 남겼어요.',
-              'success',
-            );
+          onSuccess: () => {
+            showToast('여기까지 읽은 기록을 남겼어요.', 'success');
             // 완독 토스트는 위에서 이미 낸다 — 컨페티만 세션당 1회 더한다
             // (기존 markInsightRead/recordProgress 완료 지점과 합침,
             // 회장 지시 2026-09-17 ask 2).

@@ -25,9 +25,9 @@ import {
 import {
   type InsightArticleSummary,
   keepListedInsights,
-} from '@/features/insight-articles/model/article-list';
-import { useInsightArticles } from '@/features/insight-articles/model/use-insight-articles';
-import { InsightArticleRail } from '@/features/insight-articles/ui/insight-article-rail';
+} from '@/components/insights/article-list';
+import { useInsightArticles } from '@/hooks/queries/insights/use-insight-articles';
+import { InsightArticleRail } from '@/components/insights/insight-article-rail';
 import { useAuthReady } from '@/features/auth/model/use-auth';
 import { useIntersectionObserver } from '@/hooks/common/use-intersection-observer';
 import { useCommunityRoomHubQuery } from '@/hooks/queries/community/use-community-room-hub-query';
@@ -954,11 +954,15 @@ export function HomeFeedBody({
   guestRoomLimit?: number;
   recommendedRooms?: CommunityRoomSummary[];
 }) {
-  const { articles } = useInsightArticles();
+  const { articles, isLoaded: areArticlesLoaded } = useInsightArticles();
   // 서버 추천에 섞인 옛 용어·개념 글은 빼고 인사이트 화면에 있는 글만 남긴다.
+  // 글 목록을 아직 모르면(로딩·실패) 거르지 않는다. 자리가 밀리지 않게 한다.
   const discoveryItems = useMemo(
-    () => keepListedInsights(feed.discoveryFeed.items, articles),
-    [articles, feed.discoveryFeed.items],
+    () =>
+      areArticlesLoaded
+        ? keepListedInsights(feed.discoveryFeed.items, articles)
+        : feed.discoveryFeed.items,
+    [areArticlesLoaded, articles, feed.discoveryFeed.items],
   );
   const homeNews = useHomeNewsFeed(discoveryItems, searchQuery);
   const loadMoreRef = useIntersectionObserver(

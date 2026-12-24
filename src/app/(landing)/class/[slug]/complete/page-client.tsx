@@ -1,9 +1,9 @@
 'use client';
 
+import { ComingSoonButton } from '@/components/common/layout/class-coming-soon';
 import confetti from 'canvas-confetti';
 import { Link as LinkIcon } from 'lucide-react';
 import Image from 'next/image';
-import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { cn } from '@/components/common/ui/(shadcn)/lib/utils';
@@ -273,12 +273,9 @@ export default function CourseCompletePage() {
           </Button>
         </div>
 
-        <Link
-          href="/class"
-          className="mt-300 font-designer-16m text-text-brand"
-        >
-          건너뛰기
-        </Link>
+        <ComingSoonButton className="mt-300 font-designer-16m text-text-brand">
+          건너뛰기 (클래스 곧 열림)
+        </ComingSoonButton>
       </div>
     </div>
   );

@@ -6,9 +6,6 @@ import { expect, test } from '@playwright/test';
 
 const publicRoutes = [
   '/insights',
-  '/insights/land/dep',
-  '/insights/koans',
-  '/insights/koans/1',
   '/insights/dep-article-1',
   '/insights/dep-article-2',
   '/community/questions/101',
@@ -55,12 +52,11 @@ for (const width of [390, 1024] as const) {
       await expect(page.locator('h1').first(), route).toBeVisible();
       await expect(page.locator('link[rel="canonical"]'), route).toHaveCount(1);
       expect(await page.content(), route).not.toContain('LOCKED_CANARY_9f31');
-      if (route === '/insights/dep-article-2') {
-        await expect(page.getByText('2번째 물길')).toBeVisible();
-        await expect(
-          page.getByRole('link', { name: /물길 없이 읽는 화두 보기/ }),
-        ).toHaveAttribute('href', '/insights/koans/1');
-      }
+    }
+
+    for (const retired of ['/insights/land/dep', '/insights/koans/1']) {
+      await page.goto(retired, { waitUntil: 'domcontentloaded' });
+      expect(new URL(page.url()).pathname, retired).toBe('/insights');
     }
 
     expect({ errors, failedResponses }).toEqual({

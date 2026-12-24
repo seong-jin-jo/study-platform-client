@@ -8,6 +8,8 @@ import {
   resolveCourseRecommendation,
   resolveCourseSlug,
 } from '@/config/class-onboarding-const';
+import { CLASS_COMING_SOON_MESSAGE } from '@/components/common/layout/class-coming-soon';
+import { useToastStore } from '@/stores/use-toast-store';
 import { useGetCourseList } from '@/hooks/queries/course/course-queries';
 import { useOnboardingStore } from '@/stores/use-onboarding-store';
 import type { OnboardingData } from '../onboarding-types';
@@ -24,6 +26,7 @@ export function Step5Completion({ data }: Step5CompletionProps) {
   const interestValue = INTEREST_OPTIONS.find(
     (o) => o.id === data.interestId,
   )?.value;
+  const showToast = useToastStore((state) => state.showToast);
   const recommendation = resolveCourseRecommendation({
     career: data.career,
     jobs: data.jobs,
@@ -33,7 +36,12 @@ export function Step5Completion({ data }: Step5CompletionProps) {
   const handleExplore = () => {
     const slug = resolveCourseSlug(courses, recommendation.slugKeyword);
     close();
-    router.push(slug ? `/class/${slug}` : '/class');
+    if (!slug) {
+      // 클래스 목록은 곧 열림이라 보내지 않고 안내만 한다.
+      showToast(CLASS_COMING_SOON_MESSAGE);
+      return;
+    }
+    router.push(`/class/${slug}`);
   };
 
   return (

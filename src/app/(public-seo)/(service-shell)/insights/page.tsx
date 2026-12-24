@@ -4,8 +4,8 @@ import {
   getInsightSitemapResourcesInServer,
 } from '@/api/endpoints/seo/insight-seo.server';
 import { JsonLd } from '@/components/common/seo/json-ld';
-import { listInsightArticles } from '@/features/insight-articles/model/article-list';
-import { InsightArticleList } from '@/features/insight-articles/ui/insight-article-list';
+import { listInsightArticles } from '@/components/insights/article-list';
+import { InsightArticleList } from '@/components/insights/insight-article-list';
 import { generateMetadata as generateSEOMetadata } from '@/utils/seo';
 
 const DESCRIPTION =

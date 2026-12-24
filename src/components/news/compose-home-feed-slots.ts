@@ -96,7 +96,14 @@ export function composeHomeFeedSlots<T extends FeedItemLike>({
   });
 
   // 글이 모자라 차례가 오지 않아도 소식 한 건은 보인다. 남은 소식을 끝에 몰지는 않는다.
-  if (communityCount < COMMUNITY_POSTS_PER_NEWS) placeNews();
+  if (communityCount < COMMUNITY_POSTS_PER_NEWS) {
+    const endsWithAd = slots.at(-1)?.kind === 'ad';
+    // 끝이 광고면 뒤에 붙이지 않고 첫 항목 다음에 둔다(광고와 소식을 붙이지 않는다).
+    if (placeNews() && endsWithAd) {
+      const placed = slots.pop();
+      if (placed) slots.splice(1, 0, placed);
+    }
+  }
 
   return slots;
 }

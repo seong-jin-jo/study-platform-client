@@ -315,10 +315,9 @@ describe('SPRINT8 주요 화면 렌더', () => {
       }),
     );
 
-    expect(lockedMarkup).toContain('2번째 물길');
-    expect(bodyMarkup).toContain('2번째 물길');
-    expect(lockedMarkup).not.toContain('3번째 물길');
-    expect(bodyMarkup).not.toContain('3번째 물길');
+    expect(lockedMarkup).toContain('잠긴 글');
+    expect(lockedMarkup).not.toContain('물길');
+    expect(bodyMarkup).not.toContain('물길');
     // 본문 화면은 글쓴이를 이름으로만 밝힌다. 편집팀 계정 메일은 내부 주소라
     // 독자 화면에 넣지 않는다(PR #462 에서 제거한 결함이 Sprint8 충돌 해소로
     // 되살아났던 자리다). 그래서 이름은 있어야 하고 메일은 없어야 한다.

@@ -20,7 +20,14 @@ export function HomeNewsFeedItem({ item }: { item: HomeNewsItem }) {
         post={item.snsPost}
         summary={item.summary}
         detailHref={detailHref}
-        meta={<HomeNewsCounts item={item} />}
+        meta={
+          <>
+            {item.sourceType === 'MEMBER_SHARE' && (
+              <span>{item.sourceLabel} 공유</span>
+            )}
+            <HomeNewsCounts item={item} />
+          </>
+        }
         testId="home-news-sns-item"
       />
     );

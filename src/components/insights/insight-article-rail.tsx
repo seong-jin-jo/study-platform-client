@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import type { InsightArticleSummary } from '@/features/insight-articles/model/article-list';
+import type { InsightArticleSummary } from '@/components/insights/article-list';
 
 export function InsightArticleRail({
   articles,

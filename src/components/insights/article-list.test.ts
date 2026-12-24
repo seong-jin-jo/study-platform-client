@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   keepListedInsights,
   listInsightArticles,
-} from '@/features/insight-articles/model/article-list';
+} from '@/components/insights/article-list';
 import type { InsightIsland } from '@/types/insight-worldmap';
 
 const island = (

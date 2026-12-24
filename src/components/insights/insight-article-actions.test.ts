@@ -201,7 +201,7 @@ describe('resolveInsightCompletionDescription', () => {
     const description = resolveInsightCompletionDescription('FULL_CROSS');
 
     expect(description).toBe(
-      '읽은 맥락을 이어가거나, 관련 화두를 다시 살펴볼 수 있어요.',
+      '읽은 맥락을 이어서 다른 글도 살펴보세요.',
     );
     expect(description).not.toContain('바다');
     expect(description).not.toContain('공부방');

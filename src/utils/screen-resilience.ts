@@ -45,7 +45,6 @@ export const resolveMyRepUiState = ({
 
 export const ACTIVITY_PROGRESS_TARGETS = {
   readingPoints: 5,
-  islands: 7,
 } as const;
 
 export const clampActivityProgress = (value: number, target: number) =>
