@@ -22,7 +22,10 @@ import {
   HomeNewsFeedItem,
   HomeNewsStatus,
 } from '@/components/news/home-news-feed-item';
-import { keepListedInsights } from '@/features/insight-articles/model/article-list';
+import {
+  type InsightArticleSummary,
+  keepListedInsights,
+} from '@/features/insight-articles/model/article-list';
 import { useInsightArticles } from '@/features/insight-articles/model/use-insight-articles';
 import { InsightArticleRail } from '@/features/insight-articles/ui/insight-article-rail';
 import { useAuthReady } from '@/features/auth/model/use-auth';

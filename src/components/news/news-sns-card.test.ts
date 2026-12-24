@@ -1,12 +1,12 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { HomeNewsBundleCard } from '@/components/news/home-news-bundle';
+import { HomeNewsFeedItem } from '@/components/news/home-news-feed-item';
 import { NewsSnsCard } from '@/components/news/news-sns-card';
 import { NewsSnsEmbed } from '@/components/news/news-sns-embed';
 import { linkifySnsText } from '@/components/news/news-sns-text';
 import type {
-  HomeNewsBundle,
   HomeNewsItem,
   NewsSnsPost,
 } from '@/types/news/home-news';
@@ -140,23 +140,20 @@ function newsItem(overrides: Partial<HomeNewsItem> = {}): HomeNewsItem {
   };
 }
 
-const renderBundle = (items: HomeNewsItem[]) =>
+const renderFeed = (items: HomeNewsItem[]) =>
   renderToStaticMarkup(
-    createElement(HomeNewsBundleCard, {
-      bundle: {
-        bundleIndex: 0,
-        featuredNewsId: null,
-        featuredHeading: null,
-        items,
-      } satisfies HomeNewsBundle,
-      more: { items: [], remaining: 0 },
-      showMore: true,
-    }),
+    createElement(
+      QueryClientProvider,
+      { client: new QueryClient() },
+      items.map((entry) =>
+        createElement(HomeNewsFeedItem, { key: entry.newsId, item: entry }),
+      ),
+    ),
   );
 
-describe('홈 소식 묶음의 SNS 카드', () => {
-  it('TC-SNS-B1 정상: SNS 소식은 원문 카드로, 일반 소식은 기존 줄로 한 묶음에 섞여 보인다', () => {
-    const markup = renderBundle([
+describe('홈 피드의 SNS 카드', () => {
+  it('TC-SNS-B1 정상: SNS 소식은 원문 카드로, 일반 소식은 글 카드로 섞여 보인다', () => {
+    const markup = renderFeed([
       newsItem({ snsPost: snsPost() }),
       newsItem({
         newsId: 18,
@@ -170,22 +167,10 @@ describe('홈 소식 묶음의 SNS 카드', () => {
     expect(markup).toContain('data-testid="home-news-sns-item"');
     expect(plain(markup)).toContain(ORIGINAL);
     expect(markup).toContain('href="/news/17"');
-    expect(markup).toContain('data-testid="home-news-item"'); // 일반 소식 줄
+    expect(markup).toContain('data-testid="home-news-item"');
     expect(markup).toContain('토스 개발 글');
-    // 우리 제목은 화면에 보이지 않는 링크로만 있고(sr-only) 원문을 대신하지 않는다.
-    expect(markup).not.toMatch(/<a(?![^>]*sr-only)[^>]*>AI 코딩 도구 이야기</);
-  });
-
-  it('TC-SNS-B2 경계: 첫 소식이 SNS 면 큰 사진 칸을 쓰지 않는다', () => {
-    const markup = renderBundle([
-      newsItem({
-        snsPost: snsPost(),
-        imageUrl: 'https://example.com/lead.jpg',
-      }),
-    ]);
-
-    expect(markup).not.toContain('data-news-layout="lead"');
-    expect(markup).toContain('data-sns-platform="X"');
+    // 원문을 우리 제목으로 대신하지 않는다.
+    expect(markup).not.toContain('AI 코딩 도구 이야기');
   });
 });
 

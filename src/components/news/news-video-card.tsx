@@ -114,6 +114,7 @@ export function NewsVideoCard({
   publishedAt,
   summary,
   detailHref,
+  meta,
   className,
   testId = 'news-video-card',
   headingLevel = 'h3',
@@ -128,6 +129,8 @@ export function NewsVideoCard({
   summary?: string | null;
   /** 우리 소식 상세 페이지. 없으면 링크를 두지 않는다. */
   detailHref?: string;
+  /** 아래 줄에 덧붙이는 우리 쪽 정보. */
+  meta?: ReactNode;
   className?: string;
   testId?: string;
   headingLevel?: 'h2' | 'h3';
@@ -184,6 +187,7 @@ export function NewsVideoCard({
           유튜브에서 보기
           <ExternalLink className="size-125" aria-hidden />
         </a>
+        {meta}
         {detailHref && (
           <Link
             href={detailHref}

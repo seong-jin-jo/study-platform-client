@@ -213,12 +213,18 @@ export const collectSitemapResources = async (scope?: {
   return [
     ...(scope ? [] : staticResources()),
     // 개척지·화두 화면은 인사이트 목록으로 돌려보내므로 글만 싣는다.
-    ...insights.filter((resource) => resource.type === 'ARTICLE').map((resource) => ({
-      type: resource.type,
-      key: resource.resourceKey,
-      canonicalPath: resource.canonicalPath,
-      updatedAt: resource.updatedAt,
-    })),
+    ...insights.flatMap((resource) =>
+      resource.type === 'ARTICLE'
+        ? [
+            {
+              type: resource.type,
+              key: resource.resourceKey,
+              canonicalPath: resource.canonicalPath,
+              updatedAt: resource.updatedAt,
+            },
+          ]
+        : [],
+    ),
     ...community.map((resource) => ({
       type: resource.type,
       key: String(resource.id),

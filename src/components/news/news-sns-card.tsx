@@ -145,6 +145,7 @@ export function NewsSnsCard({
   post,
   summary,
   detailHref,
+  meta,
   className,
   testId = 'news-sns-card',
 }: {
@@ -153,6 +154,8 @@ export function NewsSnsCard({
   summary?: string | null;
   /** 우리 소식 상세 페이지. 없으면 링크를 두지 않는다. */
   detailHref?: string;
+  /** 반응 수 줄 끝에 덧붙이는 우리 쪽 정보. */
+  meta?: ReactNode;
   className?: string;
   testId?: string;
 }) {
@@ -294,6 +297,7 @@ export function NewsSnsCard({
           label="답글"
           value={post.replyCount}
         />
+        {meta}
         <span className="ml-auto inline-flex items-center gap-150">
           {detailHref && (
             <Link

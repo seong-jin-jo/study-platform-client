@@ -5,6 +5,7 @@ import Link from 'next/link';
 import HomeFeedCard, {
   formatHomeFeedTime,
 } from '@/components/common/cards/home-feed-card';
+import { HomeNewsCounts } from '@/components/news/home-news-counts';
 import {
   NewsSourceMark,
   NewsThumbnail,
@@ -32,8 +33,7 @@ export function HomeNewsArticleCard({ item }: { item: HomeNewsItem }) {
           {source}
         </span>
         <span>{formatHomeFeedTime(item.publishedAt)}</span>
-        {item.helpfulCount > 0 && <span>도움됨 {item.helpfulCount}</span>}
-        {item.commentCount > 0 && <span>의견 {item.commentCount}</span>}
+        <HomeNewsCounts item={item} />
       </p>
       <div className="mt-150 flex gap-175">
         <div className="min-w-0 flex-1">

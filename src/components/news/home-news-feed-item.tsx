@@ -3,6 +3,7 @@
 import { RotateCw } from 'lucide-react';
 import Button from '@/components/common/ui/button';
 import { HomeNewsArticleCard } from '@/components/news/home-news-article-card';
+import { HomeNewsCounts } from '@/components/news/home-news-counts';
 import { NewsSnsCard } from '@/components/news/news-sns-card';
 import { NewsSourceMark } from '@/components/news/news-thumbnail';
 import { NewsVideoCard } from '@/components/news/news-video-card';
@@ -19,6 +20,7 @@ export function HomeNewsFeedItem({ item }: { item: HomeNewsItem }) {
         post={item.snsPost}
         summary={item.summary}
         detailHref={detailHref}
+        meta={<HomeNewsCounts item={item} />}
         testId="home-news-sns-item"
       />
     );
@@ -30,7 +32,12 @@ export function HomeNewsFeedItem({ item }: { item: HomeNewsItem }) {
       <NewsVideoCard
         videoId={videoId}
         title={item.title}
-        channel={item.sourceLabel}
+        channel={
+          item.sourceType === 'MEMBER_SHARE'
+            ? `${item.sourceLabel} 공유`
+            : item.sourceLabel
+        }
+        meta={<HomeNewsCounts item={item} />}
         sourceMark={<NewsSourceMark item={item} />}
         publishedAt={item.publishedAt}
         summary={item.summary}
