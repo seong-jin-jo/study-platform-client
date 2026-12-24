@@ -104,8 +104,8 @@ const RoomCard = ({
         )}
       </div>
 
-      <div className="relative p-175 pt-450 max-md:pt-175">
-        <span className="border-border-inverse bg-background-default absolute -top-350 left-175 max-md:static max-md:mb-100 flex size-700 items-center justify-center overflow-hidden rounded-full border-4 shadow-1">
+      <div className="relative p-175 pt-450 max-md:p-150">
+        <span className="border-border-inverse bg-background-default absolute -top-350 left-175 max-md:static max-md:mb-75 max-md:size-550 flex size-700 items-center justify-center overflow-hidden rounded-full border-4 shadow-1">
           <Image
             src={getRoomIcon(room)}
             width={56}
@@ -126,7 +126,7 @@ const RoomCard = ({
             <h3 className="font-designer-18b text-text-strong truncate">
               {room.name}
             </h3>
-            <p className="font-designer-12r text-text-subtle mt-75 line-clamp-2 min-h-450 leading-relaxed max-lg:font-designer-16r">
+            <p className="font-designer-12r text-text-subtle mt-75 line-clamp-2 min-h-450 leading-relaxed max-lg:font-designer-16r max-md:line-clamp-1 max-md:min-h-0">
               {room.description ||
                 '같은 관심축을 가진 사람들의 질문과 작업 기록을 모아요.'}
             </p>
@@ -152,7 +152,7 @@ const RoomCard = ({
           </div>
         ) : null}
 
-        <div className="border-border-subtlest font-designer-11m text-text-subtle mt-125 flex flex-wrap items-center gap-75 border-t pt-125">
+        <div className="border-border-subtlest font-designer-11m text-text-subtle mt-125 flex flex-wrap items-center gap-75 border-t pt-125 max-md:mt-100 max-md:pt-100">
           <span className="inline-flex items-center gap-50">
             <Users className="size-150" aria-hidden="true" />
             멤버 {room.memberCount.toLocaleString()}명
@@ -172,7 +172,7 @@ const RoomCard = ({
           <span>최근 7일 글 {room.stats.postCount7d}개</span>
         </div>
 
-        <div className="border-border-subtlest mt-150 flex items-center justify-between gap-100 border-t pt-150">
+        <div className="border-border-subtlest mt-150 flex items-center justify-between gap-100 border-t pt-150 max-md:mt-100 max-md:pt-100">
           <span className="font-designer-11m text-text-subtlest max-lg:font-designer-16r">
             피드와 아카이브를 둘러보세요
           </span>
