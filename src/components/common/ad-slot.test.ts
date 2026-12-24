@@ -87,7 +87,7 @@ describe('AD 슬롯 환경 계약', () => {
     expect(markup).toContain('pagead2.googlesyndication.com');
     expect(markup).not.toContain('aria-label="AD"');
     expect(markup).not.toContain('>AD<');
-    expect(markup).not.toContain('인사이트 섬이 열려 있어요');
+    expect(markup).not.toContain('인사이트 섬');
   });
 
   it('AD-03 단위 ID가 빠지면 승인 전 상태로 안전하게 되돌아간다', () => {
@@ -101,7 +101,7 @@ describe('AD 슬롯 환경 계약', () => {
     );
 
     expect(markup).toContain('data-ad-mode="promotion"');
-    expect(markup).toContain('지금 열려 있는 섬');
+    expect(markup).toContain('읽은 주제를 같이 시험할 공부방');
     expect(markup).not.toContain('pagead2.googlesyndication.com');
   });
 
@@ -150,12 +150,15 @@ describe('AD 슬롯 환경 계약', () => {
       await Promise.resolve();
     });
 
-    expect(container.querySelector('ins.adsbygoogle')).toBeNull();
-    expect(container.textContent).toContain('인사이트 섬이 열려 있어요');
+    // community 칸은 자체 홍보가 없다. 미채움 ins 를 남겨 두고 CSS 로 칸을 숨긴다.
+    expect(container.querySelector('aside')?.className).toContain(
+      'has-[ins[data-ad-status=unfilled]]:hidden',
+    );
+    expect(container.textContent).toBe('');
     expect(container.textContent).not.toContain('AD');
   });
 
-  it('AD-06 홈 글 사이(home-feed) 칸은 120px 높이로 AdSense 를 띄우고 미채움이면 인사이트 섬 홍보로 바꾼다', async () => {
+  it('AD-06 홈 글 사이(home-feed) 칸은 120px 높이로 AdSense 를 띄우고 미채움이면 아티클 홍보로 바꾼다', async () => {
     vi.stubEnv(
       'NEXT_PUBLIC_GOOGLE_ADSENSE_CLIENT_ID',
       'ca-pub-1234567890123456',
@@ -195,7 +198,7 @@ describe('AD 슬롯 환경 계약', () => {
 
     expect(container.querySelector('ins.adsbygoogle')).toBeNull();
     expect(container.textContent).toContain(
-      '글 읽다 막히면 인사이트 섬에서 개념부터 잡아요',
+      '만들고 운영하며 겪은 일을 읽어 보세요',
     );
   });
 

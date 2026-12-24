@@ -109,7 +109,7 @@ const TestLoginModal = ({ openTrigger }: { openTrigger: React.ReactNode }) =>
   openTrigger;
 
 describe('SPRINT7 V3 커뮤니티 허브', () => {
-  it('승인 시안의 데스크톱 히어로, 태블릿 페이지 머리와 사진형 방 카드를 렌더한다', () => {
+  it('한 줄 머리, 접힌 필터, 사진형 방 카드를 렌더하고 방 목록이 순위보다 앞선다', () => {
     const markup = renderToStaticMarkup(
       createElement(CommunityRoomHubPage, {
         LoginModalComponent: TestLoginModal,
@@ -117,17 +117,16 @@ describe('SPRINT7 V3 커뮤니티 허브', () => {
     );
 
     expect(markup).toContain('data-testid="mobile-community-heading"');
-    expect(markup).toContain('lg:min-h-3400');
-    expect(markup).toContain('xl:min-h-3750');
-    expect(markup).toContain('media="(max-width: 1023px)"');
-    expect(markup).toContain('object-cover opacity-50 max-lg:hidden');
-    expect(markup).toContain('/community/rooms/home-hero-v3.jpg');
+    expect(markup).not.toContain('/community/rooms/home-hero-v3.jpg');
+    expect(markup).toContain('data-testid="community-room-filter-toggle"');
+    expect(markup.indexOf('data-testid="community-room-card"')).toBeLessThan(
+      markup.indexOf('data-testid="community-room-ranking-activity"'),
+    );
     expect(markup).toContain('/community/rooms/custom-banner.jpg');
     expect(markup).toContain('h-1400');
     expect(markup).toContain('오늘 새 글 3');
     expect(markup).toContain('입장하기');
-    expect(markup).toContain('data-testid="ad-slot-community"');
-    expect(markup).toContain('data-ad-mode="promotion"');
+    expect(markup).not.toContain('인사이트 섬');
     expect(markup).not.toContain('h-1300');
     expect(markup).not.toContain('background-image');
     expect(markup).not.toContain('role="group"');

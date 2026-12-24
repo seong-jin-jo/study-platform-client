@@ -6,6 +6,7 @@ import {
   Flame,
   PlusCircle,
   RefreshCw,
+  SlidersHorizontal,
   TrendingUp,
   Users,
 } from 'lucide-react';
@@ -86,7 +87,7 @@ const RoomCard = ({
         isHot && 'border-border-warning',
       )}
     >
-      <div className="bg-background-disabled relative h-1400">
+      <div className="bg-background-disabled relative h-1400 max-md:hidden">
         <Image
           src={room.bannerUrl || '/community/rooms/room-banner-v2.jpg'}
           alt={`${room.name} 배너`}
@@ -103,8 +104,8 @@ const RoomCard = ({
         )}
       </div>
 
-      <div className="relative p-175 pt-450">
-        <span className="border-border-inverse bg-background-default absolute -top-350 left-175 flex size-700 items-center justify-center overflow-hidden rounded-full border-4 shadow-1">
+      <div className="relative p-175 pt-450 max-md:pt-175">
+        <span className="border-border-inverse bg-background-default absolute -top-350 left-175 max-md:static max-md:mb-100 flex size-700 items-center justify-center overflow-hidden rounded-full border-4 shadow-1">
           <Image
             src={getRoomIcon(room)}
             width={56}
@@ -457,6 +458,7 @@ export default function CommunityRoomHubPage({
   const router = useRouter();
   const [filters, setFilters] = useState<CommunityRoomHubFilters>({});
   const [browseSort, setBrowseSort] = useState<BrowseSort>('activity');
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
   const { isAuthenticated } = useAuthReady();
   const { data, error, isError, isLoading, refetch } =
     useCommunityRoomHubQuery(filters);
@@ -498,6 +500,10 @@ export default function CommunityRoomHubPage({
   };
 
   const hasFilters = Object.values(filters).some(Boolean);
+  const selectedTags = (['job', 'goal', 'level'] as const).flatMap((axis) => {
+    const tag = data?.axes[axis].find((item) => item.code === filters[axis]);
+    return tag ? [{ axis, tag }] : [];
+  });
   const availableAxes = (['job', 'goal', 'level'] as const).filter(
     (axis) => (data?.axes[axis].length ?? 0) > 0,
   );
@@ -505,91 +511,73 @@ export default function CommunityRoomHubPage({
 
   return (
     <div data-testid="community-room-hub">
-      <header className="bg-background-neutral-strong relative min-h-0 overflow-hidden md:px-300 xl:min-h-3750 max-lg:bg-background-default max-lg:py-400 max-md:px-200 max-md:py-300 lg:min-h-3400 lg:px-0">
-        <picture>
-          <source
-            media="(max-width: 1023px)"
-            srcSet="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="
-          />
-          <Image
-            src="/community/rooms/home-hero-v3.jpg"
-            alt=""
-            fill
-            loading="eager"
-            fetchPriority="high"
-            sizes="100vw"
-            className="object-cover opacity-50 max-lg:hidden"
-          />
-        </picture>
-        <div className="absolute inset-0 bg-linear-to-r from-black/90 via-black/65 to-black/20 max-lg:hidden" />
-        <div className="relative mx-auto flex min-h-0 w-full max-w-page flex-col justify-start px-0 pb-0 xl:min-h-3750 xl:px-home-hero-desktop-inset xl:pb-425 lg:min-h-3400 lg:justify-end lg:pb-325">
-          <span className="font-designer-11b text-text-brand w-fit rounded-full bg-white/10 px-125 py-50 backdrop-blur-sm max-lg:rounded-none max-lg:bg-transparent max-lg:px-0 max-lg:py-0 max-lg:font-designer-12b max-lg:tracking-wide max-lg:backdrop-blur-none">
-            ZERO·ONE COMMUNITY
-          </span>
-          <h1
-            data-testid="mobile-community-heading"
-            className="font-designer-30b text-text-inverse mt-100 md:font-designer-34b xl:font-designer-40b max-lg:text-text-strong max-lg:break-keep max-md:font-designer-28b"
-          >
-            당신의 0을,<span className="lg:hidden"> </span>
-            <br className="max-lg:hidden" />
-            우리의 1로
-          </h1>
-          <p className="font-designer-14r mt-75 max-w-2xl text-white/75 max-lg:font-designer-16r max-lg:text-text-default max-lg:break-keep">
-            당신이 만드는 이야기가 우리의 소중한 노하우가 됩니다
-          </p>
-          {!readOnly ? (
-            <div className="mt-175 flex flex-wrap items-center gap-100 max-md:grid max-md:grid-cols-2">
-              {isAuthenticated && data ? (
-                <CreateCommunityRoomModal
-                  activeRoomCount={data.activeRoomCount}
-                  activeRoomLimit={data.activeRoomLimit}
-                  axes={data.axes}
-                  onCreated={(roomId) =>
-                    router.push(`/community/rooms/${roomId}`)
-                  }
-                  triggerClassName="max-md:w-full"
-                />
-              ) : LoginModalComponent ? (
-                <LoginModalComponent
-                  openTrigger={
-                    <Button
-                      color="primary"
-                      size="medium"
-                      icon={<PlusCircle />}
-                      className="max-md:w-full"
-                    >
-                      방 만들기
-                    </Button>
-                  }
-                />
-              ) : null}
-              {isAuthenticated && data && (
-                <span
-                  data-testid="community-room-active-counter"
-                  className="font-designer-12b rounded-full bg-black/45 px-125 py-75 text-white/85 backdrop-blur-sm"
-                >
-                  입장한 방 {data.activeRoomCount}/{data.activeRoomLimit}
-                </span>
-              )}
-              {LoginModalComponent ? (
-                <MyRepBalanceBadge
-                  isAuthenticated={isAuthenticated}
-                  LoginModalComponent={LoginModalComponent}
-                />
-              ) : null}
-            </div>
-          ) : null}
-        </div>
+      <header className="mx-auto flex w-full max-w-page items-center justify-between gap-100 px-200 pt-175 md:px-300 lg:px-400">
+        <h1
+          data-testid="mobile-community-heading"
+          className="font-designer-20b text-text-strong min-w-0 break-keep lg:font-designer-24b"
+        >
+          당신의 0을, 우리의 1로
+        </h1>
+        {!readOnly ? (
+          <div className="flex shrink-0 items-center gap-100">
+            {isAuthenticated && data ? (
+              <CreateCommunityRoomModal
+                activeRoomCount={data.activeRoomCount}
+                activeRoomLimit={data.activeRoomLimit}
+                axes={data.axes}
+                onCreated={(roomId) =>
+                  router.push(`/community/rooms/${roomId}`)
+                }
+              />
+            ) : LoginModalComponent ? (
+              <LoginModalComponent
+                openTrigger={
+                  <Button color="primary" size="medium" icon={<PlusCircle />}>
+                    방 만들기
+                  </Button>
+                }
+              />
+            ) : null}
+          </div>
+        ) : null}
       </header>
 
-      <div className="mx-auto w-full max-w-page px-200 pt-100 sm:px-300 xl:px-400">
-        <AdSlot placement="community" />
-      </div>
+      <PageContainer className="flex flex-col gap-150 pt-125 md:px-300 lg:px-400 xl:gap-200">
+        <div className="flex items-center gap-75 overflow-x-auto">
+          <ToggleButton
+            data-testid="community-room-filter-toggle"
+            pressed={isFilterOpen}
+            onPressedChange={setIsFilterOpen}
+            color="gray"
+            size="sm"
+            variant="round"
+            aria-expanded={isFilterOpen}
+            className="font-designer-14m min-h-550 shrink-0 gap-50 px-150"
+          >
+            <SlidersHorizontal className="size-175" aria-hidden="true" />
+            방 고르기
+          </ToggleButton>
+          {selectedTags.map(({ axis, tag }) => (
+            <ToggleButton
+              key={axis}
+              pressed
+              onPressedChange={() => toggleAxis(axis, tag.code)}
+              color="primary"
+              size="sm"
+              variant="round"
+              className="font-designer-14m min-h-550 shrink-0 px-150 data-[state=on]:border-border-brand data-[state=on]:bg-fill-brand-default-default data-[state=on]:text-text-inverse"
+            >
+              {tag.label} ✕
+            </ToggleButton>
+          ))}
+        </div>
 
-      <PageContainer className="flex flex-col gap-250 md:px-300 lg:px-400 xl:gap-300">
         <section
           data-testid="community-room-filter-panel"
-          className="border-border-subtle bg-background-default rounded-200 border p-175 sm:p-200"
+          className={cn(
+            'border-border-subtle bg-background-default rounded-200 border p-175 sm:p-200',
+            !isFilterOpen && 'hidden',
+          )}
         >
           <div className="mb-125 flex items-center justify-between gap-100">
             <h2 className="font-designer-14b text-text-strong">방 고르기</h2>
@@ -699,41 +687,6 @@ export default function CommunityRoomHubPage({
 
         {!isLoading && !isError && data && (
           <>
-            {exploredRooms.length > 0 && (
-              <section className="grid gap-125 md:grid-cols-2">
-                <RankCard
-                  icon={<Flame className="size-150" aria-hidden="true" />}
-                  rooms={activityRanking}
-                  basis="오늘 0시 이후 새 글 수"
-                  subtitle="오늘 자정 이후 글이 실제로 오간 방부터 보여드려요."
-                  title="지금 활발한 방 TOP"
-                  tone="activity"
-                  readOnly={readOnly}
-                />
-                <RankCard
-                  icon={<TrendingUp className="size-150" aria-hidden="true" />}
-                  rooms={popularityRanking}
-                  basis="정착한 멤버 수"
-                  subtitle="사람이 많이 모여 답이 빨리 붙는 순서예요."
-                  title="멤버가 모인 인기 방"
-                  tone="popular"
-                  readOnly={readOnly}
-                />
-              </section>
-            )}
-
-            {myRooms.length === 0 && exploredRooms.length > 0 && (
-              <section className="border-border-brand bg-background-default rounded-150 border border-l-4 p-175">
-                <h2 className="font-designer-14b text-text-strong">
-                  아직 소속된 방이 없어요
-                </h2>
-                <p className="font-designer-12r text-text-subtle mt-50 max-lg:font-designer-16r">
-                  목표가 가장 가까운 방 하나를 먼저 골라보세요. 읽기만 해도
-                  괜찮아요.
-                </p>
-              </section>
-            )}
-
             {myRooms.length >= data.activeRoomLimit && (
               <section className="border-border-brand bg-background-default rounded-150 border border-l-4 p-175">
                 <h2 className="font-designer-14b text-text-strong">
@@ -746,10 +699,9 @@ export default function CommunityRoomHubPage({
               </section>
             )}
 
-            <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_300px] xl:items-start xl:gap-250">
-              <aside className="flex flex-col gap-150 xl:order-2 xl:sticky xl:top-1000">
+            <div className="flex flex-col gap-250 xl:grid xl:grid-cols-[minmax(0,1fr)_300px] xl:grid-rows-[auto_1fr] xl:items-start">
                 {myRooms.length > 0 && (
-                  <section className="flex flex-col gap-125">
+                  <section className="flex flex-col gap-125 xl:col-start-2 xl:row-start-1">
                     <div>
                       <h2 className="font-designer-15b text-text-strong">
                         내 방{' '}
@@ -770,6 +722,26 @@ export default function CommunityRoomHubPage({
                   </section>
                 )}
 
+              <aside
+                className={cn(
+                  'order-last flex flex-col gap-150 xl:col-start-2',
+                  myRooms.length > 0 ? 'xl:row-start-2' : 'xl:row-start-1',
+                )}
+              >
+                {LoginModalComponent && !readOnly ? (
+                  <MyRepBalanceBadge
+                    isAuthenticated={isAuthenticated}
+                    LoginModalComponent={LoginModalComponent}
+                  />
+                ) : null}
+                {isAuthenticated && (
+                  <span
+                    data-testid="community-room-active-counter"
+                    className="font-designer-12b text-text-subtle"
+                  >
+                    입장한 방 {data.activeRoomCount}/{data.activeRoomLimit}
+                  </span>
+                )}
                 <section className="border-border-subtle bg-background-default rounded-200 border p-175">
                   <h2 className="font-designer-14b text-text-strong">
                     방 고르는 법
@@ -804,24 +776,16 @@ export default function CommunityRoomHubPage({
                 </section>
               </aside>
 
-              {/* xl 미만에서는 위 래퍼가 grid 가 아니라 일반 블록이라
-                  xl:gap-250 이 적용되지 않는다. 그래서 aside 의 마지막 카드와
-                  "아직 정착하지 않은 방" 제목이 붙어버렸다(2026-08-19 라이브 관측).
-                  스택 배치일 때만 위 여백을 준다. */}
-              <main className="mt-300 flex min-w-0 flex-col gap-300 xl:order-1 xl:mt-0">
+              <main className="flex min-w-0 flex-col gap-300 xl:col-start-1 xl:row-span-2 xl:row-start-1">
                 {exploredRooms.length > 0 ? (
                   <section className="flex flex-col gap-125">
                     <div className="flex flex-wrap items-end justify-between gap-100">
-                      <div>
-                        <p className="font-designer-12b text-text-subtlest">
-                          아직 정착하지 않은 방
-                        </p>
-                        <h2 className="font-designer-20b text-text-strong mt-25">
-                          {readOnly
-                            ? '목표가 같은 방을 둘러보세요'
-                            : '목표가 같은 방을 골라 입장하세요'}
-                        </h2>
-                      </div>
+                      <h2 className="font-designer-16b text-text-strong">
+                        아직 정착하지 않은 방{' '}
+                        <span className="text-text-brand tabular-nums">
+                          {exploredRooms.length}
+                        </span>
+                      </h2>
                       <fieldset className="border-border-subtle bg-background-default flex rounded-full border p-25">
                         <legend className="sr-only">방 정렬</legend>
                         {(
@@ -886,10 +850,45 @@ export default function CommunityRoomHubPage({
                     </Button>
                   </section>
                 )}
+                {exploredRooms.length > 0 && (
+                  <section className="grid gap-125 md:grid-cols-2">
+                    <RankCard
+                      icon={<Flame className="size-150" aria-hidden="true" />}
+                      rooms={activityRanking}
+                      basis="오늘 0시 이후 새 글 수"
+                      subtitle="오늘 자정 이후 글이 실제로 오간 방부터 보여드려요."
+                      title="지금 활발한 방 TOP"
+                      tone="activity"
+                      readOnly={readOnly}
+                    />
+                    <RankCard
+                      icon={<TrendingUp className="size-150" aria-hidden="true" />}
+                      rooms={popularityRanking}
+                      basis="정착한 멤버 수"
+                      subtitle="사람이 많이 모여 답이 빨리 붙는 순서예요."
+                      title="멤버가 모인 인기 방"
+                      tone="popular"
+                      readOnly={readOnly}
+                    />
+                  </section>
+                )}
+
+                {myRooms.length === 0 && exploredRooms.length > 0 && (
+                  <section className="border-border-brand bg-background-default rounded-150 border border-l-4 p-175">
+                    <h2 className="font-designer-14b text-text-strong">
+                      아직 소속된 방이 없어요
+                    </h2>
+                    <p className="font-designer-12r text-text-subtle mt-50 max-lg:font-designer-16r">
+                      목표가 가장 가까운 방 하나를 먼저 골라보세요. 읽기만 해도
+                      괜찮아요.
+                    </p>
+                  </section>
+                )}
               </main>
             </div>
           </>
         )}
+        <AdSlot placement="community" />
       </PageContainer>
     </div>
   );
