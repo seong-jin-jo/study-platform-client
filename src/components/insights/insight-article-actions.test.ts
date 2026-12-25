@@ -84,7 +84,6 @@ describe('resolveInsightCompletionJourney', () => {
       }),
     ).toEqual({
       islandName: '배포·운영',
-      koanHref: '/insights/koans?category=dep',
       nextArticle: {
         href: '/insights/dep-article-2',
         title: '빌드 산출물의 자리',
@@ -104,7 +103,6 @@ describe('resolveInsightCompletionJourney', () => {
 
     expect(result.nextArticle).toBeNull();
     expect(result.room).toBeNull();
-    expect(result.koanHref).toBe('/insights/koans?category=dep');
   });
 });
 

@@ -5,7 +5,6 @@ import { Link as LinkIcon } from 'lucide-react';
 import Image from 'next/image';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { ComingSoonButton } from '@/components/common/layout/class-coming-soon';
 import { cn } from '@/components/common/ui/(shadcn)/lib/utils';
 import Button from '@/components/common/ui/button';
 import {
@@ -273,9 +272,14 @@ export default function CourseCompletePage() {
           </Button>
         </div>
 
-        <ComingSoonButton className="mt-300 font-designer-16m text-text-brand">
-          건너뛰기 (클래스 곧 열림)
-        </ComingSoonButton>
+        <button
+          type="button"
+          onClick={() => goWithFeedback('/')}
+          disabled={submitNextPlan.isPending}
+          className="mt-300 min-h-550 font-designer-16m text-text-brand"
+        >
+          건너뛰기
+        </button>
       </div>
     </div>
   );

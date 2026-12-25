@@ -37,16 +37,16 @@ export function HomeNewsArticleCard({ item }: { item: HomeNewsItem }) {
       </p>
       <div className="mt-150 flex gap-175">
         <div className="min-w-0 flex-1">
-          <h3 className="font-designer-16b line-clamp-2 text-text-strong">
+          <h3 className="font-designer-16b text-text-strong">
             {item.hasDetail ? (
               <Link
                 href={`/news/${item.newsId}`}
-                className="hover:text-rose-700"
+                className="line-clamp-2 min-h-550 hover:text-rose-700"
               >
                 {item.title}
               </Link>
             ) : (
-              item.title
+              <span className="line-clamp-2">{item.title}</span>
             )}
           </h3>
           <p className="font-designer-14r mt-75 line-clamp-2 break-words text-text-subtle">

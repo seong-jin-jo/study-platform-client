@@ -43,7 +43,6 @@ import {
   useCommunityRoomPostsQuery,
   useToggleCommunityPostHelpfulMutation,
 } from '@/hooks/queries/community/use-community-room-posts-query';
-import { useInsightMapQuery } from '@/hooks/queries/insights/use-insight-worldmap-query';
 import { useDebounce } from '@/hooks/use-debounce';
 import { useToastStore } from '@/stores/use-toast-store';
 import type {
@@ -54,7 +53,6 @@ import type {
   CommunityRoomAxis,
   CommunityRoomSummary,
 } from '@/types/community/room-hub';
-import type { InsightMap } from '@/types/insight-worldmap';
 import { analyzeError } from '@/utils/error-handler';
 
 const HELPFUL_POST_IDS_STORAGE_KEY = 'zero-one.community.helpful-post-ids';
@@ -323,28 +321,6 @@ const LeaveRoomModal = ({
   </Modal.Root>
 );
 
-export const resolveRoomInsightIsland = (
-  insightMap: InsightMap | undefined,
-  roomId: number,
-) =>
-  insightMap?.islands.find((island) => island.bridgeRoomId === roomId) ?? null;
-
-export const CommunityRoomEntryContext = ({ roomId }: { roomId: number }) => {
-  const mapQuery = useInsightMapQuery();
-  const island = resolveRoomInsightIsland(mapQuery.data, roomId);
-
-  if (!island) return null;
-
-  return (
-    <p
-      data-testid="community-room-entry-context"
-      className="font-designer-12b text-text-subtle"
-    >
-      {island.name} 개척지에서 들어왔습니다
-    </p>
-  );
-};
-
 export type RoomMemberRailState = 'loading' | 'populated' | 'alone' | 'empty';
 
 export const resolveRoomMemberRailState = ({
@@ -362,33 +338,6 @@ export const resolveRoomMemberRailState = ({
   if (visibleMemberCount > 1) return 'populated';
   if (visibleMemberCount === 1) return 'alone';
   return 'empty';
-};
-
-const CommunityRoomHeroActions = ({
-  action,
-  roomId,
-}: {
-  action: ReactNode;
-  roomId: number;
-}) => {
-  const mapQuery = useInsightMapQuery();
-  const island = resolveRoomInsightIsland(mapQuery.data, roomId);
-
-  return (
-    <div className="flex min-h-1250 w-full flex-col gap-75 sm:w-auto">
-      {action}
-      {island && (
-        <Button asChild color="outlined" size="medium">
-          <Link
-            href={`/insights/land/${island.slug}`}
-            data-testid="community-room-insight-articles-link"
-          >
-            {island.name} 개념글 {island.articles.length}편
-          </Link>
-        </Button>
-      )}
-    </div>
-  );
 };
 
 const RoomHero = ({
@@ -424,11 +373,6 @@ const RoomHero = ({
       <div className="relative p-200 sm:p-250">
         <div className="flex flex-col gap-150 sm:flex-row sm:items-end sm:justify-between">
           <div className="min-w-0">
-            <div className="mb-50 min-h-225">
-              <Suspense fallback={null}>
-                <CommunityRoomEntryContext roomId={room.roomId} />
-              </Suspense>
-            </div>
             <h1 className="font-designer-28b text-text-strong">{room.name}</h1>
             {!bannerUrl && (
               <p className="font-designer-13r text-text-subtle mt-75 max-w-2xl">
@@ -467,16 +411,7 @@ const RoomHero = ({
               )}
             </div>
           </div>
-          {action && (
-            <div className="shrink-0">
-              <Suspense fallback={action}>
-                <CommunityRoomHeroActions
-                  action={action}
-                  roomId={room.roomId}
-                />
-              </Suspense>
-            </div>
-          )}
+          {action && <div className="shrink-0">{action}</div>}
         </div>
       </div>
     </header>

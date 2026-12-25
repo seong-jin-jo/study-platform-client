@@ -1,45 +1,15 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import {
-  resolveRoomInsightIsland,
-  resolveRoomMemberRailState,
-} from '@/components/community/pages/community-room-detail-page';
-import type { InsightMap } from '@/types/insight-worldmap';
+import { resolveRoomMemberRailState } from '@/components/community/pages/community-room-detail-page';
 
-const map: InsightMap = {
-  islands: [
-    {
-      articles: [],
-      bridgeRoomId: 8,
-      bridgeRoomName: '배포·운영방',
-      explorerCount: 14,
-      islandId: 1,
-      name: '배포·운영',
-      progress: { conquered: false, conqueredAt: null, read: 5, total: 8 },
-      slug: 'dep',
-    },
-    {
-      articles: [],
-      bridgeRoomId: 9,
-      bridgeRoomName: 'DB방',
-      explorerCount: 9,
-      islandId: 2,
-      name: '데이터베이스',
-      progress: { conquered: false, conqueredAt: null, read: 0, total: 5 },
-      slug: 'db',
-    },
-  ],
-  readingBudget: { balance: 5, dailyCap: 5 },
-};
-
-describe('resolveRoomInsightIsland', () => {
-  it('query 문자열이 아닌 bridgeRoomId 역매핑으로 방 8의 개척지를 결정한다', () => {
-    expect(resolveRoomInsightIsland(map, 8)?.slug).toBe('dep');
-    expect(resolveRoomInsightIsland(map, 8)?.name).toBe('배포·운영');
-  });
-
-  it('다른 방의 개척지를 방 8에 재사용하지 않는다', () => {
-    expect(resolveRoomInsightIsland(map, 8)?.slug).not.toBe('db');
-    expect(resolveRoomInsightIsland(map, 999)).toBeNull();
+describe('방 상세의 옛 섬 진입점', () => {
+  it('없어진 개척지 주소와 문구를 쓰지 않는다', () => {
+    const source = readFileSync(
+      'src/components/community/pages/community-room-detail-page.tsx',
+      'utf8',
+    );
+    expect(source).not.toContain('/insights/land');
+    expect(source).not.toMatch(/개척지|보물섬|개념글|화두/);
   });
 });
 

@@ -1025,7 +1025,7 @@ export function HomeFeedBody({
                 />
               </div>
 
-              {feed.discoveryFeed.items.length === 0 ? (
+              {feed.discoveryFeed.items.length === 0 && (
                 <div className="rounded-200 border border-dashed border-home-card-line bg-white p-250 text-center">
                   <p className="text-[15px] font-extrabold text-gray-900">
                     아직 올라온 글이 없어요
@@ -1040,28 +1040,29 @@ export function HomeFeedBody({
                     방 둘러보기
                   </Link>
                 </div>
-              ) : (
-                <div className="space-y-300 lg:space-y-400">
-                  <HomeFeedSlotList
-                    slots={homeNews.slots}
-                    renderItem={renderItem}
-                    renderFreshPosts={() => (
-                      <FreshPosts
-                        items={feed.discoveryFeed.items}
-                        rooms={feed.myRooms}
-                      />
-                    )}
-                    renderAd={() => <AdSlot placement="home-feed" />}
-                    renderNews={(news) => <HomeNewsFeedItem item={news} />}
-                    renderNewsStatus={(status) => (
-                      <HomeNewsStatus
-                        status={status}
-                        onRetry={() => homeNews.retry()}
-                      />
-                    )}
-                  />
-                </div>
               )}
+
+              {/* 글이 0건이어도 소식 한 건은 보인다. */}
+              <div className="space-y-300 lg:space-y-400">
+                <HomeFeedSlotList
+                  slots={homeNews.slots}
+                  renderItem={renderItem}
+                  renderFreshPosts={() => (
+                    <FreshPosts
+                      items={feed.discoveryFeed.items}
+                      rooms={feed.myRooms}
+                    />
+                  )}
+                  renderAd={() => <AdSlot placement="home-feed" />}
+                  renderNews={(news) => <HomeNewsFeedItem item={news} />}
+                  renderNewsStatus={(status) => (
+                    <HomeNewsStatus
+                      status={status}
+                      onRetry={() => homeNews.retry()}
+                    />
+                  )}
+                />
+              </div>
 
               <div
                 ref={loadMoreRef as RefObject<HTMLDivElement>}

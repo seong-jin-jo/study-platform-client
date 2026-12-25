@@ -120,7 +120,6 @@ export const resolveInsightCompletionJourney = ({
 
   return {
     islandName: island?.name ?? fallback.islandName ?? '이 개척지',
-    koanHref: `/insights/koans?category=${encodeURIComponent(islandSlug)}`,
     nextArticle: nextArticle
       ? {
           href: `/insights/${nextArticle.slug}`,
