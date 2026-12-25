@@ -6,10 +6,7 @@ import { HomeNewsFeedItem } from '@/components/news/home-news-feed-item';
 import { NewsSnsCard } from '@/components/news/news-sns-card';
 import { NewsSnsEmbed } from '@/components/news/news-sns-embed';
 import { linkifySnsText } from '@/components/news/news-sns-text';
-import type {
-  HomeNewsItem,
-  NewsSnsPost,
-} from '@/types/news/home-news';
+import type { HomeNewsItem, NewsSnsPost } from '@/types/news/home-news';
 
 const ORIGINAL = '첫 줄입니다\n\n둘째 줄 https://example.com/a  두 칸 #태그';
 

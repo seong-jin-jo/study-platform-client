@@ -1,5 +1,5 @@
-import { getByRole, queryByRole } from '@testing-library/dom';
 import { createRequire } from 'node:module';
+import { getByRole, queryByRole } from '@testing-library/dom';
 import { act, createElement, type ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -35,6 +35,8 @@ vi.mock('@/components/auth/modals/login-modal', () => ({
   default: ({ openTrigger }: { openTrigger: ReactElement }) => openTrigger,
 }));
 vi.mock('@/components/common/cards/home-feed-card', () => ({
+  default: ({ children, ...props }: Record<string, unknown>) =>
+    createElement('article', props, children as never),
   formatHomeFeedTime: () => '방금 전',
   HomeFeedCommunityPostCard: ({
     data,
@@ -285,6 +287,14 @@ describe('home news lead slot', () => {
 
 describe('public home feed design parity', () => {
   it('renders all guest-only blocks and omits member-only controls', () => {
+    insightArticles.current = [
+      {
+        documentId: 'a1',
+        slug: 'owner-article',
+        title: '직접 쓴 글',
+        topic: '운영',
+      },
+    ];
     const body = renderMarkup(
       createElement(GuestHomeFeedBody, {
         postFeed,
@@ -310,6 +320,10 @@ describe('public home feed design parity', () => {
       queryByRole(body, 'link', { name: '오늘 올라온 새 글' }),
     ).not.toBeNull();
     expect(body.textContent).toContain('두 번째로 올라온 새 글');
+    expect(
+      body.querySelector('a[href="/insights/owner-article"]'),
+    ).not.toBeNull();
+    insightArticles.current = [];
   });
 
   it('renders the approved empty state when the public post list has no rows', () => {
@@ -405,7 +419,9 @@ describe('public home feed design parity', () => {
     ).toHaveLength(1);
     // 글 목록이 비어 있으면 오른쪽 인사이트 칸에는 글 제목이 없다.
     expect(
-      body.querySelectorAll('[data-testid="home-insight-rail"] a[href^="/insights/"]'),
+      body.querySelectorAll(
+        '[data-testid="home-insight-rail"] a[href^="/insights/"]',
+      ),
     ).toHaveLength(0);
   });
 

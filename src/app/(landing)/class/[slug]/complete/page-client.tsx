@@ -1,11 +1,11 @@
 'use client';
 
-import { ComingSoonButton } from '@/components/common/layout/class-coming-soon';
 import confetti from 'canvas-confetti';
 import { Link as LinkIcon } from 'lucide-react';
 import Image from 'next/image';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { ComingSoonButton } from '@/components/common/layout/class-coming-soon';
 import { cn } from '@/components/common/ui/(shadcn)/lib/utils';
 import Button from '@/components/common/ui/button';
 import {

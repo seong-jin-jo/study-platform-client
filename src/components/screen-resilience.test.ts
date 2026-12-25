@@ -129,9 +129,9 @@ describe('activity progress display', () => {
     expect(
       clampActivityProgress(3, ACTIVITY_PROGRESS_TARGETS.readingPoints),
     ).toBe(3);
-    expect(clampActivityProgress(12, ACTIVITY_PROGRESS_TARGETS.islands)).toBe(
-      ACTIVITY_PROGRESS_TARGETS.islands,
-    );
+    expect(
+      clampActivityProgress(12, ACTIVITY_PROGRESS_TARGETS.readingPoints),
+    ).toBe(ACTIVITY_PROGRESS_TARGETS.readingPoints);
   });
 });
 

@@ -1,16 +1,16 @@
 'use client';
 
+import { LockKeyhole } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { LockKeyhole } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { axiosInstance } from '@/api/client/axios';
-import type { ArticleTeaser } from '@/types/insights/article';
 import { cn } from '@/components/common/ui/(shadcn)/lib/utils';
 import Button from '@/components/common/ui/button';
-import { useAuthReady } from '@/features/auth/model/use-auth';
 import { buildLoginPathForInsightCallback } from '@/features/auth/model/oauth-callback';
+import { useAuthReady } from '@/features/auth/model/use-auth';
+import type { ArticleTeaser } from '@/types/insights/article';
 
 interface LockedArticleViewProps {
   authDegraded: boolean;
@@ -32,12 +32,7 @@ export default function LockedArticleView({
   const unlock = async () => {
     if (!effectiveMemberId) {
       const callbackPath = `/insights/${encodeURIComponent(teaser.slug)}`;
-      router.push(
-        buildLoginPathForInsightCallback(
-          callbackPath,
-          '/insights',
-        ),
-      );
+      router.push(buildLoginPathForInsightCallback(callbackPath, '/insights'));
       return;
     }
 
@@ -142,7 +137,6 @@ export default function LockedArticleView({
                       : '3초 로그인'}
               </Button>
             </div>
-
           </div>
         </article>
       </div>

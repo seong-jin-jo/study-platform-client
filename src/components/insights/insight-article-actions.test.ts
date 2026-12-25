@@ -200,9 +200,7 @@ describe('resolveInsightCompletionDescription', () => {
   it('회원 full cross는 존재하지 않는 바다·공부방 경로를 안내하지 않는다', () => {
     const description = resolveInsightCompletionDescription('FULL_CROSS');
 
-    expect(description).toBe(
-      '읽은 맥락을 이어서 다른 글도 살펴보세요.',
-    );
+    expect(description).toBe('읽은 맥락을 이어서 다른 글도 살펴보세요.');
     expect(description).not.toContain('바다');
     expect(description).not.toContain('공부방');
   });

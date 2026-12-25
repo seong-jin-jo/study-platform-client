@@ -61,9 +61,7 @@ describe('HomeNewsFeedItem', () => {
   });
 
   it('http(s)가 아닌 URL은 링크로 만들지 않는다', () => {
-    const markup = render(
-      newsItem({ originalUrl: 'data:text/html,alert(1)' }),
-    );
+    const markup = render(newsItem({ originalUrl: 'data:text/html,alert(1)' }));
     expect(markup).not.toContain('data:text');
     expect(markup).not.toMatch(/<a(?:\s|>)/);
   });

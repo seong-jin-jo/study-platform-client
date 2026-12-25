@@ -2,16 +2,16 @@
 
 import { Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { CLASS_COMING_SOON_MESSAGE } from '@/components/common/layout/class-coming-soon';
 import Button from '@/components/common/ui/button';
 import {
   INTEREST_OPTIONS,
   resolveCourseRecommendation,
   resolveCourseSlug,
 } from '@/config/class-onboarding-const';
-import { CLASS_COMING_SOON_MESSAGE } from '@/components/common/layout/class-coming-soon';
-import { useToastStore } from '@/stores/use-toast-store';
 import { useGetCourseList } from '@/hooks/queries/course/course-queries';
 import { useOnboardingStore } from '@/stores/use-onboarding-store';
+import { useToastStore } from '@/stores/use-toast-store';
 import type { OnboardingData } from '../onboarding-types';
 
 interface Step5CompletionProps {

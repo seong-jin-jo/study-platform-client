@@ -3,7 +3,13 @@
 import { Flame, LoaderCircle, RotateCw, Search, X } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Fragment, type RefObject, useCallback, useMemo, useState } from 'react';
+import {
+  Fragment,
+  type RefObject,
+  useCallback,
+  useMemo,
+  useState,
+} from 'react';
 import AdSlot from '@/components/common/ad-slot';
 import {
   formatHomeFeedTime,
@@ -17,20 +23,20 @@ import ToggleButton from '@/components/common/ui/toggle/button';
 import HomeFeedHero from '@/components/home/home-feed-hero';
 import HomeHeroBanner from '@/components/home/home-hero-banner';
 import HomeRecommendationSlot from '@/components/home/home-recommendation-slot';
+import {
+  type InsightArticleSummary,
+  keepListedInsights,
+} from '@/components/insights/article-list';
+import { InsightArticleRail } from '@/components/insights/insight-article-rail';
 import { HomeFeedSlotList } from '@/components/news/home-feed-slot-list';
 import {
   HomeNewsFeedItem,
   HomeNewsStatus,
 } from '@/components/news/home-news-feed-item';
-import {
-  type InsightArticleSummary,
-  keepListedInsights,
-} from '@/components/insights/article-list';
-import { useInsightArticles } from '@/hooks/queries/insights/use-insight-articles';
-import { InsightArticleRail } from '@/components/insights/insight-article-rail';
 import { useAuthReady } from '@/features/auth/model/use-auth';
 import { useIntersectionObserver } from '@/hooks/common/use-intersection-observer';
 import { useCommunityRoomHubQuery } from '@/hooks/queries/community/use-community-room-hub-query';
+import { useInsightArticles } from '@/hooks/queries/insights/use-insight-articles';
 import { useHomeNewsFeed } from '@/hooks/queries/news/use-home-news-feed';
 import {
   useHomeFeedQuery,

@@ -15,7 +15,13 @@ export const metadata: Metadata = generateSEOMetadata({
   title: '인사이트',
   description: DESCRIPTION,
   path: '/insights',
-  keywords: ['개발 인사이트', '포스트모템', 'Claude Code', 'Codex', '기술 블로그'],
+  keywords: [
+    '개발 인사이트',
+    '포스트모템',
+    'Claude Code',
+    'Codex',
+    '기술 블로그',
+  ],
   canonicalUrl: 'https://www.zeroone.it.kr/insights',
 });
 

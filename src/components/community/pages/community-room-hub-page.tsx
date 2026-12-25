@@ -554,8 +554,8 @@ export default function CommunityRoomHubPage({
             aria-expanded={isFilterOpen}
             className="font-designer-14m min-h-550 shrink-0 gap-50 px-150"
           >
-            <SlidersHorizontal className="size-175" aria-hidden="true" />
-            방 고르기
+            <SlidersHorizontal className="size-175" aria-hidden="true" />방
+            고르기
           </ToggleButton>
           {selectedTags.map(({ axis, tag }) => (
             <ToggleButton
@@ -700,27 +700,26 @@ export default function CommunityRoomHubPage({
             )}
 
             <div className="flex flex-col gap-250 xl:grid xl:grid-cols-[minmax(0,1fr)_300px] xl:grid-rows-[auto_1fr] xl:items-start">
-                {myRooms.length > 0 && (
-                  <section className="flex flex-col gap-125 xl:col-start-2 xl:row-start-1">
-                    <div>
-                      <h2 className="font-designer-15b text-text-strong">
-                        내 방{' '}
-                        <span className="text-text-brand tabular-nums">
-                          {myRooms.length}
-                        </span>
-                      </h2>
-                    </div>
-                    <div className="grid gap-100 md:grid-cols-2 xl:grid-cols-1">
-                      {myRooms.map((room) => (
-                        <MyRoomRow key={room.roomId} room={room} />
-                      ))}
-                    </div>
-                    <p className="font-designer-11m text-text-subtlest">
-                      방은 한 번에 {data.activeRoomLimit}개까지 정착할 수
-                      있어요.
-                    </p>
-                  </section>
-                )}
+              {myRooms.length > 0 && (
+                <section className="flex flex-col gap-125 xl:col-start-2 xl:row-start-1">
+                  <div>
+                    <h2 className="font-designer-15b text-text-strong">
+                      내 방{' '}
+                      <span className="text-text-brand tabular-nums">
+                        {myRooms.length}
+                      </span>
+                    </h2>
+                  </div>
+                  <div className="grid gap-100 md:grid-cols-2 xl:grid-cols-1">
+                    {myRooms.map((room) => (
+                      <MyRoomRow key={room.roomId} room={room} />
+                    ))}
+                  </div>
+                  <p className="font-designer-11m text-text-subtlest">
+                    방은 한 번에 {data.activeRoomLimit}개까지 정착할 수 있어요.
+                  </p>
+                </section>
+              )}
 
               <aside
                 className={cn(
@@ -862,7 +861,9 @@ export default function CommunityRoomHubPage({
                       readOnly={readOnly}
                     />
                     <RankCard
-                      icon={<TrendingUp className="size-150" aria-hidden="true" />}
+                      icon={
+                        <TrendingUp className="size-150" aria-hidden="true" />
+                      }
                       rooms={popularityRanking}
                       basis="정착한 멤버 수"
                       subtitle="사람이 많이 모여 답이 빨리 붙는 순서예요."
