@@ -14,9 +14,12 @@ export type AdPlacement =
   | 'insights'
   | 'insight-article';
 
-const PROMOTIONS: Record<
-  AdPlacement,
-  { href: string; image: string; title: string; description: string }
+// community 칸은 자체 홍보가 없다. 광고가 채워지지 않으면 칸을 숨긴다.
+const PROMOTIONS: Partial<
+  Record<
+    AdPlacement,
+    { href: string; image: string; title: string; description: string }
+  >
 > = {
   home: {
     href: '/community',
@@ -27,21 +30,15 @@ const PROMOTIONS: Record<
   // 홈 글 목록 사이 광고(회장 12-18 "홈탭 글 사이 적당한 곳에 광고"). 구글이 못 채우면 이 홍보가 뜬다.
   'home-feed': {
     href: '/insights',
-    image: '/insights/worldmap/isl-web.png',
-    title: '글 읽다 막히면 인사이트 섬에서 개념부터 잡아요',
-    description: '주제별 개념글을 한 지도에서 이어 볼 수 있어요.',
-  },
-  community: {
-    href: '/insights',
-    image: '/insights/worldmap/isl-web.png',
-    title: '공부방에서 이어 볼 인사이트 섬이 열려 있어요',
-    description: '주제별 개념글과 화두를 한 지도에서 찾아보세요.',
+    image: '/community/rooms/icons/room-web.jpg',
+    title: '만들고 운영하며 겪은 일을 읽어 보세요',
+    description: '장애 기록과 AI 코딩 도구 비교를 아티클로 적었어요.',
   },
   insights: {
-    href: '/insights',
-    image: '/insights/worldmap/isl-api.png',
-    title: '지금 열려 있는 섬을 따라가 보세요',
-    description: '개념글을 읽고 같은 주제의 공부방까지 이어갈 수 있어요.',
+    href: '/community',
+    image: '/community/rooms/icons/room-web.jpg',
+    title: '읽은 주제를 같이 시험할 공부방이 있어요',
+    description: '질문과 작업 기록이 오가는 방에서 이어가세요.',
   },
   'insight-article': {
     href: '/community',
@@ -81,6 +78,7 @@ const getFrameClasses = (placement: AdPlacement) => {
 
 function SelfPromotion({ placement }: { placement: AdPlacement }) {
   const promotion = PROMOTIONS[placement];
+  if (!promotion) return null;
 
   return (
     <Link
@@ -167,7 +165,7 @@ function AdSenseUnit({
         crossOrigin="anonymous"
         onReady={requestAd}
       />
-      {isUnfilled ? (
+      {isUnfilled && PROMOTIONS[placement] ? (
         <SelfPromotion placement={placement} />
       ) : (
         <ins
@@ -195,10 +193,17 @@ export default function AdSlot({
   const slotId = process.env.NEXT_PUBLIC_GOOGLE_ADSENSE_SLOT_ID?.trim();
   const hasAdSenseUnit = Boolean(clientId && slotId);
   const classes = getFrameClasses(placement);
+  const hasPromotion = Boolean(PROMOTIONS[placement]);
+  if (!hasAdSenseUnit && !hasPromotion) return null;
 
   return (
     <aside
-      className={cn('flex w-full flex-col', classes.frame, className)}
+      className={cn(
+        'flex w-full flex-col',
+        classes.frame,
+        !hasPromotion && 'has-[ins[data-ad-status=unfilled]]:hidden',
+        className,
+      )}
       data-testid={
         placement === 'home' ? 'home-ad-slot' : `ad-slot-${placement}`
       }

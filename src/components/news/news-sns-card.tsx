@@ -35,6 +35,10 @@ function ExternalImage({
     // 외부 CDN 주소라 next/image 허용 목록을 쓰지 않는다(소식 썸네일과 같은 방식).
     // eslint-disable-next-line @next/next/no-img-element
     <img
+      ref={(element) => {
+        // 서버 HTML 의 이미지가 하이드레이션보다 먼저 실패하면 onError 가 오지 않는다.
+        if (element?.complete && element.naturalWidth === 0) setFailed(true);
+      }}
       src={src}
       alt={alt}
       loading="lazy"
@@ -84,21 +88,32 @@ function SnsTime({
   );
 }
 
+/** 수집기가 본문에 담아 둔 작은 그림(data:)은 그대로 쓰고, 나머지는 http(s)만 받는다. */
+const avatarSrc = (value: string | null) =>
+  value && /^data:image\/(jpeg|png|webp);base64,/.test(value)
+    ? value
+    : safeExternalUrl(value);
+
+/**
+ * 프로필 사진. 이니셜 원을 늘 그려 두고 사진을 그 위에 얹는다.
+ * 주소가 없거나 만료돼 깨지면 사진만 빠지고 이니셜이 남는다.
+ */
 function SnsAvatar({ post }: { post: NewsSnsPost }) {
-  const src = safeExternalUrl(post.avatarUrl);
+  const src = avatarSrc(post.avatarUrl);
   const name = (post.displayName || post.handle).trim();
-  const fallback = (
+  return (
     <span
-      className="font-designer-16b inline-flex size-500 flex-none items-center justify-center rounded-full bg-background-neutral-subtle text-text-subtle"
+      className="font-designer-16b relative inline-flex size-500 flex-none items-center justify-center overflow-hidden rounded-full bg-background-neutral-subtle text-text-subtle"
       aria-hidden="true"
     >
       {name.charAt(0).toUpperCase()}
-    </span>
-  );
-  if (!src) return fallback;
-  return (
-    <span className="relative size-500 flex-none overflow-hidden rounded-full bg-background-neutral-subtle">
-      <ExternalImage src={src} className="size-full object-cover" />
+      {src && (
+        <ExternalImage
+          key={src}
+          src={src}
+          className="absolute inset-0 size-full object-cover"
+        />
+      )}
     </span>
   );
 }
@@ -130,6 +145,7 @@ export function NewsSnsCard({
   post,
   summary,
   detailHref,
+  meta,
   className,
   testId = 'news-sns-card',
 }: {
@@ -138,6 +154,8 @@ export function NewsSnsCard({
   summary?: string | null;
   /** 우리 소식 상세 페이지. 없으면 링크를 두지 않는다. */
   detailHref?: string;
+  /** 반응 수 줄 끝에 덧붙이는 우리 쪽 정보. */
+  meta?: ReactNode;
   className?: string;
   testId?: string;
 }) {
@@ -279,6 +297,7 @@ export function NewsSnsCard({
           label="답글"
           value={post.replyCount}
         />
+        {meta}
         <span className="ml-auto inline-flex items-center gap-150">
           {detailHref && (
             <Link

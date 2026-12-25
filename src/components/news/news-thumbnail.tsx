@@ -109,25 +109,6 @@ export function NewsThumbnail({ item }: { item: NewsImageSource }) {
   );
 }
 
-/** 홈 첫 소식의 큰 사진. 깨지면 onFail 로 알려 목록 줄 모양으로 바꾸게 한다. */
-export function NewsLeadImage({
-  src,
-  onFail,
-}: {
-  src: string;
-  onFail: () => void;
-}) {
-  return (
-    <ExternalNewsImage
-      src={src}
-      width={1200}
-      height={630}
-      onFail={onFail}
-      className="aspect-[1200/630] w-full rounded-150 border border-border-subtle object-cover"
-    />
-  );
-}
-
 /** 소식 페이지 머리 이미지. 깨지면 자리째 사라진다. */
 export function NewsHeroImage({
   imageUrl,

@@ -15,11 +15,7 @@ const articlePath = runsAgainstStaging
 
 const screens = [
   { name: 'home', path: '/', testId: 'home-ad-slot' },
-  {
-    name: 'community',
-    path: '/community',
-    testId: 'ad-slot-community',
-  },
+  // community 칸은 AdSense 가 있을 때만 그린다(자체 홍보 없음).
   { name: 'insights', path: '/insights', testId: 'ad-slot-insights' },
   {
     name: 'article',

@@ -3,6 +3,7 @@ import {
   composeHomeFeedSlots,
   type HomeNewsSlotState,
 } from '@/components/news/compose-home-feed-slots';
+import { listHomeNews } from '@/components/news/list-home-news';
 import { useHomeNewsQuery } from '@/hooks/queries/news/use-home-news-query';
 import type { HomeDiscoveryFeed } from '@/types/retention/contracts';
 
@@ -25,19 +26,15 @@ export function useHomeNewsFeed(
             ? 'empty'
             : 'ready';
 
-  return useMemo(() => {
-    const slots = composeHomeFeedSlots({
-      items,
-      newsState: state,
-      bundles: content?.bundles ?? [],
-    });
-
-    return {
-      slots,
-      state,
-      content,
-      lastNewsSlotKey: slots.filter((slot) => slot.kind === 'news').at(-1)?.key,
+  return useMemo(
+    () => ({
+      slots: composeHomeFeedSlots({
+        items,
+        newsState: state,
+        news: listHomeNews(content),
+      }),
       retry: query.refetch,
-    };
-  }, [content, items, query.refetch, state]);
+    }),
+    [content, items, query.refetch, state],
+  );
 }

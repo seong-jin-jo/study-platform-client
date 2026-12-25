@@ -14,7 +14,6 @@ export const STATIC_SITEMAP_PATHS = [
   '/',
   '/home',
   '/insights',
-  '/insights/koans',
   '/community',
   '/news',
   '/class/claude-code-challenge',
@@ -213,12 +212,19 @@ export const collectSitemapResources = async (scope?: {
 
   return [
     ...(scope ? [] : staticResources()),
-    ...insights.map((resource) => ({
-      type: resource.type,
-      key: resource.resourceKey,
-      canonicalPath: resource.canonicalPath,
-      updatedAt: resource.updatedAt,
-    })),
+    // 개척지·화두 화면은 인사이트 목록으로 돌려보내므로 글만 싣는다.
+    ...insights.flatMap((resource) =>
+      resource.type === 'ARTICLE'
+        ? [
+            {
+              type: resource.type,
+              key: resource.resourceKey,
+              canonicalPath: resource.canonicalPath,
+              updatedAt: resource.updatedAt,
+            },
+          ]
+        : [],
+    ),
     ...community.map((resource) => ({
       type: resource.type,
       key: String(resource.id),

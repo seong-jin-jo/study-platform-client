@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { HomeNewsBundleCard } from '@/components/news/home-news-bundle';
+import { HomeNewsFeedItem } from '@/components/news/home-news-feed-item';
 import { NewsVideoCard } from '@/components/news/news-video-card';
-import type { HomeNewsBundle, HomeNewsItem } from '@/types/news/home-news';
+import type { HomeNewsItem } from '@/types/news/home-news';
 
 (
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
@@ -96,29 +97,28 @@ function item(overrides: Partial<HomeNewsItem> = {}): HomeNewsItem {
   };
 }
 
+const renderFeed = (items: HomeNewsItem[]) =>
+  renderToStaticMarkup(
+    createElement(
+      QueryClientProvider,
+      { client: new QueryClient() },
+      items.map((entry) =>
+        createElement(HomeNewsFeedItem, { key: entry.newsId, item: entry }),
+      ),
+    ),
+  );
+
 describe('홈 피드의 영상 소식', () => {
-  it('TC-VID-H1 유튜브 원문 소식은 영상 카드, 나머지는 기존 줄로 보인다', () => {
-    const bundle: HomeNewsBundle = {
-      bundleIndex: 0,
-      featuredNewsId: null,
-      featuredHeading: null,
-      items: [
-        item({ newsId: 1 }),
-        item({
-          newsId: 2,
-          title: '영상 소식',
-          originalUrl: `https://youtu.be/${ID}?si=x`,
-          imageUrl: 'https://i.ytimg.com/vi/x/hq.jpg',
-        }),
-      ],
-    };
-    const markup = renderToStaticMarkup(
-      createElement(HomeNewsBundleCard, {
-        bundle,
-        more: { items: [], remaining: 0 },
-        showMore: false,
+  it('TC-VID-H1 유튜브 원문 소식은 영상 카드, 나머지는 글 카드로 보인다', () => {
+    const markup = renderFeed([
+      item({ newsId: 1 }),
+      item({
+        newsId: 2,
+        title: '영상 소식',
+        originalUrl: `https://youtu.be/${ID}?si=x`,
+        imageUrl: 'https://i.ytimg.com/vi/x/hq.jpg',
       }),
-    );
+    ]);
     expect(markup.match(/data-testid="home-news-video-item"/g)).toHaveLength(1);
     expect(markup.match(/data-testid="home-news-item"/g)).toHaveLength(1);
     expect(markup).not.toContain('<iframe');
@@ -126,24 +126,13 @@ describe('홈 피드의 영상 소식', () => {
 
   it('TC-VID-H2 영상 카드에도 도움됨·의견 수와 회원 공유 표기가 보인다', () => {
     const render = (overrides: Partial<HomeNewsItem>) =>
-      renderToStaticMarkup(
-        createElement(HomeNewsBundleCard, {
-          bundle: {
-            bundleIndex: 0,
-            featuredNewsId: 1,
-            featuredHeading: null,
-            items: [
-              item({
-                originalUrl: `https://youtu.be/${ID}`,
-                sourceLabel: '제로원회원',
-                ...overrides,
-              }),
-            ],
-          },
-          more: { items: [], remaining: 0 },
-          showMore: false,
+      renderFeed([
+        item({
+          originalUrl: `https://youtu.be/${ID}`,
+          sourceLabel: '제로원회원',
+          ...overrides,
         }),
-      );
+      ]);
 
     const markup = render({
       sourceType: 'MEMBER_SHARE',
@@ -151,12 +140,10 @@ describe('홈 피드의 영상 소식', () => {
       commentCount: 3,
     });
     expect(markup).toContain('data-testid="home-news-video-item"');
-    expect(markup).toContain('가장 도움된 소식');
     expect(markup).toContain('도움됨 12');
     expect(markup).toContain('의견 3');
     expect(markup).toContain('제로원회원 공유');
-    // 이름은 소식 정보 줄에 한 번만 나온다(카드 안에서 되풀이하지 않는다).
-    expect(markup.match(/제로원회원/g)).toHaveLength(1);
+    expect(markup.match(/>제로원회원 공유</g)).toHaveLength(1);
 
     const none = render({});
     expect(none).not.toContain('도움됨');

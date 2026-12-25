@@ -83,7 +83,6 @@ describe('atomic sitemap partitions', () => {
       '/',
       '/home',
       '/insights',
-      '/insights/koans',
       '/community',
       '/news',
       '/class/claude-code-challenge',

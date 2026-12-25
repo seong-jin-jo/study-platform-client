@@ -3,7 +3,13 @@
 import { Flame, LoaderCircle, RotateCw, Search, X } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Fragment, type RefObject, useCallback, useState } from 'react';
+import {
+  Fragment,
+  type RefObject,
+  useCallback,
+  useMemo,
+  useState,
+} from 'react';
 import AdSlot from '@/components/common/ad-slot';
 import {
   formatHomeFeedTime,
@@ -17,11 +23,20 @@ import ToggleButton from '@/components/common/ui/toggle/button';
 import HomeFeedHero from '@/components/home/home-feed-hero';
 import HomeHeroBanner from '@/components/home/home-hero-banner';
 import HomeRecommendationSlot from '@/components/home/home-recommendation-slot';
+import {
+  type InsightArticleSummary,
+  keepListedInsights,
+} from '@/components/insights/article-list';
+import { InsightArticleRail } from '@/components/insights/insight-article-rail';
 import { HomeFeedSlotList } from '@/components/news/home-feed-slot-list';
-import { HomeNewsSlot } from '@/components/news/home-news-bundle';
+import {
+  HomeNewsFeedItem,
+  HomeNewsStatus,
+} from '@/components/news/home-news-feed-item';
 import { useAuthReady } from '@/features/auth/model/use-auth';
 import { useIntersectionObserver } from '@/hooks/common/use-intersection-observer';
 import { useCommunityRoomHubQuery } from '@/hooks/queries/community/use-community-room-hub-query';
+import { useInsightArticles } from '@/hooks/queries/insights/use-insight-articles';
 import { useHomeNewsFeed } from '@/hooks/queries/news/use-home-news-feed';
 import {
   useHomeFeedQuery,
@@ -320,61 +335,6 @@ function InsightCard({ item }: { item: InsightItem }) {
   );
 }
 
-function InsightRail({ items }: { items: HomeDiscoveryFeed['items'] }) {
-  const insights = items.filter(
-    (item): item is InsightItem => item.type === 'INSIGHT_ARTICLE',
-  );
-
-  return (
-    <section className="rounded-200 border border-gray-200 bg-white p-200">
-      <h2 className="text-[15px] font-black tracking-[-0.02em] text-gray-900 max-lg:font-designer-20b max-lg:font-black">
-        인사이트
-      </h2>
-      {insights.length === 0 ? (
-        <div className="mt-125 rounded-200 border border-dashed border-gray-300 px-175 py-225 text-center">
-          <p className="text-[15px] font-extrabold text-gray-900">
-            이번 주 새 글은 아직이에요
-          </p>
-          <p className="mt-75 font-designer-13m leading-[1.6] font-medium text-gray-600 max-lg:font-designer-16r">
-            대신 지금 이야기가 오가는 방부터 둘러보세요.
-          </p>
-          <Link
-            href="/community"
-            className="mt-175 inline-flex min-h-550 items-center rounded-150 bg-gray-900 px-175 font-designer-12b font-extrabold text-white max-lg:font-designer-16m"
-          >
-            방 둘러보기
-          </Link>
-        </div>
-      ) : (
-        <div className="mt-100">
-          {insights.slice(0, 3).map((item) => (
-            <Link
-              key={item.id}
-              href={`/insights/${encodeURIComponent(item.slug)}`}
-              className="flex gap-100 border-t border-gray-100 py-125 first:border-t-0"
-            >
-              <span className="mt-25 flex-none self-start rounded-full bg-blue-50 px-100 py-25 font-designer-12b font-extrabold text-blue-700">
-                인사이트
-              </span>
-              <span className="min-w-0">
-                <b className="line-clamp-2 block font-designer-13b leading-[1.45] font-extrabold text-gray-900 max-lg:font-designer-16b max-lg:font-extrabold">
-                  {item.title}
-                </b>
-                <span className="mt-25 block font-designer-12m font-semibold text-gray-500 max-lg:font-designer-16m">
-                  도움됨 {item.stats.helpfulCount}
-                </span>
-              </span>
-            </Link>
-          ))}
-          <p className="border-t border-gray-100 pt-100 text-center font-designer-12m font-semibold text-gray-500">
-            이번 주 새 글 {insights.length}개
-          </p>
-        </div>
-      )}
-    </section>
-  );
-}
-
 function SearchResultCard({
   item,
   query,
@@ -656,11 +616,6 @@ function ActivityCard({
     feed.continueReading?.readingPointsBalance ?? 0,
     ACTIVITY_PROGRESS_TARGETS.readingPoints,
   );
-  const visibleIslands = clampActivityProgress(
-    feed.discoveryFeed.items.filter((item) => item.type === 'INSIGHT_ARTICLE')
-      .length,
-    ACTIVITY_PROGRESS_TARGETS.islands,
-  );
   const visibleHelpful = feed.discoveryFeed.items
     .filter((item): item is CommunityItem => item.type === 'COMMUNITY_POST')
     .reduce((sum, item) => sum + item.stats.helpfulCount, 0);
@@ -670,7 +625,7 @@ function ActivityCard({
       <h2 className="font-designer-12b font-black tracking-[0.02em] text-gray-500 max-lg:font-designer-20b max-lg:font-black">
         내 활동
       </h2>
-      <div className="mt-125 grid grid-cols-3 gap-100">
+      <div className="mt-125 grid grid-cols-2 gap-100">
         <div className="rounded-150 bg-gray-50 px-75 py-150 text-center">
           <strong className="block text-[17px] font-black tabular-nums text-rose-600">
             {points}
@@ -684,17 +639,6 @@ function ActivityCard({
         </div>
         <div className="rounded-150 bg-gray-50 px-75 py-150 text-center">
           <strong className="block text-[17px] font-black tabular-nums text-gray-900">
-            {visibleIslands}
-            <span className="text-gray-400">
-              /{ACTIVITY_PROGRESS_TARGETS.islands}
-            </span>
-          </strong>
-          <span className="mt-25 block font-designer-12b font-bold text-gray-500 max-lg:font-designer-16m">
-            정복한 섬
-          </span>
-        </div>
-        <div className="rounded-150 bg-gray-50 px-75 py-150 text-center">
-          <strong className="block text-[17px] font-black tabular-nums text-gray-900">
             +{visibleHelpful}
           </strong>
           <span className="mt-25 block font-designer-12b font-bold text-gray-500 max-lg:font-designer-16m">
@@ -703,8 +647,7 @@ function ActivityCard({
         </div>
       </div>
       <p className="mt-125 font-designer-12m leading-[1.55] font-medium text-gray-400 max-lg:font-designer-16r">
-        읽기 포인트는 개인 기록이에요. 섬과 도움됨은 현재 홈에 보이는 글
-        범위예요.
+        읽기 포인트는 개인 기록이에요. 도움됨은 현재 홈에 보이는 글 범위예요.
       </p>
       <p className="mt-75 rounded-100 bg-rose-50 px-100 py-75 font-designer-12b font-bold text-rose-700 max-lg:font-designer-16m">
         {feed.streak.todayCompleted
@@ -838,63 +781,6 @@ function NewMembersCard({ week }: { week: HomeFeedData['newMembersWeek'] }) {
   );
 }
 
-function PublicInsightRail({
-  items,
-}: {
-  items: PublicHomeFeed['topInsights'];
-}) {
-  return (
-    <section className="rounded-200 border border-gray-200 bg-white p-200">
-      <h2 className="font-designer-15b text-text-strong max-lg:font-designer-20b">
-        인사이트
-      </h2>
-      {items.length === 0 ? (
-        <div className="mt-125 rounded-200 border border-dashed border-gray-300 px-175 py-225 text-center">
-          <p className="font-designer-15b text-text-strong">
-            이번 주 새 글은 아직이에요
-          </p>
-          <p className="font-designer-13m mt-75 break-keep text-text-subtle max-lg:font-designer-16r">
-            대신 지금 이야기가 오가는 방부터 둘러보세요.
-          </p>
-          <Button
-            asChild
-            color="secondary"
-            size="large"
-            className="mt-175 font-designer-12b max-lg:font-designer-16m"
-          >
-            <Link href="/community">방 둘러보기</Link>
-          </Button>
-        </div>
-      ) : (
-        <div className="mt-100">
-          {items.slice(0, 3).map((item) => (
-            <Link
-              key={item.id}
-              href="/insights"
-              className="flex gap-100 border-t border-gray-100 py-125 first:border-t-0"
-            >
-              <span className="font-designer-11b mt-25 flex-none self-start rounded-full bg-blue-50 px-100 py-25 text-blue-700">
-                인사이트
-              </span>
-              <span className="min-w-0">
-                <b className="font-designer-13b line-clamp-2 block text-text-strong max-lg:font-designer-16b">
-                  {item.title}
-                </b>
-                <span className="font-designer-11m mt-25 block text-text-subtle">
-                  {item.board} · 조회 {item.viewCount.toLocaleString()}회
-                </span>
-              </span>
-            </Link>
-          ))}
-          <p className="font-designer-11m border-t border-gray-100 pt-100 text-center text-text-subtle">
-            이번 주 새 글 {items.length}개
-          </p>
-        </div>
-      )}
-    </section>
-  );
-}
-
 function GuestRoomRail({
   roomLimit,
   recommendedRooms = [],
@@ -944,19 +830,22 @@ function createGuestFeed(
   postFeed: CommunityPostFeedResponse,
   publicFeed: PublicHomeFeed,
   sort: HomeDiscoverySort,
+  articles: InsightArticleSummary[],
 ): HomeFeedData {
   const posts = sort === 'HOT' ? postFeed.popularItems : postFeed.items;
 
   // 승인 시안의 게스트 피드는 글 사이에 인사이트 카드를 끼워 넣는다.
-  // 공개 인사이트에는 slug 가 없지만 상세 라우트가 /insights/[id] 라 id 로 연결된다.
-  const insightItems = publicFeed.topInsights.map((insight) => ({
+  const insightItems = articles.map((article) => ({
     type: 'INSIGHT_ARTICLE' as const,
-    id: `insight:${insight.id}`,
-    documentId: String(insight.id),
-    slug: String(insight.id),
-    title: insight.title,
-    excerpt: insight.excerpt,
-    stats: { viewCount: insight.viewCount, helpfulCount: 0 },
+    id: `insight:${article.documentId}`,
+    documentId: article.documentId,
+    slug: article.slug,
+    title: article.title,
+    excerpt: article.summary,
+    stats: {
+      viewCount: article.viewCount,
+      helpfulCount: article.helpfulCount,
+    },
   }));
 
   const postItems = posts.map((post) => ({
@@ -1026,7 +915,8 @@ export function GuestHomeFeedBody({
   recommendedRooms?: CommunityRoomSummary[];
 }) {
   const [sort, setSort] = useState<HomeDiscoverySort>('NEW');
-  const feed = createGuestFeed(postFeed, publicFeed, sort);
+  const { articles } = useInsightArticles();
+  const feed = createGuestFeed(postFeed, publicFeed, sort, articles);
 
   return (
     <div className="min-h-screen bg-gray-100 text-gray-900">
@@ -1039,7 +929,6 @@ export function GuestHomeFeedBody({
           hasNextPage={false}
           isFetchingNextPage={false}
           onLoadMore={() => undefined}
-          publicInsights={publicFeed.topInsights}
           guestRoomLimit={roomLimit}
           recommendedRooms={recommendedRooms}
         />
@@ -1057,7 +946,6 @@ export function HomeFeedBody({
   isFetchingNextPage,
   onLoadMore,
   audience = 'member',
-  publicInsights = [],
   guestRoomLimit = 3,
   recommendedRooms = [],
 }: {
@@ -1069,11 +957,20 @@ export function HomeFeedBody({
   isFetchingNextPage: boolean;
   onLoadMore: () => void;
   audience?: 'guest' | 'member';
-  publicInsights?: PublicHomeFeed['topInsights'];
   guestRoomLimit?: number;
   recommendedRooms?: CommunityRoomSummary[];
 }) {
-  const homeNews = useHomeNewsFeed(feed.discoveryFeed.items, searchQuery);
+  const { articles, isLoaded: areArticlesLoaded } = useInsightArticles();
+  // 서버 추천에 섞인 옛 용어·개념 글은 빼고 인사이트 화면에 있는 글만 남긴다.
+  // 글 목록을 아직 모르면(로딩·실패) 거르지 않는다. 자리가 밀리지 않게 한다.
+  const discoveryItems = useMemo(
+    () =>
+      areArticlesLoaded
+        ? keepListedInsights(feed.discoveryFeed.items, articles)
+        : feed.discoveryFeed.items,
+    [areArticlesLoaded, articles, feed.discoveryFeed.items],
+  );
+  const homeNews = useHomeNewsFeed(discoveryItems, searchQuery);
   const loadMoreRef = useIntersectionObserver(
     useCallback(() => {
       if (hasNextPage && !isFetchingNextPage) {
@@ -1116,15 +1013,6 @@ export function HomeFeedBody({
                   필요한 순간에 읽고, 묻고, 배울 수 있어요.
                 </p>
               </div>
-              {homeNews.state !== 'hidden' && homeNews.state !== 'empty' && (
-                <HomeNewsSlot
-                  state={homeNews.state}
-                  content={homeNews.content}
-                  bundleIndex={0}
-                  showMore={homeNews.lastNewsSlotKey === undefined}
-                  onRetry={() => homeNews.retry()}
-                />
-              )}
               <TrendingStrip
                 items={feed.discoveryFeed.items}
                 rooms={feed.myRooms}
@@ -1137,7 +1025,7 @@ export function HomeFeedBody({
                 />
               </div>
 
-              {feed.discoveryFeed.items.length === 0 ? (
+              {feed.discoveryFeed.items.length === 0 && (
                 <div className="rounded-200 border border-dashed border-home-card-line bg-white p-250 text-center">
                   <p className="text-[15px] font-extrabold text-gray-900">
                     아직 올라온 글이 없어요
@@ -1152,30 +1040,29 @@ export function HomeFeedBody({
                     방 둘러보기
                   </Link>
                 </div>
-              ) : (
-                <div className="space-y-300 lg:space-y-400">
-                  <HomeFeedSlotList
-                    slots={homeNews.slots}
-                    renderItem={renderItem}
-                    renderFreshPosts={() => (
-                      <FreshPosts
-                        items={feed.discoveryFeed.items}
-                        rooms={feed.myRooms}
-                      />
-                    )}
-                    renderAd={() => <AdSlot placement="home-feed" />}
-                    renderNews={(bundleIndex, slotKey) => (
-                      <HomeNewsSlot
-                        state={homeNews.state}
-                        content={homeNews.content}
-                        bundleIndex={bundleIndex}
-                        showMore={slotKey === homeNews.lastNewsSlotKey}
-                        onRetry={() => homeNews.retry()}
-                      />
-                    )}
-                  />
-                </div>
               )}
+
+              {/* 글이 0건이어도 소식 한 건은 보인다. */}
+              <div className="space-y-300 lg:space-y-400">
+                <HomeFeedSlotList
+                  slots={homeNews.slots}
+                  renderItem={renderItem}
+                  renderFreshPosts={() => (
+                    <FreshPosts
+                      items={feed.discoveryFeed.items}
+                      rooms={feed.myRooms}
+                    />
+                  )}
+                  renderAd={() => <AdSlot placement="home-feed" />}
+                  renderNews={(news) => <HomeNewsFeedItem item={news} />}
+                  renderNewsStatus={(status) => (
+                    <HomeNewsStatus
+                      status={status}
+                      onRetry={() => homeNews.retry()}
+                    />
+                  )}
+                />
+              </div>
 
               <div
                 ref={loadMoreRef as RefObject<HTMLDivElement>}
@@ -1203,7 +1090,7 @@ export function HomeFeedBody({
         <aside className="home-sticky-rail min-w-0 space-y-150 px-175 pt-300 pb-300 sm:px-200 md:px-300 lg:sticky lg:top-950 lg:overflow-y-auto lg:px-0 lg:pt-0">
           {audience === 'guest' ? (
             <>
-              <PublicInsightRail items={publicInsights} />
+              <InsightArticleRail articles={articles} />
               <GuestRoomRail
                 roomLimit={guestRoomLimit}
                 recommendedRooms={recommendedRooms}
@@ -1211,14 +1098,14 @@ export function HomeFeedBody({
             </>
           ) : (
             <>
-              <InsightRail items={feed.discoveryFeed.items} />
+              <InsightArticleRail articles={articles} />
               <ActivityCard feed={feed} />
               <PopularRooms
                 rooms={feed.myRooms}
                 recommendedRooms={recommendedRooms}
               />
               <NewMembersCard week={feed.newMembersWeek} />
-              <HomeRecommendationSlot items={feed.discoveryFeed.items} />
+              <HomeRecommendationSlot items={discoveryItems} />
             </>
           )}
         </aside>

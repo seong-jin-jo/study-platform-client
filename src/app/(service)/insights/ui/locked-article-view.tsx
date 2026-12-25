@@ -1,16 +1,16 @@
 'use client';
 
+import { LockKeyhole } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { LockKeyhole, Waves } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { axiosInstance } from '@/api/client/axios';
-import type { ArticleTeaser } from '@/types/insights/article';
 import { cn } from '@/components/common/ui/(shadcn)/lib/utils';
 import Button from '@/components/common/ui/button';
-import { useAuthReady } from '@/features/auth/model/use-auth';
 import { buildLoginPathForInsightCallback } from '@/features/auth/model/oauth-callback';
+import { useAuthReady } from '@/features/auth/model/use-auth';
+import type { ArticleTeaser } from '@/types/insights/article';
 
 interface LockedArticleViewProps {
   authDegraded: boolean;
@@ -32,12 +32,7 @@ export default function LockedArticleView({
   const unlock = async () => {
     if (!effectiveMemberId) {
       const callbackPath = `/insights/${encodeURIComponent(teaser.slug)}`;
-      router.push(
-        buildLoginPathForInsightCallback(
-          callbackPath,
-          `/insights/land/${encodeURIComponent(teaser.islandSlug)}`,
-        ),
-      );
+      router.push(buildLoginPathForInsightCallback(callbackPath, '/insights'));
       return;
     }
 
@@ -65,10 +60,10 @@ export default function LockedArticleView({
     <main className="min-h-screen bg-background-alternative pb-1000">
       <div className="mx-auto max-w-3xl px-250 pt-400 sm:px-400 sm:pt-600">
         <Link
-          href={`/insights/land/${teaser.islandSlug}`}
+          href="/insights"
           className="font-designer-13b inline-flex min-h-550 items-center text-text-subtle"
         >
-          ← {teaser.islandName ?? '개척지'}
+          ← 인사이트
         </Link>
 
         {authDegraded && (
@@ -96,7 +91,7 @@ export default function LockedArticleView({
           <div className="p-250 sm:p-400">
             <div className="font-designer-12b flex items-center gap-75 text-text-brand">
               <LockKeyhole className="size-175" aria-hidden />
-              {teaser.ordinal}번째 물길
+              잠긴 글
             </div>
             <h1 className="font-designer-28b mt-125 text-text-strong sm:font-designer-36b">
               {teaser.title}
@@ -107,15 +102,15 @@ export default function LockedArticleView({
 
             <div className="mt-300 rounded-175 bg-background-alternative p-200">
               <div className="flex items-center gap-100">
-                <Waves className="size-225 text-text-warning" aria-hidden />
+                <LockKeyhole
+                  className="size-225 text-text-warning"
+                  aria-hidden
+                />
                 <div>
                   <p className="font-designer-14b text-text-strong">
                     {effectiveMemberId
-                      ? `물길 ${teaser.unlockCost}개로 이 편을 엽니다`
-                      : '로그인하면 하루 다섯 물길이 생깁니다'}
-                  </p>
-                  <p className="font-designer-12r mt-25 text-text-subtle">
-                    화두는 물길 없이 언제든 읽을 수 있어요.
+                      ? `열람권 ${teaser.unlockCost}개로 이 글을 엽니다`
+                      : '로그인하면 하루 열람권 5개가 생깁니다'}
                   </p>
                 </div>
               </div>
@@ -134,23 +129,14 @@ export default function LockedArticleView({
                 data-testid="unlock-article"
               >
                 {pending
-                  ? '물길을 여는 중이에요'
+                  ? '글을 여는 중이에요'
                   : budgetEmpty
-                    ? '내일 아침 물이 차면 열립니다'
+                    ? '오늘 열람권을 다 썼어요. 내일 다시 열 수 있어요'
                     : effectiveMemberId
-                      ? '이 편 열기'
+                      ? '이 글 열기'
                       : '3초 로그인'}
               </Button>
             </div>
-
-            {teaser.freeAlternative && (
-              <Link
-                href={`/insights/koans/${teaser.freeAlternative.koanId}`}
-                className="font-designer-13b mt-175 flex min-h-550 items-center justify-between rounded-150 border border-border-subtle px-175 text-text-default"
-              >
-                물길 없이 읽는 화두 보기 <span aria-hidden>→</span>
-              </Link>
-            )}
           </div>
         </article>
       </div>

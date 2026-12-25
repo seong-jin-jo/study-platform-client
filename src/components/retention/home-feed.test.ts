@@ -1,5 +1,5 @@
-import { getByRole, queryByRole } from '@testing-library/dom';
 import { createRequire } from 'node:module';
+import { getByRole, queryByRole } from '@testing-library/dom';
 import { act, createElement, type ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -35,6 +35,8 @@ vi.mock('@/components/auth/modals/login-modal', () => ({
   default: ({ openTrigger }: { openTrigger: ReactElement }) => openTrigger,
 }));
 vi.mock('@/components/common/cards/home-feed-card', () => ({
+  default: ({ children, ...props }: Record<string, unknown>) =>
+    createElement('article', props, children as never),
   formatHomeFeedTime: () => '방금 전',
   HomeFeedCommunityPostCard: ({
     data,
@@ -56,6 +58,18 @@ vi.mock('@/features/auth/model/use-auth', () => ({
 vi.mock('@/hooks/queries/retention/use-retention-queries', () => ({
   useHomeFeedQuery: vi.fn(),
   useUnifiedSearchQuery: vi.fn(),
+}));
+const insightArticles = vi.hoisted(() => ({
+  current: [] as Record<string, unknown>[],
+}));
+vi.mock('@/hooks/queries/insights/use-insight-articles', () => ({
+  useInsightArticles: () => ({
+    articles: insightArticles.current,
+    isLoaded: false,
+  }),
+}));
+vi.mock('@/hooks/queries/news/use-news-commentary-line', () => ({
+  useNewsCommentaryLine: () => null,
 }));
 const homeNewsQuery = vi.hoisted(() => ({
   current: {} as Record<string, unknown>,
@@ -238,14 +252,18 @@ describe('home news lead slot', () => {
       createElement(GuestHomeFeedBody, { postFeed, publicFeed, roomLimit: 3 }),
     ).textContent ?? '';
 
-  it('첫 소식 묶음을 지금 뜨는 글보다 먼저 한 번만 보인다', () => {
+  it('묶음 상자 없이 소식 카드를 피드 안에 두고 /news 입구를 한 번 보인다', () => {
     homeNewsQuery.current = { data: readyNews };
-    const text = guestText();
-
-    expect(text.split('최근 IT 소식')).toHaveLength(2);
-    expect(text.indexOf('맨 위에 보일 소식')).toBeLessThan(
-      text.indexOf('지금 뜨는 글'),
+    const body = renderMarkup(
+      createElement(GuestHomeFeedBody, { postFeed, publicFeed, roomLimit: 3 }),
     );
+    const text = body.textContent ?? '';
+
+    expect(text).not.toContain('최근 IT 소식');
+    expect(text).toContain('맨 위에 보일 소식');
+    expect(
+      body.querySelectorAll('[data-testid="home-news-more"]'),
+    ).toHaveLength(1);
   });
 
   it('갱신이 실패해도 보이던 소식을 오류로 바꾸지 않고, 처음부터 실패하면 알린다', () => {
@@ -263,12 +281,20 @@ describe('home news lead slot', () => {
         content: { ...readyNews.content, bundles: [] },
       },
     };
-    expect(guestText()).not.toContain('IT 소식');
+    expect(guestText()).not.toContain('소식 더 보기');
   });
 });
 
 describe('public home feed design parity', () => {
   it('renders all guest-only blocks and omits member-only controls', () => {
+    insightArticles.current = [
+      {
+        documentId: 'a1',
+        slug: 'owner-article',
+        title: '직접 쓴 글',
+        topic: '운영',
+      },
+    ];
     const body = renderMarkup(
       createElement(GuestHomeFeedBody, {
         postFeed,
@@ -294,6 +320,10 @@ describe('public home feed design parity', () => {
       queryByRole(body, 'link', { name: '오늘 올라온 새 글' }),
     ).not.toBeNull();
     expect(body.textContent).toContain('두 번째로 올라온 새 글');
+    expect(
+      body.querySelector('a[href="/insights/owner-article"]'),
+    ).not.toBeNull();
+    insightArticles.current = [];
   });
 
   it('renders the approved empty state when the public post list has no rows', () => {
@@ -387,7 +417,12 @@ describe('public home feed design parity', () => {
         .querySelector('.home-sticky-rail')
         ?.querySelectorAll('[data-testid="home-recommendation-slot"]'),
     ).toHaveLength(1);
-    expect(body.textContent).toContain('제로원이 고른 글');
+    // 글 목록이 비어 있으면 오른쪽 인사이트 칸에는 글 제목이 없다.
+    expect(
+      body.querySelectorAll(
+        '[data-testid="home-insight-rail"] a[href^="/insights/"]',
+      ),
+    ).toHaveLength(0);
   });
 
   it('hides the external home ad while search results are open', () => {

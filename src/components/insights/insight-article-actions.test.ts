@@ -84,7 +84,6 @@ describe('resolveInsightCompletionJourney', () => {
       }),
     ).toEqual({
       islandName: '배포·운영',
-      koanHref: '/insights/koans?category=dep',
       nextArticle: {
         href: '/insights/dep-article-2',
         title: '빌드 산출물의 자리',
@@ -104,7 +103,6 @@ describe('resolveInsightCompletionJourney', () => {
 
     expect(result.nextArticle).toBeNull();
     expect(result.room).toBeNull();
-    expect(result.koanHref).toBe('/insights/koans?category=dep');
   });
 });
 
@@ -200,9 +198,7 @@ describe('resolveInsightCompletionDescription', () => {
   it('회원 full cross는 존재하지 않는 바다·공부방 경로를 안내하지 않는다', () => {
     const description = resolveInsightCompletionDescription('FULL_CROSS');
 
-    expect(description).toBe(
-      '읽은 맥락을 이어가거나, 관련 화두를 다시 살펴볼 수 있어요.',
-    );
+    expect(description).toBe('읽은 맥락을 이어서 다른 글도 살펴보세요.');
     expect(description).not.toContain('바다');
     expect(description).not.toContain('공부방');
   });

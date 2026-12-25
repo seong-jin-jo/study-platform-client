@@ -182,6 +182,23 @@ export const nextConfig: NextConfig = {
         destination: '/class/claude-code-challenge',
         permanent: false,
       },
+      // 옛 AI 보물섬(개척지 지도·화두·읽기 예산) 화면은 노출하지 않는다. 화면 코드와
+      // 데이터는 남아 있어 아래 줄을 지우면 돌아온다.
+      {
+        source: '/insights/koans/:path*',
+        destination: '/insights',
+        permanent: false,
+      },
+      {
+        source: '/insights/land/:path*',
+        destination: '/insights',
+        permanent: false,
+      },
+      {
+        source: '/insights/:id/progress',
+        destination: '/insights/:id',
+        permanent: false,
+      },
     ];
   },
   async rewrites() {

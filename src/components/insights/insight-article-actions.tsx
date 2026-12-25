@@ -1,7 +1,7 @@
 'use client';
 
 import { sendGTMEvent } from '@next/third-parties/google';
-import { Sparkles, ThumbsUp, Users } from 'lucide-react';
+import { ThumbsUp, Users } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { recordInsightView } from '@/api/endpoints/insights/insight-worldmap-api';
@@ -96,7 +96,7 @@ export const resolveInsightCompletionDescription = (
 ) =>
   visibility === 'LIGHT_CROSS'
     ? '여기까지 다 읽으셨어요. 로그인하면 완독 기록이 남아요.'
-    : '읽은 맥락을 이어가거나, 관련 화두를 다시 살펴볼 수 있어요.';
+    : '읽은 맥락을 이어서 다른 글도 살펴보세요.';
 
 export const resolveInsightCompletionJourney = ({
   documentId,
@@ -120,7 +120,6 @@ export const resolveInsightCompletionJourney = ({
 
   return {
     islandName: island?.name ?? fallback.islandName ?? '이 개척지',
-    koanHref: `/insights/koans?category=${encodeURIComponent(islandSlug)}`,
     nextArticle: nextArticle
       ? {
           href: `/insights/${nextArticle.slug}`,
@@ -153,7 +152,6 @@ export default function InsightArticleActions({
   const recordProgress = progress.mutate;
   const showToast = useToastStore((state) => state.showToast);
   const [guestReachedCompletion, setGuestReachedCompletion] = useState(false);
-  const [islandOpened, setIslandOpened] = useState(false);
   const completionRequested = useRef(false);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const article = useMemo(
@@ -242,14 +240,8 @@ export default function InsightArticleActions({
         if (completionRequested.current) return;
         completionRequested.current = true;
         recordProgress(documentId, {
-          onSuccess: (result) => {
-            setIslandOpened(result.island.conqueredNow);
-            showToast(
-              result.island.conqueredNow
-                ? '이 땅의 물길을 모두 열었어요.'
-                : '여기까지 읽은 기록을 남겼어요.',
-              'success',
-            );
+          onSuccess: () => {
+            showToast('여기까지 읽은 기록을 남겼어요.', 'success');
             // 완독 토스트는 위에서 이미 낸다 — 컨페티만 세션당 1회 더한다
             // (기존 markInsightRead/recordProgress 완료 지점과 합침,
             // 회장 지시 2026-09-17 ask 2).
@@ -318,7 +310,7 @@ export default function InsightArticleActions({
             첫 편은 여기까지 전부 열려 있습니다.
           </p>
           <p className="font-designer-12r mt-50 text-text-subtle">
-            로그인하면 하루 다섯 물길과 읽은 자리를 이어서 기록해요.
+            로그인하면 읽은 자리를 이어서 기록해요.
           </p>
           <Button
             asChild
@@ -330,23 +322,12 @@ export default function InsightArticleActions({
           </Button>
         </div>
       )}
-      {islandOpened && (
-        <output className="bg-fill-warning-subtle-default text-text-warning mt-150 flex items-center gap-100 rounded-200 p-150">
-          <Sparkles className="size-200" aria-hidden />
-          <div>
-            <p className="font-designer-14b">이 땅의 물길을 모두 열었어요</p>
-            <p className="font-designer-12r mt-25">
-              바다에서 이 땅이 더 가까이 보입니다.
-            </p>
-          </div>
-        </output>
-      )}
       {completionVisibility === 'PREVIEW' ? (
         <p
           className="font-designer-13m mt-250 border-t border-border-subtle pt-250 text-text-subtle"
           data-testid="insight-completion-preview"
         >
-          끝까지 읽으면 다음 글과 관련 화두로 이어갈 수 있어요.
+          끝까지 읽으면 다음 글로 이어갈 수 있어요.
         </p>
       ) : (
         <div
@@ -408,7 +389,7 @@ export default function InsightArticleActions({
                 data-testid="insight-completion-next-fallback"
                 className="font-designer-14m flex min-h-700 items-center rounded-100 border border-border-subtle bg-background-disabled px-200 py-125 text-text-disabled-strong"
               >
-                이 개척지의 다음 글은 아직 열리지 않았어요.
+                이 주제의 다음 글은 아직 없어요.
               </output>
             )}
             <Button
@@ -421,11 +402,8 @@ export default function InsightArticleActions({
                   'border-border-inverse text-text-inverse hover:bg-background-dimmer hover:text-text-inverse',
               )}
             >
-              <Link
-                data-testid="insight-completion-koan"
-                href={journey.koanHref}
-              >
-                관련 화두 다시 생각하기
+              <Link data-testid="insight-completion-list" href="/insights">
+                다른 글 보기
               </Link>
             </Button>
           </div>

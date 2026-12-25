@@ -114,6 +114,7 @@ export function NewsVideoCard({
   publishedAt,
   summary,
   detailHref,
+  meta,
   className,
   testId = 'news-video-card',
   headingLevel = 'h3',
@@ -128,6 +129,8 @@ export function NewsVideoCard({
   summary?: string | null;
   /** 우리 소식 상세 페이지. 없으면 링크를 두지 않는다. */
   detailHref?: string;
+  /** 아래 줄에 덧붙이는 우리 쪽 정보. */
+  meta?: ReactNode;
   className?: string;
   testId?: string;
   headingLevel?: 'h2' | 'h3';
@@ -163,12 +166,15 @@ export function NewsVideoCard({
         </p>
       )}
       {one && (
-        <p
-          className="font-designer-14r mt-100 text-text-default"
-          data-testid="news-video-summary"
-        >
-          {one}
-        </p>
+        <div className="mt-150 rounded-150 bg-background-neutral-subtle px-150 py-125">
+          <p className="font-designer-12b text-text-brand">제로원 한 줄</p>
+          <p
+            className="font-designer-14r mt-50 text-text-default"
+            data-testid="news-video-summary"
+          >
+            {one}
+          </p>
+        </div>
       )}
       <div className="font-designer-13b mt-150 flex flex-wrap items-center gap-x-150 gap-y-50 border-t border-border-subtle pt-150 text-text-subtle">
         <a
@@ -181,6 +187,7 @@ export function NewsVideoCard({
           유튜브에서 보기
           <ExternalLink className="size-125" aria-hidden />
         </a>
+        {meta}
         {detailHref && (
           <Link
             href={detailHref}

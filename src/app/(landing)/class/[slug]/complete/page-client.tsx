@@ -3,7 +3,6 @@
 import confetti from 'canvas-confetti';
 import { Link as LinkIcon } from 'lucide-react';
 import Image from 'next/image';
-import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { cn } from '@/components/common/ui/(shadcn)/lib/utils';
@@ -273,12 +272,14 @@ export default function CourseCompletePage() {
           </Button>
         </div>
 
-        <Link
-          href="/class"
-          className="mt-300 font-designer-16m text-text-brand"
+        <button
+          type="button"
+          onClick={() => goWithFeedback('/')}
+          disabled={submitNextPlan.isPending}
+          className="mt-300 min-h-550 font-designer-16m text-text-brand"
         >
           건너뛰기
-        </Link>
+        </button>
       </div>
     </div>
   );

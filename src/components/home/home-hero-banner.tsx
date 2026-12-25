@@ -45,7 +45,7 @@ export default function HomeHeroBanner() {
                 className="w-full rounded-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 max-md:bg-background-accent-rose-strong max-md:text-text-inverse max-md:hover:bg-rose-700 max-md:active:bg-rose-700"
               >
                 <Link data-testid="mobile-home-primary-cta" href="/insights">
-                  인사이트 바다 탐색
+                  인사이트 읽기
                 </Link>
               </Button>
               <Button
@@ -98,7 +98,7 @@ export default function HomeHeroBanner() {
                 size="medium"
                 className="rounded-150 bg-background-accent-rose-strong text-text-inverse hover:bg-rose-700 active:bg-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2"
               >
-                <Link href="/insights">인사이트 바다 탐색</Link>
+                <Link href="/insights">인사이트 읽기</Link>
               </Button>
               <Button
                 asChild

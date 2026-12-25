@@ -1,7 +1,6 @@
 'use client';
 
 import { RefreshCw } from 'lucide-react';
-import Link from 'next/link';
 import Button from '@/components/common/ui/button';
 
 export default function InsightsError({ reset }: { reset: () => void }) {
@@ -13,7 +12,7 @@ export default function InsightsError({ reset }: { reset: () => void }) {
       >
         <div data-testid="route-error" className="contents" />
         <h1 className="font-designer-20b text-text-strong">
-          학습지도를 불러오지 못했어요
+          인사이트를 불러오지 못했어요
         </h1>
         <p className="font-designer-14r text-text-subtle">
           예시 데이터로 바꾸지 않았어요. 잠시 후 다시 시도해 주세요.
@@ -27,12 +26,6 @@ export default function InsightsError({ reset }: { reset: () => void }) {
         >
           다시 시도
         </Button>
-        <Link
-          href="/insights/koans"
-          className="font-designer-14b inline-flex min-h-600 items-center justify-center rounded-150 border border-border-default px-300 text-text-strong"
-        >
-          화두 보기
-        </Link>
       </section>
     </div>
   );
