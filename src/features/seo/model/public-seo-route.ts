@@ -111,6 +111,8 @@ const isPublicSeoSegments = (segments: string[]): boolean => {
 
   const [root, branch, identifier] = segments;
   if (root === 'insights' && branch === 'land') return Boolean(identifier);
+  // 갈래 목록은 비회원·검색 로봇에게 열린 공개 주소다.
+  if (root === 'insights' && branch === 'category') return Boolean(identifier);
   if (root === 'insights' && branch === 'koans') {
     return POSITIVE_INTEGER.test(identifier);
   }

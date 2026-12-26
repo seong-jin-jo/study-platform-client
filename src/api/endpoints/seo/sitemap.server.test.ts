@@ -20,6 +20,12 @@ vi.mock('./insight-seo.server', () => ({
     },
   ]),
 }));
+const { loadInsightEntries } = vi.hoisted(() => ({
+  loadInsightEntries: vi.fn(),
+}));
+vi.mock('@/components/insights/insight-listing.server', () => ({
+  loadInsightEntries,
+}));
 const { getNewsSitemapResourcesInServer } = vi.hoisted(() => ({
   getNewsSitemapResourcesInServer: vi.fn(),
 }));
@@ -87,6 +93,34 @@ describe('atomic sitemap partitions', () => {
       '/news',
       '/class/claude-code-challenge',
     ]);
+  });
+
+  it('lists only insight categories that have articles', async () => {
+    getNewsSitemapResourcesInServer.mockResolvedValue([]);
+    loadInsightEntries.mockResolvedValue([
+      { category: 'record', updatedAt: '2026-12-23T00:00:00+09:00' },
+      { category: 'record', updatedAt: '2026-12-24T00:00:00+09:00' },
+    ]);
+
+    const paths = (await collectSitemapResources()).map(
+      (item) => item.canonicalPath,
+    );
+
+    expect(paths).toContain('/insights/category/record');
+    expect(paths).not.toContain('/insights/category/column');
+    expect(paths).not.toContain('/insights/category/news-note');
+  });
+
+  it('keeps the sitemap when the category lookup fails', async () => {
+    getNewsSitemapResourcesInServer.mockResolvedValue([]);
+    loadInsightEntries.mockRejectedValue(new Error('cms down'));
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    const paths = (await collectSitemapResources()).map(
+      (item) => item.canonicalPath,
+    );
+
+    expect(paths).toContain('/insights/a');
   });
 
   it('escapes XML and builds a sitemap index without partial output', () => {

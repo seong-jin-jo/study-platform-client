@@ -118,9 +118,7 @@ test.describe('SPRINT8 인사이트 프론트 렌더', () => {
         page.getByRole('heading', { name: heading, exact: true }),
       ).toBeVisible();
     }
-    await expect(
-      page.getByText(/ZERO-ONE 편집팀 · 읽는 데 \d+분/),
-    ).toBeVisible();
+    await expect(page.getByText(/읽는 데 \d+분/)).toBeVisible();
     await expect(page.getByText('조회 396', { exact: true })).toBeVisible();
     await expect(page.getByText('도움됨 37', { exact: true })).toBeVisible();
     await expect(page.getByTestId('insight-completion-journey')).toBeVisible();

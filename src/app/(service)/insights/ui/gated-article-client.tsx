@@ -1,21 +1,24 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import type { ArticleTeaser } from '@/types/insights/article';
+import type { InsightArticleContext } from '@/components/insights/insight-categories';
+import { usePublicAuthBootstrapState } from '@/features/auth/client/public-auth-bootstrap';
+import { PUBLIC_AUTH_BOOTSTRAP_STATES } from '@/features/auth/client/public-auth-bootstrap-state';
 import { useAuthReady } from '@/features/auth/model/use-auth';
 import {
   fetchPrivateArticleBodyWithRefresh,
   type PrivateArticleBodyResponse,
 } from '@/features/seo/api/private-article-body';
-import { PUBLIC_AUTH_BOOTSTRAP_STATES } from '@/features/auth/client/public-auth-bootstrap-state';
-import { usePublicAuthBootstrapState } from '@/features/auth/client/public-auth-bootstrap';
+import type { ArticleTeaser } from '@/types/insights/article';
 import BlogDetailPage from './blog-detail-page';
 import LockedArticleView from './locked-article-view';
 
 export default function GatedArticleClient({
   teaser,
+  context,
 }: {
   teaser: ArticleTeaser;
+  context?: InsightArticleContext;
 }) {
   const { isHydrated, isAuthenticated, memberId } = useAuthReady();
   const bootstrapState = usePublicAuthBootstrapState();
@@ -54,6 +57,7 @@ export default function GatedArticleClient({
         memberId={memberId}
         authDegraded={body.access.authDegraded}
         accessMeta={teaser}
+        context={context}
       />
     );
   }

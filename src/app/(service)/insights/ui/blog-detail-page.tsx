@@ -1,5 +1,6 @@
 'use client';
 
+import { ExternalLink } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -36,6 +37,15 @@ import {
 import InsightArticleActions, {
   resolvePublicSocialProofSnapshot,
 } from '@/components/insights/insight-article-actions';
+import { InsightArticleHeading } from '@/components/insights/insight-article-heading';
+import {
+  findInsightCategory,
+  formatInsightDate,
+  INSIGHT_AUTHOR_NAME,
+  type InsightArticleContext,
+  insightCategoryPath,
+  isInsightSourceBlock,
+} from '@/components/insights/insight-categories';
 import { useAuthReady } from '@/features/auth/model/use-auth';
 import { useInsightMapQuery } from '@/hooks/queries/insights/use-insight-worldmap-query';
 import type {
@@ -49,6 +59,8 @@ interface BlogDetailPageProps {
   authDegraded: boolean;
   memberId?: number;
   readOnly?: boolean;
+  /** 갈래 정보. 없으면(앱인토스 읽기 화면) 갈래 머리와 이어 읽기를 내지 않는다. */
+  context?: InsightArticleContext;
 }
 
 // 이모티콘 인라인 크기. emoticon-shortcode.ts 의 EMOTICON_SIZE_CLASS 규격과
@@ -442,6 +454,7 @@ export default function BlogDetailPage({
   authDegraded,
   memberId,
   readOnly = false,
+  context,
 }: BlogDetailPageProps) {
   const { memberId: hydratedMemberId } = useAuthReady();
   const effectiveMemberId = hydratedMemberId ?? memberId;
@@ -1157,10 +1170,10 @@ export default function BlogDetailPage({
       <div className="sticky top-[3px] z-20 bg-fill-neutral-strong-default text-text-inverse">
         <div className="mx-auto flex min-h-600 max-w-9250 items-center px-300 sm:px-500 lg:px-0">
           <Link
-            href="/insights"
+            href={context ? insightCategoryPath(context.category) : '/insights'}
             className="font-designer-13b inline-flex min-h-550 items-center text-text-inverse"
           >
-            ← 인사이트
+            ← {findInsightCategory(context?.category)?.label ?? '인사이트'}
           </Link>
         </div>
       </div>
@@ -1189,23 +1202,30 @@ export default function BlogDetailPage({
         <article className="lg:min-w-0 @container">
           {/* 헤더 영역 */}
           <header className="mb-225 border-b border-border-subtle pb-200">
-            <p className="font-designer-12b text-text-subtlest">
-              {accessMeta.islandName ?? article.category?.name ?? '인사이트'}
-            </p>
-
-            {/* 제목 */}
-            <h1 className="mt-100 text-[26px] font-bold leading-[1.35] text-text-strong sm:text-[34px]">
-              {article.title}
-            </h1>
+            <InsightArticleHeading
+              category={context?.category}
+              topic={
+                accessMeta.islandName ?? article.category?.name ?? '인사이트'
+              }
+              title={article.title}
+            />
             {/* meta 행: 편집팀·분 정보 + 저장·도움됐어요(시안 .meta .acts,
                 핫픽스 2026-09-17 ask 2). 하단 InsightArticleActions 와
                 같은 쿼리 캐시를 공유해서 상태가 같이 움직인다. */}
             <div className="mt-150 flex flex-wrap items-center justify-between gap-150">
-              <p className="font-designer-12b text-text-subtlest">
-                {/* 편집팀 계정 메일(insight-editor@zeroone.local)이 독자 화면에 그대로
-                    노출되던 것을 뺀다. 시안에도 없는 정보이고 내부 주소다.
-                    PR #462 에서 한 번 제거했는데 Sprint8 충돌 해소로 되살아났다. */}
-                {`ZERO-ONE 편집팀 · 읽는 데 ${readingMinutesValue}분`}
+              {/* 글쓴이는 이름으로만 밝힌다(내부 계정 메일은 화면에 내지 않는다). */}
+              <p className="font-designer-14m flex flex-wrap items-center gap-x-100 text-text-subtle">
+                <b className="font-designer-14b w-full text-text-strong sm:w-auto">
+                  {INSIGHT_AUTHOR_NAME}
+                </b>
+                {formatInsightDate(context?.publishedAt) && (
+                  <span className="whitespace-nowrap">
+                    발행 {formatInsightDate(context?.publishedAt)}
+                  </span>
+                )}
+                <span className="whitespace-nowrap">
+                  읽는 데 {readingMinutesValue}분
+                </span>
               </p>
               {!readOnly ? (
                 <ArticleTopActions
@@ -1219,6 +1239,26 @@ export default function BlogDetailPage({
               viewCount={socialProof?.viewCount ?? 0}
               helpfulCount={socialProof?.helpfulCount ?? 0}
             />
+            {context?.source && (
+              <a
+                href={context.source.url}
+                target="_blank"
+                rel="nofollow noopener noreferrer"
+                data-testid="insight-source-box"
+                className="mt-200 flex items-center gap-150 rounded-150 border border-border-default bg-background-alternative px-200 py-150"
+              >
+                <ExternalLink
+                  className="size-200 flex-none text-text-subtle"
+                  aria-hidden="true"
+                />
+                <span className="font-designer-13m min-w-0 text-text-subtle">
+                  원문 · {context.source.outlet}
+                  <b className="font-designer-15b block break-keep text-text-strong">
+                    {context.source.title}
+                  </b>
+                </span>
+              </a>
+            )}
           </header>
 
           {/* zo-toc 마커가 본문에 있으면 section 오버라이드가 그 자리에서
@@ -1248,7 +1288,10 @@ export default function BlogDetailPage({
               }
             `}</style>
             {article.blocks?.map((block: any, index: number) =>
-              renderBlock(block, index),
+              // 원문 인용 블록은 머리의 원문 상자가 대신 보여 준다.
+              context?.source && isInsightSourceBlock(block)
+                ? null
+                : renderBlock(block, index),
             )}
             {/* 마지막 절은 그 뒤에 h2(n+1)가 없어 위 h2 오버라이드가 못
                 잡는다. 본문 끝에서 마지막 절 하나만 내보낸다(§2). h2 렌더
@@ -1277,6 +1320,7 @@ export default function BlogDetailPage({
                 islandSlug: accessMeta.islandSlug,
               }}
               memberId={effectiveMemberId}
+              context={context}
             />
           ) : null}
         </article>

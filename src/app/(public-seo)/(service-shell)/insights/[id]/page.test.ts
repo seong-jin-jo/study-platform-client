@@ -7,9 +7,14 @@ const getArticleForSeo = vi.fn();
 vi.mock('@/api/endpoints/seo/insight-seo.server', () => ({
   getArticleForSeo: (slug: string) => getArticleForSeo(slug),
 }));
+const getInsightArticleMeta = vi.fn();
+vi.mock('@/components/insights/insight-listing.server', () => ({
+  loadInsightEntries: vi.fn(async () => []),
+}));
 vi.mock('@/api/product/article-access', () => ({
   ArticleAccessError: class ArticleAccessError extends Error {},
   fetchPublicArticleBodyByDocumentId: vi.fn(),
+  getInsightArticleMeta: () => getInsightArticleMeta(),
   resolveArticleAccess: vi.fn(),
 }));
 vi.mock('@/app/(service)/insights/ui/blog-detail-page', () => ({
@@ -18,11 +23,15 @@ vi.mock('@/app/(service)/insights/ui/blog-detail-page', () => ({
 vi.mock('@/app/(service)/insights/ui/gated-article-client', () => ({
   default: () => null,
 }));
-vi.mock('@/components/common/seo/json-ld', () => ({ JsonLd: () => null }));
+vi.mock('@/components/common/seo/json-ld', () => ({
+  BreadcrumbList: () => null,
+  JsonLd: () => null,
+}));
 vi.mock('@/components/insights/insight-core-event-trackers', () => ({
   ArticleViewTracker: () => null,
 }));
 
+import { buildArticleSchema } from './insight-article-seo';
 import { generateMetadata } from './page';
 
 const document = (overrides: Record<string, unknown> = {}) => ({
@@ -43,6 +52,8 @@ const document = (overrides: Record<string, unknown> = {}) => ({
 describe('공개 글 상세 SEO metadata', () => {
   beforeEach(() => {
     getArticleForSeo.mockReset();
+    getInsightArticleMeta.mockReset();
+    getInsightArticleMeta.mockResolvedValue(new Map());
   });
 
   it('og 세트가 사이트 공통값이 아니라 그 글의 값이다', async () => {
@@ -53,7 +64,7 @@ describe('공개 글 상세 SEO metadata', () => {
     });
 
     expect(metadata.title).toBe(
-      '인덱스를 걸었는데 왜 더 느려졌나 | ZERO ONE IT',
+      '인덱스를 걸었는데 왜 더 느려졌나 · 기록 · ZERO ONE IT',
     );
     expect(metadata.alternates?.canonical).toBe(
       'https://www.zeroone.it.kr/insights/index-made-query-slower',
@@ -93,7 +104,7 @@ describe('공개 글 상세 SEO metadata', () => {
     expect(second.openGraph?.url).not.toBe(first.openGraph?.url);
   });
 
-  it('표지가 없으면 사이트 기본 이미지로 떨어진다', async () => {
+  it('표지가 없으면 갈래 기본 이미지로 떨어진다', async () => {
     // 글별로 가르려다 미리보기 이미지를 잃으면 개선이 아니다.
     // TC-S8-REG-003 이 공개 상세에 og:image 가 있을 것을 요구한다.
     getArticleForSeo.mockResolvedValue(document({ coverUrl: null }));
@@ -103,10 +114,64 @@ describe('공개 글 상세 SEO metadata', () => {
     });
 
     expect(metadata.openGraph).toMatchObject({
-      images: ['https://www.zeroone.it.kr/images/og-image.png'],
+      images: ['https://www.zeroone.it.kr/images/og-insights-record.png'],
     });
     expect(metadata.twitter).toMatchObject({
-      images: ['https://www.zeroone.it.kr/images/og-image.png'],
+      images: ['https://www.zeroone.it.kr/images/og-insights-record.png'],
     });
+  });
+
+  it('CMS 갈래와 발행일이 제목·og·Article 데이터에 실린다', async () => {
+    const meta = {
+      categorySlug: 'news-note',
+      publishedAt: '2026-12-26T09:00:00+09:00',
+      source: {
+        outlet: '요즘IT',
+        title: '원문 제목',
+        url: 'https://example.com/origin',
+      },
+    };
+    getArticleForSeo.mockResolvedValue(document());
+    getInsightArticleMeta.mockResolvedValue(
+      new Map([['index-made-query-slower', meta]]),
+    );
+
+    const metadata = await generateMetadata({
+      params: Promise.resolve({ id: 'index-made-query-slower' }),
+    });
+    const { schema, breadcrumbs } = buildArticleSchema(
+      document() as never,
+      meta,
+      true,
+    );
+
+    expect(metadata.title).toContain('· 소식 해설 · ZERO ONE IT');
+    expect(metadata.openGraph).toMatchObject({
+      section: '소식 해설',
+      publishedTime: meta.publishedAt,
+    });
+    expect(schema).toMatchObject({
+      articleSection: '소식 해설',
+      datePublished: meta.publishedAt,
+      dateModified: '2026-08-30T00:00:00Z',
+      isBasedOn: 'https://example.com/origin',
+      author: { '@type': 'Organization', name: 'ZERO ONE IT' },
+    });
+    expect(breadcrumbs.map((item) => item.name)).toEqual([
+      '인사이트',
+      '소식 해설',
+      '인덱스를 걸었는데 왜 더 느려졌나',
+    ]);
+  });
+
+  it('60자를 넘는 제목은 갈래 이름을 뺀다', async () => {
+    const long = '아주 긴 제목'.repeat(8);
+    getArticleForSeo.mockResolvedValue(document({ title: long }));
+
+    const metadata = await generateMetadata({
+      params: Promise.resolve({ id: 'index-made-query-slower' }),
+    });
+
+    expect(metadata.title).toBe(`${long} · ZERO ONE IT`);
   });
 });

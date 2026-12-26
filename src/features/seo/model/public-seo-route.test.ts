@@ -15,6 +15,8 @@ describe('PUBLIC_SEO exact route matcher', () => {
     '/insights',
     '/insights/koans',
     '/insights/land/deploy-ops',
+    '/insights/category/record',
+    '/insights/category/column',
     '/insights/zero-downtime-deploy',
     '/insights/koans/42',
     '/community',

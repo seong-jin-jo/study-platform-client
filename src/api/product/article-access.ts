@@ -3,9 +3,9 @@ import 'server-only';
 import qs from 'qs';
 import { cache } from 'react';
 import {
+  type StrapiCollectionResponse,
   strapiFetch,
   strapiFetchNoStore,
-  type StrapiCollectionResponse,
 } from '@/api/strapi/api/common-strapi-fetch';
 import {
   fetchArticles,
@@ -249,3 +249,9 @@ export const resolveArticleAccess = cache(
     };
   },
 );
+
+// 갈래·발행일·원문 조회. 화면 모듈은 Strapi 를 직접 부르지 않고 여기를 지난다.
+export {
+  getInsightArticleMeta,
+  type InsightArticleMeta,
+} from '@/api/strapi/api/insight-article-meta.server';

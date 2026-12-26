@@ -61,6 +61,7 @@ for (const pathname of [
   '/insights/clean-architecture',
   '/insights/DDD_개론',
   '/insights/land/database',
+  '/insights/category/record',
   '/insights/koans',
   '/insights/koans/7',
   '/community',

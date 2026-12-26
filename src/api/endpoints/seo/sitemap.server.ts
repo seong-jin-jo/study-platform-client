@@ -2,6 +2,11 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { getCommunitySitemapResourcesInServer } from '@/api/endpoints/community/community-seo.server';
 import { getPublicProfileSitemapResourcesInServer } from '@/api/endpoints/community/public-profile.server';
 import { getNewsSitemapResourcesInServer } from '@/api/endpoints/news/news.server';
+import {
+  INSIGHT_CATEGORIES,
+  insightCategoryPath,
+} from '@/components/insights/insight-categories';
+import { loadInsightEntries } from '@/components/insights/insight-listing.server';
 import { escapeXml } from '@/utils/xml';
 import { getInsightSitemapResourcesInServer } from './insight-seo.server';
 
@@ -122,6 +127,34 @@ const staticResources = () => {
   }));
 };
 
+// 글이 있는 인사이트 갈래만 싣는다(빈 갈래는 noindex 다). 갈래 조회가 실패해도
+// 나머지 사이트맵은 나가야 하므로 빈 목록으로 떨어뜨린다.
+const categoryResources = async () => {
+  try {
+    const entries = await loadInsightEntries();
+    return INSIGHT_CATEGORIES.flatMap(({ slug }) => {
+      const updated = entries
+        .filter((entry) => entry.category === slug)
+        .map((entry) => entry.updatedAt ?? entry.publishedAt)
+        .filter((value): value is string => Boolean(value))
+        .sort((left, right) => Date.parse(right) - Date.parse(left));
+      if (updated.length === 0) return [];
+      const canonicalPath = insightCategoryPath(slug);
+      return [
+        {
+          type: 'STATIC' as const,
+          key: canonicalPath,
+          canonicalPath,
+          updatedAt: updated[0],
+        },
+      ];
+    });
+  } catch (error) {
+    console.error('[sitemap] 인사이트 갈래를 건너뜀', error);
+    return [];
+  }
+};
+
 const newsResources = async (): Promise<SitemapResource[]> =>
   (await getNewsSitemapResourcesInServer()).map((resource) => ({
     type: 'NEWS' as const,
@@ -164,7 +197,7 @@ export const collectSitemapResources = async (scope?: {
   upperInclusiveKey: string;
 }): Promise<SitemapResource[]> => {
   if (scope?.type === 'STATIC') {
-    return staticResources()
+    return [...staticResources(), ...(await categoryResources())]
       .filter(
         (resource) =>
           (scope.lowerExclusiveKey === null ||
@@ -191,7 +224,7 @@ export const collectSitemapResources = async (scope?: {
         partitionEndInclusive: scope.upperInclusiveKey,
       }
     : {};
-  const [insights, community, profiles, news] = await Promise.all([
+  const [insights, community, profiles, news, categories] = await Promise.all([
     !scope || ['ARTICLE', 'ISLAND', 'KOAN'].includes(scope.type)
       ? getInsightSitemapResourcesInServer({
           ...range,
@@ -208,10 +241,12 @@ export const collectSitemapResources = async (scope?: {
       ? getPublicProfileSitemapResourcesInServer(range)
       : [],
     scope ? [] : newsResourcesOrEmpty(),
+    scope ? [] : categoryResources(),
   ]);
 
   return [
     ...(scope ? [] : staticResources()),
+    ...categories,
     // 개척지·화두 화면은 인사이트 목록으로 돌려보내므로 글만 싣는다.
     ...insights.flatMap((resource) =>
       resource.type === 'ARTICLE'

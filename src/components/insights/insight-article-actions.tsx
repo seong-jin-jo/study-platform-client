@@ -9,6 +9,8 @@ import { cn } from '@/components/common/ui/(shadcn)/lib/utils';
 import Button from '@/components/common/ui/button';
 import ToggleButton from '@/components/common/ui/toggle/button';
 import { triggerReadCelebration } from '@/components/insights/article-celebration';
+import type { InsightArticleContext } from '@/components/insights/insight-categories';
+import { InsightContinuation } from '@/components/insights/insight-continuation';
 import SaveResourceButton from '@/components/saved-resource/save-resource-button';
 import {
   useInsightHelpfulMutation,
@@ -140,11 +142,13 @@ export default function InsightArticleActions({
   documentId,
   fallback,
   memberId,
+  context,
 }: {
   articleSlug: string;
   documentId: string;
   fallback: CompletionFallback;
   memberId?: number;
+  context?: InsightArticleContext;
 }) {
   const map = useInsightMapQuery();
   const helpful = useInsightHelpfulMutation();
@@ -322,7 +326,9 @@ export default function InsightArticleActions({
           </Button>
         </div>
       )}
-      {completionVisibility === 'PREVIEW' ? (
+      {context ? (
+        <InsightContinuation context={context} />
+      ) : completionVisibility === 'PREVIEW' ? (
         <p
           className="font-designer-13m mt-250 border-t border-border-subtle pt-250 text-text-subtle"
           data-testid="insight-completion-preview"

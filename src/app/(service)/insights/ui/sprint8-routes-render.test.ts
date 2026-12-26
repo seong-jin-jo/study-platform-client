@@ -320,10 +320,11 @@ describe('SPRINT8 주요 화면 렌더', () => {
     expect(bodyMarkup).not.toContain('물길');
     // 본문 화면은 글쓴이를 이름으로만 밝힌다. 편집팀 계정 메일은 내부 주소라
     // 독자 화면에 넣지 않는다(PR #462 에서 제거한 결함이 Sprint8 충돌 해소로
-    // 되살아났던 자리다). 그래서 이름은 있어야 하고 메일은 없어야 한다.
+    // 되살아났던 자리다). 글쓴이 표기는 'ZERO ONE IT 운영자' 하나이고 메일은 없어야 한다.
     // 읽는 시간은 본문 길이에서 계산한다. 값을 고정으로 단언하면 모든 글이
     // 같은 시간이어야만 통과하게 되므로 자리와 형식만 확인한다.
-    expect(bodyMarkup).toMatch(/ZERO-ONE 편집팀 · 읽는 데 \d+분/);
+    expect(bodyMarkup).toContain('ZERO ONE IT 운영자');
+    expect(bodyMarkup.replaceAll('<!-- -->', '')).toMatch(/읽는 데 \d+분/);
     expect(bodyMarkup).not.toContain('editor@zeroone.test');
   });
 });
