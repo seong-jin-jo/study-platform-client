@@ -116,8 +116,8 @@ export const formatInsightMonth = (value: string | null | undefined) =>
     : null;
 
 /**
- * 글 끝에서 이어 읽을 것. 같은 갈래 다음 글은 바로 뒤에 나온 글, 최신 글이면
- * 바로 앞 글이다. 그 갈래에 글이 하나뿐이면 없다.
+ * 글 끝에서 이어 읽을 것. 같은 갈래 다음 글은 바로 앞서 나온(더 오래된) 글이다.
+ * 한 방향으로만 이어야 두 글이 서로를 가리키지 않는다. 가장 오래된 글은 없다.
  */
 export const pickContinuation = (
   entries: InsightEntry[],
@@ -130,7 +130,7 @@ export const pickContinuation = (
   const same = sorted.filter((entry) => entry.category === category);
   const index = same.findIndex((entry) => entry.slug === slug);
   // 목록에 없는 글(옛 개념글)은 그 갈래 최신 글로 잇는다.
-  const next = index < 0 ? same[0] : (same[index - 1] ?? same[index + 1]);
+  const next = index < 0 ? same[0] : same[index + 1];
   const others = INSIGHT_CATEGORIES.filter((item) => item.slug !== category)
     .map((item) => sorted.find((entry) => entry.category === item.slug))
     .filter((entry): entry is InsightEntry => entry !== undefined);

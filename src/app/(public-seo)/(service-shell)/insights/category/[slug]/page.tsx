@@ -1,12 +1,19 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
 import { BreadcrumbList, JsonLd } from '@/components/common/seo/json-ld';
 import {
   findInsightCategory,
+  type InsightCategory,
   insightCategoryPath,
 } from '@/components/insights/insight-categories';
+import { InsightCategoryTabs } from '@/components/insights/insight-category-tabs';
+import { InsightCardSkeletons } from '@/components/insights/insight-list-fallbacks';
 import { loadInsightEntries } from '@/components/insights/insight-listing.server';
-import { InsightListingScreen } from '@/components/insights/insight-listing-screen';
+import {
+  InsightListingScreen,
+  ListingHeader,
+} from '@/components/insights/insight-listing-screen';
 
 const SITE_ORIGIN = 'https://www.zeroone.it.kr';
 
@@ -15,17 +22,22 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
-const load = async ({ params }: Props) => {
-  // 정해진 세 갈래 밖의 주소는 404 다.
+// 정해진 세 갈래 밖의 주소는 404 다. 응답을 흘려보내기 전에 확인한다.
+const requireCategory = async ({ params }: Props) => {
   const category = findInsightCategory((await params).slug);
   if (!category) notFound();
+  return category;
+};
+
+const loadCategory = async (category: InsightCategory) => {
   const entries = await loadInsightEntries();
   const articles = entries.filter((entry) => entry.category === category.slug);
-  return { category, entries, articles };
+  return { entries, articles };
 };
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
-  const { category, articles } = await load(props);
+  const category = await requireCategory(props);
+  const { articles } = await loadCategory(category);
   const title = `${category.label} · ZERO ONE IT`;
   const url = `${SITE_ORIGIN}${insightCategoryPath(category.slug)}`;
   const images = [`${SITE_ORIGIN}/images/og-insights-${category.slug}.png`];
@@ -53,8 +65,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   };
 }
 
-export default async function InsightCategoryPage(props: Props) {
-  const { category, entries, articles } = await load(props);
+async function CategoryListing({ category }: { category: InsightCategory }) {
+  const { entries, articles } = await loadCategory(category);
   const url = `${SITE_ORIGIN}${insightCategoryPath(category.slug)}`;
   return (
     <>
@@ -84,5 +96,26 @@ export default async function InsightCategoryPage(props: Props) {
       />
       <InsightListingScreen category={category} entries={entries} />
     </>
+  );
+}
+
+export default async function InsightCategoryPage(props: Props) {
+  const category = await requireCategory(props);
+  return (
+    <Suspense
+      fallback={
+        <main className="mx-auto w-full max-w-14100 px-200 pt-300 pb-500 lg:pt-600 lg:pb-800">
+          <ListingHeader category={category} />
+          <div className="mt-250 lg:mt-300">
+            <InsightCategoryTabs current={category.slug} />
+          </div>
+          <div className="mt-200 lg:mt-250">
+            <InsightCardSkeletons />
+          </div>
+        </main>
+      }
+    >
+      <CategoryListing category={category} />
+    </Suspense>
   );
 }

@@ -9,7 +9,8 @@ vi.mock('@/api/endpoints/seo/insight-seo.server', () => ({
 }));
 const getInsightArticleMeta = vi.fn();
 vi.mock('@/components/insights/insight-listing.server', () => ({
-  loadInsightEntries: vi.fn(async () => []),
+  loadContinuationEntries: vi.fn(async () => []),
+  withDetailTimeout: <T>(task: Promise<T>) => task,
 }));
 vi.mock('@/api/product/article-access', () => ({
   ArticleAccessError: class ArticleAccessError extends Error {},
@@ -104,7 +105,7 @@ describe('공개 글 상세 SEO metadata', () => {
     expect(second.openGraph?.url).not.toBe(first.openGraph?.url);
   });
 
-  it('표지가 없으면 갈래 기본 이미지로 떨어진다', async () => {
+  it('표지가 없으면 글별 공유 카드를 낸다', async () => {
     // 글별로 가르려다 미리보기 이미지를 잃으면 개선이 아니다.
     // TC-S8-REG-003 이 공개 상세에 og:image 가 있을 것을 요구한다.
     getArticleForSeo.mockResolvedValue(document({ coverUrl: null }));
@@ -114,10 +115,14 @@ describe('공개 글 상세 SEO metadata', () => {
     });
 
     expect(metadata.openGraph).toMatchObject({
-      images: ['https://www.zeroone.it.kr/images/og-insights-record.png'],
+      images: [
+        'https://www.zeroone.it.kr/og/insights/index-made-query-slower.png',
+      ],
     });
     expect(metadata.twitter).toMatchObject({
-      images: ['https://www.zeroone.it.kr/images/og-insights-record.png'],
+      images: [
+        'https://www.zeroone.it.kr/og/insights/index-made-query-slower.png',
+      ],
     });
   });
 

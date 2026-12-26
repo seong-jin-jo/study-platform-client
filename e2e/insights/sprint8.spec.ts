@@ -121,15 +121,11 @@ test.describe('SPRINT8 인사이트 프론트 렌더', () => {
     await expect(page.getByText(/읽는 데 \d+분/)).toBeVisible();
     await expect(page.getByText('조회 396', { exact: true })).toBeVisible();
     await expect(page.getByText('도움됨 37', { exact: true })).toBeVisible();
-    await expect(page.getByTestId('insight-completion-journey')).toBeVisible();
-    // 2026-08-25 회장 결정: 완독 후속 카드는 시안대로 다음 글 + 관련 화두 2개로
-    // 줄였다. 공부방·바다 카드는 더 이상 렌더되지 않는다.
-    for (const testId of [
-      'insight-completion-next',
-      'insight-completion-koan',
-    ]) {
-      await expect(page.getByTestId(testId)).toBeVisible();
-    }
+    await expect(page.getByTestId('insight-continuation')).toBeVisible();
+    // 글 끝은 같은 갈래 다음 글과 갈래 목록이다. 옛 완독 카드는 없다.
+    await expect(
+      page.getByTestId('insight-continuation-category'),
+    ).toBeVisible();
     await expect(page.getByTestId('insight-completion-room')).toHaveCount(0);
     await expect(page.getByTestId('insight-completion-sea')).toHaveCount(0);
     await expect(page.getByText('여기서 막혔나요')).toHaveCount(0);

@@ -128,6 +128,37 @@ function EmptyState({
   );
 }
 
+export function ListingHeader({ category }: { category?: InsightCategory }) {
+  return (
+    <>
+      {category && (
+        <nav aria-label="현재 위치" className="-mt-150">
+          <ol className="font-designer-13m flex items-center gap-25 text-text-subtle">
+            <li>
+              <Link
+                href="/insights"
+                className="inline-flex min-h-550 items-center underline underline-offset-2"
+              >
+                인사이트
+              </Link>
+            </li>
+            <li aria-current="page" className="flex items-center gap-25">
+              <ChevronRight className="size-175" aria-hidden="true" />
+              {category.label}
+            </li>
+          </ol>
+        </nav>
+      )}
+      <h1 className="font-designer-28b lg:font-designer-32b text-text-strong">
+        {category ? category.label : '인사이트'}
+      </h1>
+      <p className="font-designer-15r mt-50 break-keep text-text-subtle">
+        {category ? category.intro : INSIGHT_LIST_INTRO}
+      </p>
+    </>
+  );
+}
+
 /** 인사이트 전체 목록과 갈래 목록이 같이 쓰는 화면. */
 export function InsightListingScreen({
   category,
@@ -141,28 +172,7 @@ export function InsightListingScreen({
     : entries;
   return (
     <main className="mx-auto w-full max-w-14100 px-200 pt-300 pb-500 lg:pt-600 lg:pb-800">
-      {category && (
-        <nav aria-label="현재 위치" className="-mt-150">
-          <ol className="font-designer-13m flex items-center gap-25 text-text-subtle">
-            <li>
-              <Link
-                href="/insights"
-                className="inline-flex min-h-550 items-center underline underline-offset-2"
-              >
-                인사이트
-              </Link>
-            </li>
-            <ChevronRight className="size-175" aria-hidden="true" />
-            <li aria-current="page">{category.label}</li>
-          </ol>
-        </nav>
-      )}
-      <h1 className="font-designer-28b lg:font-designer-32b text-text-strong">
-        {category ? category.label : '인사이트'}
-      </h1>
-      <p className="font-designer-15r mt-50 break-keep text-text-subtle">
-        {category ? category.intro : INSIGHT_LIST_INTRO}
-      </p>
+      <ListingHeader category={category} />
       {entries.length > 0 && (
         <div className="mt-250 lg:mt-300">
           <InsightCategoryTabs current={category?.slug} entries={entries} />

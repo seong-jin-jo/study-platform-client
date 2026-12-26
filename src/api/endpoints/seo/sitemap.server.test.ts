@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/api/endpoints/community/community-seo.server', () => ({
   getCommunitySitemapResourcesInServer: vi.fn(async () => []),
@@ -21,7 +21,7 @@ vi.mock('./insight-seo.server', () => ({
   ]),
 }));
 const { loadInsightEntries } = vi.hoisted(() => ({
-  loadInsightEntries: vi.fn(),
+  loadInsightEntries: vi.fn().mockResolvedValue([]),
 }));
 vi.mock('@/components/insights/insight-listing.server', () => ({
   loadInsightEntries,
@@ -216,6 +216,10 @@ describe('atomic sitemap partitions', () => {
 });
 
 describe('소식 사이트맵', () => {
+  beforeEach(() => {
+    loadInsightEntries.mockResolvedValue([]);
+  });
+
   const newsResource = (key: string) => ({
     key,
     canonicalPath: `/news/${key}`,

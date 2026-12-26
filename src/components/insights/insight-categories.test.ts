@@ -88,16 +88,15 @@ describe('인사이트 갈래 분류', () => {
     ).toBeUndefined();
   });
 
-  it('다음 글은 같은 갈래 바로 뒤 글, 최신 글이면 바로 앞 글이다', () => {
-    const all = [...records, entry('c1', 'column', 25)];
-    const next = (slug: string) =>
-      buildArticleContext(all, slug, undefined).next?.slug;
-
-    expect(next('r2')).toBe('r3');
-    expect(next('r3')).toBe('r2');
-    expect(
-      buildArticleContext(all, 'r2', undefined).others.map((item) => item.slug),
-    ).toEqual(['c1']);
+  it('다음 글은 같은 갈래의 더 오래된 글 한 방향이고, 가장 오래된 글에는 없다', () => {
+    const nextOf = (slug: string) =>
+      buildArticleContext(records, slug, {
+        categorySlug: 'record',
+        publishedAt: null,
+      }).next?.slug;
+    expect(nextOf('r3')).toBe('r2');
+    expect(nextOf('r2')).toBe('r1');
+    expect(nextOf('r1')).toBeUndefined();
   });
 
   it('갈래에 글이 하나뿐이면 다음 글이 없다', () => {

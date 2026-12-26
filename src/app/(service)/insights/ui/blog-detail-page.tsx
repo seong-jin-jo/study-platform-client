@@ -1,8 +1,6 @@
 'use client';
 
-import { ExternalLink } from 'lucide-react';
 import Image from 'next/image';
-import Link from 'next/link';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import rehypeRaw from 'rehype-raw';
@@ -23,13 +21,11 @@ import {
   ArticleProgressCelebration,
   ArticleTip,
   ArticleToc,
-  ArticleTopActions,
   BrowserChrome,
   detectChromeFrame,
   IslandGreeting,
   ReadMeter,
   SectionFeedback,
-  SocialProofLine,
   type TocItem,
   useArticleReadProgress,
   ZoScreenReveal,
@@ -37,13 +33,12 @@ import {
 import InsightArticleActions, {
   resolvePublicSocialProofSnapshot,
 } from '@/components/insights/insight-article-actions';
-import { InsightArticleHeading } from '@/components/insights/insight-article-heading';
 import {
-  findInsightCategory,
-  formatInsightDate,
-  INSIGHT_AUTHOR_NAME,
+  InsightArticleHeading,
+  InsightBackLink,
+} from '@/components/insights/insight-article-heading';
+import {
   type InsightArticleContext,
-  insightCategoryPath,
   isInsightSourceBlock,
 } from '@/components/insights/insight-categories';
 import { useAuthReady } from '@/features/auth/model/use-auth';
@@ -1169,12 +1164,7 @@ export default function BlogDetailPage({
       ) : null}
       <div className="sticky top-[3px] z-20 bg-fill-neutral-strong-default text-text-inverse">
         <div className="mx-auto flex min-h-600 max-w-9250 items-center px-300 sm:px-500 lg:px-0">
-          <Link
-            href={context ? insightCategoryPath(context.category) : '/insights'}
-            className="font-designer-13b inline-flex min-h-550 items-center text-text-inverse"
-          >
-            ← {findInsightCategory(context?.category)?.label ?? '인사이트'}
-          </Link>
+          <InsightBackLink context={context} />
         </div>
       </div>
       {authDegraded && (
@@ -1203,62 +1193,26 @@ export default function BlogDetailPage({
           {/* 헤더 영역 */}
           <header className="mb-225 border-b border-border-subtle pb-200">
             <InsightArticleHeading
-              category={context?.category}
+              context={context}
               topic={
                 accessMeta.islandName ?? article.category?.name ?? '인사이트'
               }
               title={article.title}
+              minutes={readingMinutesValue}
+              actions={
+                readOnly
+                  ? undefined
+                  : {
+                      articleSlug: article.slug,
+                      documentId: article.documentId,
+                      memberId: effectiveMemberId,
+                    }
+              }
+              proof={{
+                viewCount: socialProof?.viewCount ?? 0,
+                helpfulCount: socialProof?.helpfulCount ?? 0,
+              }}
             />
-            {/* meta 행: 편집팀·분 정보 + 저장·도움됐어요(시안 .meta .acts,
-                핫픽스 2026-09-17 ask 2). 하단 InsightArticleActions 와
-                같은 쿼리 캐시를 공유해서 상태가 같이 움직인다. */}
-            <div className="mt-150 flex flex-wrap items-center justify-between gap-150">
-              {/* 글쓴이는 이름으로만 밝힌다(내부 계정 메일은 화면에 내지 않는다). */}
-              <p className="font-designer-14m flex flex-wrap items-center gap-x-100 text-text-subtle">
-                <b className="font-designer-14b w-full text-text-strong sm:w-auto">
-                  {INSIGHT_AUTHOR_NAME}
-                </b>
-                {formatInsightDate(context?.publishedAt) && (
-                  <span className="whitespace-nowrap">
-                    발행 {formatInsightDate(context?.publishedAt)}
-                  </span>
-                )}
-                <span className="whitespace-nowrap">
-                  읽는 데 {readingMinutesValue}분
-                </span>
-              </p>
-              {!readOnly ? (
-                <ArticleTopActions
-                  articleSlug={article.slug}
-                  documentId={article.documentId}
-                  memberId={effectiveMemberId}
-                />
-              ) : null}
-            </div>
-            <SocialProofLine
-              viewCount={socialProof?.viewCount ?? 0}
-              helpfulCount={socialProof?.helpfulCount ?? 0}
-            />
-            {context?.source && (
-              <a
-                href={context.source.url}
-                target="_blank"
-                rel="nofollow noopener noreferrer"
-                data-testid="insight-source-box"
-                className="mt-200 flex items-center gap-150 rounded-150 border border-border-default bg-background-alternative px-200 py-150"
-              >
-                <ExternalLink
-                  className="size-200 flex-none text-text-subtle"
-                  aria-hidden="true"
-                />
-                <span className="font-designer-13m min-w-0 text-text-subtle">
-                  원문 · {context.source.outlet}
-                  <b className="font-designer-15b block break-keep text-text-strong">
-                    {context.source.title}
-                  </b>
-                </span>
-              </a>
-            )}
           </header>
 
           {/* zo-toc 마커가 본문에 있으면 section 오버라이드가 그 자리에서
@@ -1314,11 +1268,6 @@ export default function BlogDetailPage({
             <InsightArticleActions
               articleSlug={article.slug}
               documentId={article.documentId}
-              fallback={{
-                islandId: accessMeta.islandId,
-                islandName: accessMeta.islandName,
-                islandSlug: accessMeta.islandSlug,
-              }}
               memberId={effectiveMemberId}
               context={context}
             />

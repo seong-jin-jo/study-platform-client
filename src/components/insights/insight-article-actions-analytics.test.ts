@@ -108,11 +108,6 @@ beforeEach(async () => {
       createElement(InsightArticleActions, {
         articleSlug: 'deploy-first',
         documentId: 'document-1',
-        fallback: {
-          islandId: 1,
-          islandName: '배포와 운영',
-          islandSlug: 'deployment-operations',
-        },
         memberId: 7,
       }),
     ),
@@ -151,11 +146,6 @@ describe('helpful_click analytics', () => {
         createElement(InsightArticleActions, {
           articleSlug: 'deploy-first',
           documentId: 'document-1',
-          fallback: {
-            islandId: 1,
-            islandName: '배포와 운영',
-            islandSlug: 'deployment-operations',
-          },
           memberId: 7,
         }),
       ),

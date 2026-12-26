@@ -4,26 +4,35 @@ import { useRouter } from 'next/navigation';
 import { startTransition } from 'react';
 import Button from '@/components/common/ui/button';
 
-export function InsightListSkeleton() {
+/** 글 카드 자리 셋. */
+export function InsightCardSkeletons() {
   return (
-    <main
+    <section
       aria-busy="true"
       aria-label="글 목록을 불러오는 중"
-      className="mx-auto flex w-full max-w-14100 flex-col gap-200 px-200 py-300 lg:py-600"
+      className="flex max-w-9250 flex-col gap-200"
     >
-      <h1 className="font-designer-28b lg:font-designer-32b text-text-strong">
-        인사이트
-      </h1>
       {[0, 1, 2].map((item) => (
         <div
           key={item}
-          className="max-w-9250 rounded-200 border border-border-subtle p-200"
+          className="rounded-200 border border-border-subtle p-200"
         >
           <div className="h-150 w-2/5 animate-pulse rounded-full bg-fill-neutral-default-default motion-reduce:animate-none" />
           <div className="mt-125 h-250 w-11/12 animate-pulse rounded-full bg-fill-neutral-default-default motion-reduce:animate-none" />
           <div className="mt-125 h-150 w-3/4 animate-pulse rounded-full bg-fill-neutral-default-default motion-reduce:animate-none" />
         </div>
       ))}
+    </section>
+  );
+}
+
+export function InsightListSkeleton() {
+  return (
+    <main className="mx-auto flex w-full max-w-14100 flex-col gap-200 px-200 py-300 lg:py-600">
+      <h1 className="font-designer-28b lg:font-designer-32b text-text-strong">
+        인사이트
+      </h1>
+      <InsightCardSkeletons />
     </main>
   );
 }

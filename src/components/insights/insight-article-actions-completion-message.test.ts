@@ -112,11 +112,6 @@ const renderGuestActions = async () => {
       createElement(InsightArticleActions, {
         articleSlug: 'deploy-first',
         documentId: 'document-1',
-        fallback: {
-          islandId: 1,
-          islandName: '배포와 운영',
-          islandSlug: 'deployment-operations',
-        },
       }),
     ),
   );
@@ -149,23 +144,14 @@ afterEach(async () => {
   vi.clearAllMocks();
 });
 
-describe('비회원 완독 인라인 문구', () => {
-  it('GUEST-COMPLETION-002 sentinel 도달 뒤 문구를 status로 보여주고 도움됨 토스트를 보존한다', async () => {
+describe('비회원 완독 sentinel', () => {
+  it('GUEST-COMPLETION-002 sentinel 도달 시 컨페티를 한 번 내고 도움됨 토스트를 보존한다', async () => {
     await renderGuestActions();
 
     await emitIntersection(true);
 
-    expect(container.querySelector('[role="status"]')?.textContent).toBe(
-      '여기까지 다 읽으셨어요. 로그인하면 완독 기록이 남아요.',
-    );
     expect(testState.triggerReadCelebration).toHaveBeenCalledOnce();
     expect(testState.showToast).not.toHaveBeenCalled();
-    expect(
-      container.querySelector('[data-testid="insight-completion-next"]'),
-    ).not.toBeNull();
-    expect(
-      container.querySelector('[data-testid="insight-completion-list"]'),
-    ).not.toBeNull();
 
     const helpfulButton = Array.from(container.querySelectorAll('button')).find(
       (candidate) => candidate.textContent?.includes('도움됐어요'),
@@ -179,15 +165,11 @@ describe('비회원 완독 인라인 문구', () => {
     );
   });
 
-  it('GUEST-COMPLETION-003 sentinel 미도달 입력은 완독 문구와 컨페티를 거절한다', async () => {
+  it('GUEST-COMPLETION-003 sentinel 미도달 입력은 컨페티를 거절한다', async () => {
     await renderGuestActions();
 
     await emitIntersection(false);
 
-    expect(container.textContent).not.toContain('여기까지 다 읽으셨어요.');
-    expect(container.textContent).toContain(
-      '읽은 맥락을 이어서 다른 글도 살펴보세요.',
-    );
     expect(testState.triggerReadCelebration).not.toHaveBeenCalled();
     expect(testState.showToast).not.toHaveBeenCalled();
   });

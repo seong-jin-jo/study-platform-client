@@ -3,7 +3,7 @@
 import { sendGTMEvent } from '@next/third-parties/google';
 import { ThumbsUp, Users } from 'lucide-react';
 import Link from 'next/link';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { recordInsightView } from '@/api/endpoints/insights/insight-worldmap-api';
 import { cn } from '@/components/common/ui/(shadcn)/lib/utils';
 import Button from '@/components/common/ui/button';
@@ -18,18 +18,8 @@ import {
   useInsightProgressMutation,
 } from '@/hooks/queries/insights/use-insight-worldmap-query';
 import { useToastStore } from '@/stores/use-toast-store';
-import type {
-  InsightMap,
-  InsightMapArticle,
-  InsightNodeState,
-} from '@/types/insight-worldmap';
+import type { InsightMapArticle } from '@/types/insight-worldmap';
 import { SAVED_RESOURCE_TYPE } from '@/types/saved-resource';
-
-interface CompletionFallback {
-  islandId: number;
-  islandName?: string;
-  islandSlug: string;
-}
 
 interface PublicSocialProofSnapshot {
   documentId: string;
@@ -69,84 +59,14 @@ export const resolvePersonalArticleInteraction = (
       }
     : null;
 
-export const resolveInsightCompletionVisibility = ({
-  articleState,
-  guestReachedCompletion,
-  hasApprovedJourney,
-  isMember,
-  progressStatus,
-}: {
-  articleState?: InsightNodeState;
-  guestReachedCompletion: boolean;
-  hasApprovedJourney: boolean;
-  isMember: boolean;
-  progressStatus: 'idle' | 'pending' | 'error' | 'success';
-}) => {
-  if (hasApprovedJourney) return 'FULL_CROSS';
-
-  if (!isMember) {
-    return guestReachedCompletion ? 'LIGHT_CROSS' : 'PREVIEW';
-  }
-
-  return articleState === 'READ' || progressStatus === 'success'
-    ? 'FULL_CROSS'
-    : 'PREVIEW';
-};
-
-export const resolveInsightCompletionDescription = (
-  visibility: 'LIGHT_CROSS' | 'FULL_CROSS',
-) =>
-  visibility === 'LIGHT_CROSS'
-    ? '여기까지 다 읽으셨어요. 로그인하면 완독 기록이 남아요.'
-    : '읽은 맥락을 이어서 다른 글도 살펴보세요.';
-
-export const resolveInsightCompletionJourney = ({
-  documentId,
-  fallback,
-  insightMap,
-}: {
-  documentId: string;
-  fallback: CompletionFallback;
-  insightMap?: InsightMap;
-}) => {
-  const island = insightMap?.islands.find((candidate) =>
-    candidate.articles.some((article) => article.documentId === documentId),
-  );
-  const articleIndex =
-    island?.articles.findIndex(
-      (article) => article.documentId === documentId,
-    ) ?? -1;
-  const nextArticle =
-    island && articleIndex >= 0 ? island.articles[articleIndex + 1] : undefined;
-  const islandSlug = island?.slug ?? fallback.islandSlug;
-
-  return {
-    islandName: island?.name ?? fallback.islandName ?? '이 개척지',
-    nextArticle: nextArticle
-      ? {
-          href: `/insights/${nextArticle.slug}`,
-          title: nextArticle.title,
-        }
-      : null,
-    room: island?.bridgeRoomId
-      ? {
-          href: `/community/rooms/${island.bridgeRoomId}?from=${encodeURIComponent(islandSlug)}`,
-          name: island.bridgeRoomName ?? `${island.name} 공부방`,
-        }
-      : null,
-  };
-};
-
 export default function InsightArticleActions({
   articleSlug,
   documentId,
-  fallback,
   memberId,
   context,
 }: {
   articleSlug: string;
   documentId: string;
-  fallback: CompletionFallback;
   memberId?: number;
   context?: InsightArticleContext;
 }) {
@@ -155,7 +75,6 @@ export default function InsightArticleActions({
   const progress = useInsightProgressMutation();
   const recordProgress = progress.mutate;
   const showToast = useToastStore((state) => state.showToast);
-  const [guestReachedCompletion, setGuestReachedCompletion] = useState(false);
   const completionRequested = useRef(false);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const article = useMemo(
@@ -175,24 +94,6 @@ export default function InsightArticleActions({
   if (article) publicSocialProofSnapshotRef.current = publicSocialProof;
   const personalArticleInteraction = resolvePersonalArticleInteraction(article);
   const personalArticleState = personalArticleInteraction?.state;
-  const journey = useMemo(
-    () =>
-      resolveInsightCompletionJourney({
-        documentId,
-        fallback,
-        insightMap: map.data,
-      }),
-    [documentId, fallback, map.data],
-  );
-  const completionVisibility = resolveInsightCompletionVisibility({
-    articleState: personalArticleState,
-    guestReachedCompletion,
-    hasApprovedJourney: Boolean(journey.nextArticle && journey.room),
-    isMember: memberId !== undefined,
-    progressStatus: progress.status,
-  });
-  const showGuestCompletionStatus =
-    memberId === undefined && guestReachedCompletion;
   useEffect(() => {
     recordInsightView(documentId).catch(() => undefined);
   }, [documentId]);
@@ -233,7 +134,6 @@ export default function InsightArticleActions({
         if (!entries[0]?.isIntersecting) return;
 
         if (!memberId) {
-          setGuestReachedCompletion(true);
           // 회장 지시(2026-09-17): 다 내렸을 때 컨페티. 비로그인도 여기까지
           // 왔다는 건 본문 끝 sentinel 에 닿았다는 뜻이라 똑같이 축하한다.
           triggerReadCelebration(documentId);
@@ -326,95 +226,7 @@ export default function InsightArticleActions({
           </Button>
         </div>
       )}
-      {context ? (
-        <InsightContinuation context={context} />
-      ) : completionVisibility === 'PREVIEW' ? (
-        <p
-          className="font-designer-13m mt-250 border-t border-border-subtle pt-250 text-text-subtle"
-          data-testid="insight-completion-preview"
-        >
-          끝까지 읽으면 다음 글로 이어갈 수 있어요.
-        </p>
-      ) : (
-        <div
-          className={cn(
-            'mt-250 border-t border-border-subtle pt-250',
-            completionVisibility === 'FULL_CROSS' &&
-              'rounded-200 border-0 bg-fill-neutral-strong-default p-200 text-text-inverse',
-          )}
-          data-testid={
-            completionVisibility === 'LIGHT_CROSS'
-              ? 'insight-completion-light-cross'
-              : 'insight-completion-journey'
-          }
-        >
-          <h2
-            className={cn(
-              'font-designer-18b',
-              completionVisibility === 'FULL_CROSS'
-                ? 'text-text-inverse'
-                : 'text-text-strong',
-            )}
-          >
-            이어서 어디로 갈까요
-          </h2>
-          <p
-            role={showGuestCompletionStatus ? 'status' : undefined}
-            className={cn(
-              'font-designer-13r mt-50',
-              completionVisibility === 'FULL_CROSS'
-                ? 'text-text-inverse opacity-70'
-                : 'text-text-subtle',
-            )}
-          >
-            {resolveInsightCompletionDescription(
-              showGuestCompletionStatus ? 'LIGHT_CROSS' : completionVisibility,
-            )}
-          </p>
-          <div className="mt-175 grid gap-100 sm:grid-cols-2">
-            {journey.nextArticle ? (
-              <Button
-                asChild
-                color="outlined"
-                size="large"
-                className={cn(
-                  'h-auto min-h-700 justify-start gap-75 py-125 text-left',
-                  completionVisibility === 'FULL_CROSS' &&
-                    'border-border-inverse text-text-inverse hover:bg-background-dimmer hover:text-text-inverse',
-                )}
-              >
-                <Link
-                  data-testid="insight-completion-next"
-                  href={journey.nextArticle.href}
-                >
-                  다음 글: {journey.nextArticle.title}
-                </Link>
-              </Button>
-            ) : (
-              <output
-                data-testid="insight-completion-next-fallback"
-                className="font-designer-14m flex min-h-700 items-center rounded-100 border border-border-subtle bg-background-disabled px-200 py-125 text-text-disabled-strong"
-              >
-                이 주제의 다음 글은 아직 없어요.
-              </output>
-            )}
-            <Button
-              asChild
-              color="outlined"
-              size="large"
-              className={cn(
-                'h-auto min-h-700 justify-start gap-75 py-125 text-left',
-                completionVisibility === 'FULL_CROSS' &&
-                  'border-border-inverse text-text-inverse hover:bg-background-dimmer hover:text-text-inverse',
-              )}
-            >
-              <Link data-testid="insight-completion-list" href="/insights">
-                다른 글 보기
-              </Link>
-            </Button>
-          </div>
-        </div>
-      )}
+      {context && <InsightContinuation context={context} />}
     </section>
   );
 }
