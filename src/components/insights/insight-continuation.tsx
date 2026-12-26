@@ -65,7 +65,8 @@ export function InsightContinuation({
         >
           <span className="flex items-center gap-75">
             <InsightCategoryIcon slug={category} />
-            {label} 글 모두 보기 ({sameCount})
+            {/* 목록을 못 읽었거나 늦으면 건수가 0이다. 그때는 수를 적지 않는다. */}
+            {label} 글 모두 보기{sameCount > 0 && ` (${sameCount})`}
           </span>
           <ChevronRight className="size-200" aria-hidden="true" />
         </Link>
