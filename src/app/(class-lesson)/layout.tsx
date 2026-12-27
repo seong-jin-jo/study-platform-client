@@ -1,8 +1,8 @@
-import { GoogleTagManager } from '@next/third-parties/google';
 import { GlobalOnboardingGate } from '@/components/auth/modals/onboarding-modal/global-onboarding-gate';
 import AdPixelsScript from '@/components/common/analytics/ad-pixels-script';
 import ClarityScript from '@/components/common/analytics/clarity-script';
 import { GoogleAnalyticsCookieSafe } from '@/components/common/analytics/google-analytics-cookie-safe';
+import GtmScript from '@/components/common/analytics/gtm-script';
 import FloatingClassActionButtons from '@/components/common/ui/floating-class-action-buttons';
 import GlobalToast from '@/components/common/ui/global-toast';
 import { createAuthHydrationSession } from '@/features/auth/model/auth-hydration-session';
@@ -22,7 +22,7 @@ export default async function ClassLessonLayout({
 
   return (
     <>
-      {GTM_ID && <GoogleTagManager gtmId={GTM_ID} />}
+      {GTM_ID && <GtmScript gtmId={GTM_ID} />}
       <ClarityScript />
       <AdPixelsScript />
       {GA_MEASUREMENT_ID && (

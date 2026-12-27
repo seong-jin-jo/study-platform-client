@@ -1,9 +1,9 @@
 import '../global.css';
 
-import { GoogleTagManager } from '@next/third-parties/google';
 import type { Metadata } from 'next';
 import ClarityScript from '@/components/common/analytics/clarity-script';
 import { GoogleAnalyticsCookieSafe } from '@/components/common/analytics/google-analytics-cookie-safe';
+import GtmScript from '@/components/common/analytics/gtm-script';
 import PageViewTracker from '@/components/common/analytics/page-view-tracker';
 import AdminSideBar from '@/components/common/layout/sidebar/admin-sidebar';
 import GlobalToast from '@/components/common/ui/global-toast';
@@ -39,7 +39,7 @@ export default async function AdminLayout({
 
   return (
     <>
-      {GTM_ID && <GoogleTagManager gtmId={GTM_ID} />}
+      {GTM_ID && <GtmScript gtmId={GTM_ID} />}
       <ClarityScript />
       {GA_MEASUREMENT_ID && (
         <GoogleAnalyticsCookieSafe gaId={GA_MEASUREMENT_ID} />

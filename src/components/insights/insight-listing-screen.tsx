@@ -18,14 +18,10 @@ import { InsightCategoryTabs } from '@/components/insights/insight-category-tabs
 export const INSIGHT_LIST_INTRO =
   'ZERO ONE IT 를 만들고 운영하며 겪은 일과 생각, 우리 눈으로 다시 읽은 IT 소식.';
 
-function MostReadRail({
-  articles,
-  title,
-}: {
-  articles: InsightEntry[];
-  title: string;
-}) {
+/** 갈래 화면에서도 전체 글에서 뽑는다(승인 시안). */
+function MostReadRail({ articles }: { articles: InsightEntry[] }) {
   const top = mostRead(articles);
+  const title = '많이 읽은 글';
   return (
     <aside className="flex flex-col gap-200 lg:sticky lg:top-875">
       {top.length > 0 && (
@@ -193,14 +189,7 @@ export function InsightListingScreen({
             />
           )}
         </div>
-        <MostReadRail
-          articles={articles.length > 0 ? articles : entries}
-          title={
-            category && articles.length > 0
-              ? '이 갈래에서 많이 읽은 글'
-              : '많이 읽은 글'
-          }
-        />
+        <MostReadRail articles={entries} />
       </div>
     </main>
   );

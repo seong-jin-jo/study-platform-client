@@ -11,8 +11,13 @@ vi.mock('next/script', () => ({
     createElement('i', { 'data-script': id }),
 }));
 
+vi.mock('@next/third-parties/google', () => ({
+  GoogleTagManager: () => createElement('i', { 'data-script': 'gtm' }),
+}));
+
 const { isAnalyticsHost } = await import('./analytics-host');
 const { default: AdPixelsScript } = await import('./ad-pixels-script');
+const { default: GtmScript } = await import('./gtm-script');
 const { default: ClarityScript } = await import('./clarity-script');
 const { GoogleAnalyticsCookieSafe } = await import(
   './google-analytics-cookie-safe'
@@ -45,6 +50,7 @@ const loadedScripts = async (url: string) => {
       createElement(
         'div',
         null,
+        createElement(GtmScript, { gtmId: 'gtm-test' }),
         createElement(AdPixelsScript),
         createElement(ClarityScript),
         createElement(GoogleAnalyticsCookieSafe, { gaId: 'ga-test' }),
@@ -73,8 +79,9 @@ describe('광고·통계 로더는 운영 주소에서만 돈다', () => {
     }
   });
 
-  it('운영 주소면 픽셀·Clarity·GA4 를 로드한다', async () => {
+  it('운영 주소면 GTM·픽셀·Clarity·GA4 를 로드한다', async () => {
     expect(await loadedScripts('https://www.zeroone.it.kr/insights')).toEqual([
+      'gtm',
       'meta-pixel-init',
       'karrot-pixel-init',
       'ms-clarity',

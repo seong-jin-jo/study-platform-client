@@ -13,7 +13,7 @@ import {
 } from '@/components/insights/insight-categories';
 
 const CRUMB_LINK =
-  'inline-flex min-h-550 min-w-550 items-center underline underline-offset-2';
+  'inline-flex min-h-550 min-w-550 items-center justify-center underline underline-offset-2';
 
 /** 상단 띠의 돌아가기: 갈래가 있으면 갈래 목록으로 간다. */
 export function InsightBackLink({

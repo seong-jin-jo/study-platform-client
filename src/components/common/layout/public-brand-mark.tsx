@@ -8,7 +8,7 @@ export default function PublicBrandMark() {
       <Link
         href="/"
         className="inline-flex min-h-550 items-center"
-        aria-label="홈"
+        aria-label="ZERO ONE IT 홈"
       >
         <Image
           src="/icons/logo_title.svg"

@@ -1,6 +1,5 @@
 import '../global.css';
 
-import { GoogleTagManager } from '@next/third-parties/google';
 import type { Metadata } from 'next';
 import type React from 'react';
 import { Suspense } from 'react';
@@ -8,6 +7,7 @@ import { GlobalOnboardingGate } from '@/components/auth/modals/onboarding-modal/
 import AdPixelsScript from '@/components/common/analytics/ad-pixels-script';
 import ClarityScript from '@/components/common/analytics/clarity-script';
 import { GoogleAnalyticsCookieSafe } from '@/components/common/analytics/google-analytics-cookie-safe';
+import GtmScript from '@/components/common/analytics/gtm-script';
 import OAuthRedirectUrlGuard from '@/components/common/analytics/oauth-redirect-url-guard';
 import PageViewTracker from '@/components/common/analytics/page-view-tracker';
 import Header from '@/components/common/layout/home-header';
@@ -42,7 +42,7 @@ export default async function ServiceLayout({
     <>
       {/* 분석 로더보다 먼저. 로그인 복귀 주소의 토큰 쿼리를 하이드레이션 전에 지운다. */}
       <OAuthRedirectUrlGuard />
-      {GTM_ID && <GoogleTagManager gtmId={GTM_ID} />}
+      {GTM_ID && <GtmScript gtmId={GTM_ID} />}
       <ClarityScript />
       <AdPixelsScript />
       {GA_MEASUREMENT_ID && (
