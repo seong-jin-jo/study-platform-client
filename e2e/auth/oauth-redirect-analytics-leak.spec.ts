@@ -1,5 +1,9 @@
 import { expect, type Page, test } from '@playwright/test';
 import {
+  type AnalyticsServer,
+  startAnalyticsServer,
+} from '../support/analytics-server';
+import {
   BLOCK_REAL_PRODUCTION,
   PRODUCTION_ORIGIN,
   serveAsProduction,
@@ -11,21 +15,27 @@ import {
  * 배경(2026-11-13): 운영에서 이 주소가 열릴 때 GA4 page_view·scroll 요청의 dl(page_location)에
  * access-token 과 member-id 가 그대로 실려 GA4 에 저장됐다. 액세스 토큰 수명은 1시간이다.
  *
- * 분석 도메인으로 가는 요청은 전부 여기서 가로챈다. gtag.js 만 내려받고(E2E_GTAG_JS_FILE 을
- * 주면 그것도 파일로 채운다) 나머지는 abort·빈 응답이라 외부로는 아무것도 보내지 않는다.
- * 측정 ID 환경변수가 비면 태그가 안 떠서 이 검사는 빈 통과가 되므로, 분석 요청이 0건이면
- * 통과로 세지 않고 skip 으로 드러낸다. 로컬에서는 실제 ID 를 환경변수로 넣고 돌린다
- * (NEXT_PUBLIC_GA_MEASUREMENT_ID / NEXT_PUBLIC_GTM_ID / NEXT_PUBLIC_CLARITY_PROJECT_ID).
+ * 분석 도메인으로 가는 요청은 전부 가로채 기록하고 아무것도 밖으로 보내지 않는다.
+ * gtag.js·gtm.js 자리에는 저장소의 대역(support/gtag-stub.js)이 들어가, 뜨는 즉시 지금 주소를
+ * 담은 수집 요청을 보낸다. 측정 ID 가 없는 빌드는 ID 를 넣은 서버를 따로 띄워 돌린다
+ * (support/analytics-server.ts). 그래서 건너뜀이 없고, 수집이 0건이면 실패다.
  */
 const ANALYTICS_HOST =
   /(google-analytics\.com|analytics\.google\.com|googletagmanager\.com|doubleclick\.net|clarity\.ms|facebook\.(com|net)|daangn\.com)/;
 const LIBRARY_LOAD =
   /(googletagmanager\.com\/(gtag\/js|gtm\.js)|clarity\.ms\/tag\/|scripts\.clarity\.ms\/.*\.js|connect\.facebook\.net\/.*fbevents\.js|karrot-pixel\.business\.daangn\.com\/karrot-pixel\.js)/;
 
-const upstreamOrigin = new URL(
-  process.env.E2E_BASE_URL ?? 'https://test.zeroone.it.kr',
-).origin;
 test.use(BLOCK_REAL_PRODUCTION);
+
+let server: AnalyticsServer;
+test.beforeAll(async () => {
+  server = await startAnalyticsServer(
+    process.env.E2E_BASE_URL ?? 'https://test.zeroone.it.kr',
+  );
+});
+test.afterAll(() => {
+  server?.stop();
+});
 
 const FAKE_TOKEN = 'FAKE.TOKEN.VALUE';
 const MEMBER_ID = '999';
@@ -64,7 +74,7 @@ interface Intercepted {
   kind: 'library' | 'collect';
 }
 
-/** 분석 도메인 요청을 가로채 기록한다. gtag.js 말고는 밖으로 보내지 않는다. */
+/** 분석 도메인 요청을 가로채 기록한다. 밖으로 보내는 것은 없다. */
 const interceptAnalytics = async (page: Page): Promise<Intercepted[]> => {
   const seen: Intercepted[] = [];
 
@@ -78,8 +88,8 @@ const interceptAnalytics = async (page: Page): Promise<Intercepted[]> => {
       kind: isLibrary ? 'library' : 'collect',
     });
     if (isLibrary) {
-      // gtag.js 는 production-origin 의 그물이 채운다. 광고 픽셀·Clarity 라이브러리는
-      // 받지 않는다(받으면 시험이 실제 계정에 말을 건다). 요청 주소는 위에서 이미 기록했다.
+      // gtag.js·gtm.js 는 production-origin 의 그물이 대역으로 채운다. 광고 픽셀·Clarity 는
+      // 빈 응답이다. 요청 주소는 위에서 이미 기록했다.
       if (/googletagmanager\.com/.test(url)) {
         await route.fallback();
       } else {
@@ -94,27 +104,22 @@ const interceptAnalytics = async (page: Page): Promise<Intercepted[]> => {
   return seen;
 };
 
-/** 분석 수집 요청이 실제로 나갈 때까지 기다린다. 안 나오면(측정 ID 없음) false. */
+/** 분석 수집 요청이 나갈 때까지 기다린다. 0건이면 실패한다. */
 const waitForAnalyticsCollect = async (
   page: Page,
   seen: Intercepted[],
-): Promise<boolean> => {
-  try {
-    // 이미 지나간 요청도 세도록 기록을 본다.
-    await expect
-      .poll(() => seen.some((request) => request.kind === 'collect'), {
-        timeout: 20000,
-      })
-      .toBe(true);
-  } catch {
-    return false;
-  }
+): Promise<void> => {
+  // 이미 지나간 요청도 세도록 기록을 본다.
+  await expect
+    .poll(() => seen.some((request) => request.kind === 'collect'), {
+      message: '분석 수집 요청이 0건이다',
+      timeout: 20000,
+    })
+    .toBe(true);
   // 같은 묶음의 후속 요청(scroll 등)이 큐에서 나올 짧은 여유. mouse.wheel 은 화면이
   // 옮겨 가는 중이면 끝나지 않아 쓰지 않는다. 옮겨 가는 순간의 실패는 넘긴다.
   await page.evaluate(() => window.scrollBy(0, 600)).catch(() => {});
   await page.waitForTimeout(2000);
-
-  return true;
 };
 
 const expectNoLeak = (
@@ -153,7 +158,7 @@ test.describe('OAuth 복귀 주소의 분석 도구 유출 차단', () => {
 
   let assertNothingSent: () => Promise<void>;
   test.beforeEach(async ({ context }) => {
-    assertNothingSent = await serveAsProduction(context, upstreamOrigin);
+    assertNothingSent = await serveAsProduction(context, server.origin);
   });
   test.afterEach(async () => {
     await assertNothingSent();
@@ -171,11 +176,10 @@ test.describe('OAuth 복귀 주소의 분석 도구 유출 차단', () => {
     await page.goto(`${PRODUCTION_ORIGIN}${buildRedirectPath(FAKE_TOKEN)}`, {
       waitUntil: 'domcontentloaded',
     });
-    const hasAnalytics = await waitForAnalyticsCollect(page, seen);
-    test.skip(
-      !hasAnalytics,
-      '분석 수집 요청이 0건이다. 측정 ID 환경변수가 없으면 이 검사는 빈 통과가 된다.',
-    );
+    // 해석 못 하는 토큰은 세션을 지우고 로그인 화면으로 간다. 그 화면까지의 요청을 본다.
+    // 문서가 잇달아 옮겨 가므로 waitForURL 대신 지금 주소를 본다.
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/login');
+    await waitForAnalyticsCollect(page, seen);
 
     // 옮겨 간 화면도 운영 주소여야 분석 로더가 돈다.
     expect(new URL(page.url()).origin).toBe(PRODUCTION_ORIGIN);
@@ -209,11 +213,7 @@ test.describe('OAuth 복귀 주소의 분석 도구 유출 차단', () => {
     expect(cookies.some((cookie) => cookie.value === jwt)).toBe(true);
     expect(cookies.some((cookie) => cookie.value === MEMBER_ID)).toBe(true);
 
-    const hasAnalytics = await waitForAnalyticsCollect(page, seen);
-    test.skip(
-      !hasAnalytics,
-      '분석 수집 요청이 0건이다. 측정 ID 환경변수가 없으면 유출 검사는 빈 통과가 된다.',
-    );
+    await waitForAnalyticsCollect(page, seen);
 
     // ② 주소창과 모든 분석 요청에 토큰·member-id 가 없다(JWT 문자열 자체도 검사).
     expectNoLeak(seen, page, addressBarUrls, jwt);

@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs';
 import { type BrowserContext, expect, type Request } from '@playwright/test';
 
 /**
@@ -7,10 +6,11 @@ import { type BrowserContext, expect, type Request } from '@playwright/test';
  */
 export const PRODUCTION_ORIGIN = 'https://www.zeroone.it.kr';
 
-// 분석·광고 사업자의 도메인. route 를 빠져나가도 이름 풀이에서 막혀 밖으로 못 나간다.
+// 분석·광고 사업자의 도메인. 끝의 로그에서 이 도메인 요청 수를 따로 센다.
 const AD_DOMAINS = [
   'google-analytics.com',
   'analytics.google.com',
+  'googletagmanager.com',
   'doubleclick.net',
   'facebook.net',
   'facebook.com',
@@ -19,45 +19,33 @@ const AD_DOMAINS = [
   'karrotmarket.com',
   'karrotpay.com',
 ];
-/**
- * 태그 라이브러리(gtag.js)를 미리 받아 둔 파일. 주면 브라우저는 googletagmanager.com 에도
- * 나가지 않는다. 없으면 라이브러리 내려받기만 나간다(수집 요청은 어느 쪽이든 막는다).
- */
-const LIBRARY_FILE = process.env.E2E_GTAG_JS_FILE;
-const libraryFile =
-  LIBRARY_FILE && existsSync(LIBRARY_FILE) ? LIBRARY_FILE : undefined;
-// 로컬 밖은 전부 이름 풀이에서 0.0.0.0 으로 보낸다. route 를 빠져나가도 못 나간다.
-// 파일이 없을 때만 gtag.js 를 받도록 googletagmanager.com 을 연다.
-const resolverRules = [
-  'MAP * 0.0.0.0',
-  'EXCLUDE 127.0.0.1',
-  'EXCLUDE localhost',
-  ...(libraryFile ? [] : ['EXCLUDE www.googletagmanager.com']),
-].join(', ');
 
 /**
- * page.route 를 빠져나간 요청도 실제 운영·광고 계정에 닿지 않게 이름 풀이를 막는다.
+ * 로컬 밖은 전부 이름 풀이에서 0.0.0.0 으로 보낸다. route 를 빠져나가도 못 나간다.
  * launchOptions 는 파일 최상위 test.use 로만 줄 수 있다.
  */
 export const BLOCK_REAL_PRODUCTION = {
   launchOptions: {
-    args: [`--host-resolver-rules=${resolverRules}`],
+    args: [
+      '--host-resolver-rules=MAP * 0.0.0.0, EXCLUDE 127.0.0.1, EXCLUDE localhost',
+    ],
   },
   // 서비스 워커가 보내는 요청은 route 를 거치지 않는다.
   serviceWorkers: 'block' as const,
 };
 
-const LOCAL_HOSTS = new Set(['127.0.0.1', 'localhost']);
-// 태그 라이브러리를 받는 요청만 밖으로 보낸다. 광고 픽셀 라이브러리는 받지 않는다.
+// gtag.js·gtm.js 자리에는 저장소의 대역을 준다. 실제 라이브러리는 받지 않는다.
 const TAG_LIBRARY = /^https:\/\/www\.googletagmanager\.com\/(gtag\/js|gtm\.js)/;
+const TAG_STUB = 'e2e/support/gtag-stub.js';
 
 const ANALYTICS_DOMAIN = new RegExp(
-  `(^|\\.)(${[...AD_DOMAINS, 'googletagmanager.com'].join('|').replaceAll('.', '\\.')})$`,
+  `(^|\\.)(${AD_DOMAINS.join('|').replaceAll('.', '\\.')})$`,
 );
 
 /**
- * 첫 goto 전에 부른다. 돌려주는 함수는 시험 끝에 불러 분석 도메인으로 실제 나간 요청
- * (서버 주소가 있는 응답)을 세고 한 줄 남긴다. 0건이 아니면 실패한다.
+ * 첫 goto 전에 부른다. 운영 주소 요청은 upstreamOrigin 에서 받아 채우고, 그 밖의 요청은
+ * 여기서 빈 응답으로 끝낸다. 돌려주는 함수는 시험 끝에 불러, 로컬(127.0.0.1) 밖의 서버가
+ * 응답한 요청을 세어 한 줄 남긴다. 분석이든 아니든 0건이 아니면 실패한다.
  */
 export const serveAsProduction = async (
   context: BrowserContext,
@@ -67,28 +55,34 @@ export const serveAsProduction = async (
   context.on('request', (request) => {
     if (request.url().startsWith('http')) seen.push(request);
   });
-  // 나중에 건 route 가 먼저 잡는다. 이 그물은 가장 먼저 건다.
+  // 나중에 건 route 가 먼저 잡는다. 이 그물은 가장 먼저 건다. 운영 주소 밖으로 가는 요청
+  // (백엔드 API, 광고 도메인, 외부 글꼴 등)은 서버 없이 여기서 끝난다.
   await context.route('**/*', async (route) => {
-    const url = route.request().url();
-    if (TAG_LIBRARY.test(url) && libraryFile) {
+    const request = route.request();
+    if (TAG_LIBRARY.test(request.url())) {
       await route.fulfill({
-        path: libraryFile,
+        path: TAG_STUB,
         contentType: 'application/javascript',
       });
       return;
     }
-    if (LOCAL_HOSTS.has(new URL(url).hostname) || TAG_LIBRARY.test(url)) {
-      await route.continue();
+    const headers = {
+      'access-control-allow-origin': PRODUCTION_ORIGIN,
+      'access-control-allow-credentials': 'true',
+      'access-control-allow-headers': 'authorization,content-type',
+      'access-control-allow-methods': 'GET,POST,PUT,PATCH,DELETE,OPTIONS',
+    };
+    const isApiCall = ['fetch', 'xhr'].includes(request.resourceType());
+    if (isApiCall && request.method() !== 'OPTIONS') {
+      await route.fulfill({
+        status: 200,
+        headers,
+        contentType: 'application/json',
+        body: JSON.stringify({ content: {} }),
+      });
       return;
     }
-    await route.fulfill({
-      status: 204,
-      headers: {
-        'access-control-allow-origin': PRODUCTION_ORIGIN,
-        'access-control-allow-credentials': 'true',
-      },
-      body: '',
-    });
+    await route.fulfill({ status: 204, headers, body: '' });
   });
 
   await context.route(`${PRODUCTION_ORIGIN}/**`, async (route) => {
@@ -108,16 +102,21 @@ export const serveAsProduction = async (
     const location = response.headers().location;
     // 3xx 를 그대로 돌려주면 다음 요청이 route 를 거치지 않는다. 문서가 스스로 옮겨 가게 한다.
     if (location && response.status() >= 300 && response.status() < 400) {
-      const target = new URL(location, url);
+      let target = new URL(location, url);
       // 앱은 Host 머리글로 절대 주소를 만든다(https 를 붙이기도 한다). 호스트로 견준다.
+      // host 만 바꾸면 시험 서버의 포트가 남으므로 주소를 새로 만든다.
       if (target.host === new URL(upstreamOrigin).host) {
-        target.protocol = 'https:';
-        target.host = new URL(PRODUCTION_ORIGIN).host;
+        target = new URL(
+          `${target.pathname}${target.search}${target.hash}`,
+          PRODUCTION_ORIGIN,
+        );
       }
+      // 3xx 의 길이 머리글을 그대로 두면 아래 문서가 잘린다. 쿠키만 옮긴다.
+      const cookies = response.headers()['set-cookie'];
       await route.fulfill({
         status: 200,
         headers: {
-          ...response.headers(),
+          ...(cookies ? { 'set-cookie': cookies } : {}),
           'content-type': 'text/html; charset=utf-8',
         },
         body: `<script>location.replace(${JSON.stringify(target.href)})</script>`,

@@ -1,16 +1,27 @@
 import { expect, type Request, test } from '@playwright/test';
 import {
+  type AnalyticsServer,
+  MEASUREMENT_ID,
+  startAnalyticsServer,
+} from '../support/analytics-server';
+import {
   BLOCK_REAL_PRODUCTION,
   PRODUCTION_ORIGIN,
   serveAsProduction,
 } from '../support/production-origin';
 
-const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
-const upstreamOrigin = new URL(
-  process.env.E2E_BASE_URL ?? 'http://127.0.0.1:3100',
-).origin;
 const appOrigin = PRODUCTION_ORIGIN;
 test.use(BLOCK_REAL_PRODUCTION);
+
+let server: AnalyticsServer;
+test.beforeAll(async () => {
+  server = await startAnalyticsServer(
+    process.env.E2E_BASE_URL ?? 'http://127.0.0.1:3100',
+  );
+});
+test.afterAll(() => {
+  server?.stop();
+});
 
 const getCollectParameter = (request: Request, name: string) => {
   const url = new URL(request.url());
@@ -41,9 +52,13 @@ test('로컬 가입 완료가 GA4 collect 요청으로 이어진다', async ({
   context,
   page,
 }) => {
-  test.skip(!measurementId, 'NEXT_PUBLIC_GA_MEASUREMENT_ID가 필요하다');
-
-  const assertNothingSent = await serveAsProduction(context, upstreamOrigin);
+  const assertNothingSent = await serveAsProduction(context, server.origin);
+  // 빌드에 측정 ID 가 없으면 브라우저 코드는 실행 때 process.env 를 읽는다.
+  await context.addInitScript((id) => {
+    Object.assign(window, {
+      process: { env: { NEXT_PUBLIC_GA_MEASUREMENT_ID: id } },
+    });
+  }, MEASUREMENT_ID);
   await context.addCookies([
     {
       name: 'accessToken',
@@ -52,7 +67,8 @@ test('로컬 가입 완료가 GA4 collect 요청으로 이어진다', async ({
     },
     { name: 'memberId', value: '900001', url: appOrigin },
   ]);
-  await page.route('http://127.0.0.1:3101/**', async (route) => {
+  // 백엔드 주소는 빌드마다 달라 경로로 잡는다.
+  await page.route(/\/api\/v\d+\//, async (route) => {
     const corsHeaders = {
       'access-control-allow-credentials': 'true',
       'access-control-allow-headers': 'authorization,content-type',
@@ -144,7 +160,7 @@ test('로컬 가입 완료가 GA4 collect 요청으로 이어진다', async ({
 
   const request = await collectRequest;
   expect(getCollectParameter(request, 'en')).toBe('signup_complete');
-  expect(getCollectParameter(request, 'tid')).toBe(measurementId);
+  expect(getCollectParameter(request, 'tid')).toBe(MEASUREMENT_ID);
   expect(consoleErrors).toEqual([]);
   await assertNothingSent();
 });
