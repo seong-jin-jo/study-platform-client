@@ -3,6 +3,7 @@
 import { usePathname } from 'next/navigation';
 import Script from 'next/script';
 import { useState } from 'react';
+import { useIsAnalyticsHost } from '@/components/common/analytics/analytics-host';
 import { isOAuthRedirectPath } from '@/features/auth/model/scrub-oauth-redirect-url';
 
 /**
@@ -25,9 +26,12 @@ const CLARITY_PROJECT_ID = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID;
 export default function ClarityScript() {
   const pathname = usePathname();
   const [started, setStarted] = useState(false);
+  const onProduction = useIsAnalyticsHost();
   const allowed = !isOAuthRedirectPath(pathname);
   if (allowed && !started) setStarted(true);
-  if (!CLARITY_PROJECT_ID || (!started && !allowed)) return null;
+  if (!onProduction || !CLARITY_PROJECT_ID || (!started && !allowed)) {
+    return null;
+  }
 
   return (
     <Script id="ms-clarity" strategy="afterInteractive">

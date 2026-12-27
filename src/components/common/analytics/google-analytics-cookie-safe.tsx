@@ -1,6 +1,7 @@
 'use client';
 
 import Script from 'next/script';
+import { useIsAnalyticsHost } from '@/components/common/analytics/analytics-host';
 
 /**
  * GA4 쿠키 도메인 수동 고정.
@@ -15,8 +16,7 @@ import Script from 'next/script';
  *
  * 인증 refresh_token 쿠키는 이미 3단 도메인 'zeroone.it.kr' 을 명시로 박아 정상
  * 동작 중이다(auth-cookies.ts ZEROONE_COOKIE_DOMAIN). 같은 값을 GA 설정 호출에도
- * 그대로 넣어 'auto' 추측을 없앤다 — dev(test.zeroone.it.kr)·prod(zeroone.it.kr,
- * www.zeroone.it.kr) 모두 동일하게 유효한 등록 도메인이라 이 값 하나로 양쪽 다 커버된다.
+ * 그대로 넣어 'auto' 추측을 없앤다. 로더는 운영 주소(analytics-host.ts)에서만 돈다.
  *
  * `cookie_domain` 은 gtag 의 `config` 호출 자체의 파라미터라 `js`+`config` 를
  * 한 스크립트 안에서 원자적으로 실행한다 — 이후 별도 `set` 커맨드로 뒤늦게
@@ -33,6 +33,8 @@ const GA_COOKIE_DOMAIN = 'zeroone.it.kr';
 const OAUTH_REDIRECT_PATH_TEST = `/^\\/redirection(\\/|$)/.test(location.pathname)`;
 
 export function GoogleAnalyticsCookieSafe({ gaId }: { gaId: string }) {
+  const onProduction = useIsAnalyticsHost();
+  if (!onProduction) return null;
   return (
     <>
       <Script

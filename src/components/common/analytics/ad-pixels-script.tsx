@@ -9,6 +9,7 @@ import {
   KARROT_PIXEL_ID,
   META_PIXEL_ID,
 } from '@/components/common/analytics/ad-conversions';
+import { useIsAnalyticsHost } from '@/components/common/analytics/analytics-host';
 
 /**
  * Meta·당근 픽셀 로더. 픽셀 ID 는 페이지 소스에 그대로 드러나는 공개 값이다.
@@ -17,9 +18,10 @@ import {
 export default function AdPixelsScript() {
   const pathname = usePathname();
   const [started, setStarted] = useState(false);
+  const onProduction = useIsAnalyticsHost();
   const allowed = !isAdPixelExcludedPath(pathname ?? '/payment/');
   if (allowed && !started) setStarted(true);
-  if (!started && !allowed) return null;
+  if (!onProduction || (!started && !allowed)) return null;
 
   return (
     <>
