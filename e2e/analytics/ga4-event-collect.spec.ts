@@ -1,8 +1,16 @@
-import { expect, test, type Request } from '@playwright/test';
+import { expect, type Request, test } from '@playwright/test';
+import {
+  BLOCK_REAL_PRODUCTION,
+  PRODUCTION_ORIGIN,
+  serveAsProduction,
+} from '../support/production-origin';
 
 const measurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
-const appOrigin = new URL(process.env.E2E_BASE_URL ?? 'http://127.0.0.1:3100')
-  .origin;
+const upstreamOrigin = new URL(
+  process.env.E2E_BASE_URL ?? 'http://127.0.0.1:3100',
+).origin;
+const appOrigin = PRODUCTION_ORIGIN;
+test.use(BLOCK_REAL_PRODUCTION);
 
 const getCollectParameter = (request: Request, name: string) => {
   const url = new URL(request.url());
@@ -35,6 +43,7 @@ test('로컬 가입 완료가 GA4 collect 요청으로 이어진다', async ({
 }) => {
   test.skip(!measurementId, 'NEXT_PUBLIC_GA_MEASUREMENT_ID가 필요하다');
 
+  const assertNothingSent = await serveAsProduction(context, upstreamOrigin);
   await context.addCookies([
     {
       name: 'accessToken',
@@ -125,9 +134,10 @@ test('로컬 가입 완료가 GA4 collect 요청으로 이어진다', async ({
     }
   });
 
-  await page.goto('/onboarding/retention?cohort=ga4-local-e2e', {
-    waitUntil: 'networkidle',
-  });
+  await page.goto(
+    `${PRODUCTION_ORIGIN}/onboarding/retention?cohort=ga4-local-e2e`,
+    { waitUntil: 'networkidle' },
+  );
   await page.getByRole('button', { name: '웹앱 수익화' }).click();
   await page.getByLabel('안내받을 이메일').fill('ga4-local-e2e@zeroone.it.kr');
   await page.getByRole('button', { name: '목표 방으로 들어가기' }).click();
@@ -136,4 +146,5 @@ test('로컬 가입 완료가 GA4 collect 요청으로 이어진다', async ({
   expect(getCollectParameter(request, 'en')).toBe('signup_complete');
   expect(getCollectParameter(request, 'tid')).toBe(measurementId);
   expect(consoleErrors).toEqual([]);
+  await assertNothingSent();
 });

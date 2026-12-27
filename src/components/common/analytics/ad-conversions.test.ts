@@ -24,6 +24,7 @@ beforeEach(() => {
     karrotPixel: { track },
     location: {
       origin: 'https://www.zeroone.it.kr',
+      hostname: 'www.zeroone.it.kr',
       pathname: '/payment/success',
     },
     localStorage: {
@@ -89,5 +90,15 @@ describe('광고 전환', () => {
     expect(isAdPixelExcludedPath('/class/a/payment/success')).toBe(true);
     expect(isAdPixelExcludedPath('/redirection')).toBe(true);
     expect(isAdPixelExcludedPath('/class/a')).toBe(false);
+  });
+});
+
+describe('운영 주소가 아니면 광고 구매 요청을 직접 보내지 않는다', () => {
+  it('검수 주소의 시험 결제는 Meta 로 가지 않는다', () => {
+    window.location.hostname = 'test.zeroone.it.kr';
+
+    trackPurchase('order-staging', 1000);
+
+    expect(images).toEqual([]);
   });
 });

@@ -7,10 +7,11 @@ import {
 import {
   insightCategoryPath,
   resolveInsightCategory,
+  SITE_ORIGIN,
 } from '@/components/insights/insight-categories';
 import { withDetailTimeout } from '@/components/insights/insight-listing.server';
 
-export const SITE_ORIGIN = 'https://www.zeroone.it.kr';
+export { SITE_ORIGIN };
 const SITE_NAME = 'ZERO ONE IT';
 const TITLE_LIMIT = 60;
 const DESCRIPTION_LIMIT = 120;

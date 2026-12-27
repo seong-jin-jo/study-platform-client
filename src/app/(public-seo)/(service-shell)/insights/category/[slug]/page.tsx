@@ -6,6 +6,7 @@ import {
   findInsightCategory,
   type InsightCategory,
   insightCategoryPath,
+  SITE_ORIGIN,
 } from '@/components/insights/insight-categories';
 import { InsightCategoryTabs } from '@/components/insights/insight-category-tabs';
 import { InsightCardSkeletons } from '@/components/insights/insight-list-fallbacks';
@@ -14,8 +15,6 @@ import {
   InsightListingScreen,
   ListingHeader,
 } from '@/components/insights/insight-listing-screen';
-
-const SITE_ORIGIN = 'https://www.zeroone.it.kr';
 
 export const dynamic = 'force-dynamic';
 interface Props {

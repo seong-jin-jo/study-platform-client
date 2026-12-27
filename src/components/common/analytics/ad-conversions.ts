@@ -1,3 +1,5 @@
+import { isAnalyticsHost } from '@/components/common/analytics/analytics-host';
+
 export const META_PIXEL_ID = '2062862517731909';
 export const KARROT_PIXEL_ID = '1793082750790836001';
 
@@ -92,7 +94,9 @@ export function trackPurchase(orderId: string, amount: unknown) {
   const fbc = readCookie('_fbc');
   if (fbp) query.set('fbp', fbp);
   if (fbc) query.set('fbc', fbc);
-  new Image().src = `https://www.facebook.com/tr/?${query.toString()}`;
+  if (isAnalyticsHost(window.location.hostname)) {
+    new Image().src = `https://www.facebook.com/tr/?${query.toString()}`;
+  }
 
   sendGa4('purchase', {
     transaction_id: orderId,

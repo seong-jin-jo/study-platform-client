@@ -177,3 +177,5 @@ export const buildArticleContext = (
     sameCount,
   };
 };
+
+export const SITE_ORIGIN = 'https://www.zeroone.it.kr';

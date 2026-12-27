@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { startTransition } from 'react';
 import Button from '@/components/common/ui/button';
+import { InsightCategoryTabs } from '@/components/insights/insight-category-tabs';
 
 /** 글 카드 자리 셋. */
 export function InsightCardSkeletons() {
@@ -32,6 +33,7 @@ export function InsightListSkeleton() {
       <h1 className="font-designer-28b lg:font-designer-32b text-text-strong">
         인사이트
       </h1>
+      <InsightCategoryTabs />
       <InsightCardSkeletons />
     </main>
   );
