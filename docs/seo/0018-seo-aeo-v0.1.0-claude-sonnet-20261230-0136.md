@@ -8,7 +8,7 @@
 - 키 파일: `public/<32자리 hex>.txt`. 값은 그 파일에만 있다.
 - 전송: `GET /api/indexnow`. `vercel.json` 예약 작업이 하루 한 번(22:00 UTC) 부른다. 최근 26시간에 바뀐 글·게시물·질문·소식만 보낸다.
 - 예약 작업을 고른 이유: 이 저장소에는 발행 시점의 서버 훅이 없다(글은 CMS, 게시물은 백엔드 API 에 바로 저장). 빌드 때 보내는 방식은 배포가 없으면 새 글이 안 나간다.
-- `VERCEL_ENV=production` 에서만 보낸다. `CRON_SECRET` 이 설정돼 있으면 그 값이 있는 호출만 받는다. Vercel 문서는 값이 없으면 거절하라고 권하지만, 값이 없을 때 조용히 안 도는 것을 피해 열어 두었다. 운영에 `CRON_SECRET` 을 넣는 것을 권한다.
+- `VERCEL_ENV=production` 에서만 보낸다. `CRON_SECRET` 이 없거나 `Authorization: Bearer` 값이 다르면 401 이고 아무것도 보내지 않는다. 운영에 `CRON_SECRET` 을 등록하기 전에는 전송이 돌지 않는다.
 
 ## 홈 서버 렌더
 `src/components/home/home-server-intro.tsx`. 방문자 분기(`public-root-home.tsx`)에만 넣어 회원 화면에는 나오지 않는다.
