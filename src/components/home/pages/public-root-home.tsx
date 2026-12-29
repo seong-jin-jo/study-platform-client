@@ -9,7 +9,10 @@ import { useAuthReady } from '@/features/auth/model/use-auth';
 export default function PublicRootHome({
   guestIntro,
 }: {
-  /** 방문자와 검색 봇에게만 보이는 서버 렌더 소개. 회원 화면에는 나오지 않는다. */
+  /**
+   * 방문자와 검색 봇이 읽는 서버 렌더 소개. 피드 아래에 둔다. 세션을 확인하기
+   * 전에도 그려지므로, 위에 두면 회원 화면에 잠깐 보였다가 사라진다.
+   */
   guestIntro?: ReactNode;
 }) {
   const { isHydrated, sessionState } = useAuthReady();
@@ -17,8 +20,8 @@ export default function PublicRootHome({
   if (!isHydrated || !isAuthenticatedMemberSessionState(sessionState)) {
     return (
       <>
-        {guestIntro}
         <PublicHomeFeed />
+        {guestIntro}
       </>
     );
   }

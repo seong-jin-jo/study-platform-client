@@ -11,13 +11,13 @@
 - `VERCEL_ENV=production` 에서만 보낸다. `CRON_SECRET` 이 없거나 `Authorization: Bearer` 값이 다르면 401 이고 아무것도 보내지 않는다. 운영에 `CRON_SECRET` 을 등록하기 전에는 전송이 돌지 않는다.
 
 ## 홈 서버 렌더
-`src/components/home/home-server-intro.tsx`. 방문자 분기(`public-root-home.tsx`)에만 넣어 회원 화면에는 나오지 않는다.
+`src/components/home/home-server-intro.tsx`. 방문자 분기(`public-root-home.tsx`)의 피드 아래에 둔다. 세션 확인 전에는 회원 HTML 에도 있지만 첫 화면 밖이고, 확인 뒤에는 회원 화면에서 빠진다.
 
 ## 시안 밖 추가
 
 | 화면 | 더한 것 | 이유 | 되돌리기 |
 |---|---|---|---|
-| 홈(방문자) | 피드 위 소개 문단, 챌린지·커뮤니티 링크, 최신 글 3개 | 검색 봇이 받는 홈 본문이 로딩 문구뿐이었다 | `page.tsx` 에서 한 줄 삭제 |
+| 홈(방문자) | 피드 아래 소개 문단, 챌린지·커뮤니티 링크, 최신 글 3개 | 검색 봇이 받는 홈 본문이 로딩 문구뿐이었다 | `page.tsx` 에서 한 줄 삭제 |
 | 판매면 | Course·FAQPage JSON-LD(화면 변화 없음) | 답변 검색이 과정·질문을 읽게 함 | 컴포넌트 한 줄 삭제 |
 
 ## 남긴 것
