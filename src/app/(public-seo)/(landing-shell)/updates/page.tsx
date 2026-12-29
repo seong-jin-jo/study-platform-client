@@ -7,9 +7,9 @@ import {
 // Next.js App Router가 페이지 파일의 named export로 metadata를 요구한다.
 // eslint-disable-next-line react-refresh/only-export-components
 export const metadata: Metadata = {
-  title: '업데이트 소식 | ZERO ONE IT',
+  title: '업데이트 소식: 버전별로 고친 것 모음 | ZERO ONE IT',
   description:
-    'ZERO ONE IT 가 어떻게 고쳐지고 있는지 버전별로 확인하세요. 최근 업데이트 3건을 보여 드립니다.',
+    'ZERO ONE IT 가 어떻게 고쳐지고 있는지 버전별로 확인하세요. 최근 업데이트 3건을 보여 드립니다. 새로 생긴 기능과 고친 문제를 함께 적습니다.',
   alternates: {
     canonical: 'https://www.zeroone.it.kr/updates',
   },

@@ -16,7 +16,9 @@ describe('공개 업데이트 소식 페이지', () => {
   });
 
   it('UPDATES-011 title 과 description 메타데이터를 가진다', () => {
-    expect(metadata.title).toBe('업데이트 소식 | ZERO ONE IT');
+    expect(metadata.title).toBe(
+      '업데이트 소식: 버전별로 고친 것 모음 | ZERO ONE IT',
+    );
     expect(String(metadata.description).length).toBeGreaterThan(10);
   });
 });
