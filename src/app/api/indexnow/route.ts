@@ -19,7 +19,8 @@ export async function GET(request: Request) {
     return Response.json({ sent: 0, skipped: 'not-production' });
   }
   const secret = process.env.CRON_SECRET;
-  if (secret && request.headers.get('authorization') !== `Bearer ${secret}`) {
+  // 비밀값이 없으면 아무도 부를 수 없다(fail-closed).
+  if (!secret || request.headers.get('authorization') !== `Bearer ${secret}`) {
     return Response.json({ error: 'unauthorized' }, { status: 401 });
   }
 

@@ -24,7 +24,7 @@ test('seo-0018 P2: 홈 첫 HTML 에 소개와 챌린지 링크가 있다', async
 
 test('seo-0018 P3: 판매면에 Course 와 FAQPage 가 있다', async ({ page }) => {
   await page.route(
-    /facebook|googletagmanager|google-analytics|clarity\.ms|doubleclick/,
+    /facebook|karrot|googletagmanager|google-analytics|clarity\.ms|doubleclick/,
     (route) => route.abort(),
   );
   const response = await page.goto('/class/claude-code-challenge');
@@ -37,7 +37,7 @@ test('seo-0018 P3: 판매면에 Course 와 FAQPage 가 있다', async ({ page })
 test('seo-0018 P2: 390 폭 홈이 가로로 넘치지 않는다', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.route(
-    /facebook|googletagmanager|google-analytics|clarity\.ms|doubleclick/,
+    /facebook|karrot|googletagmanager|google-analytics|clarity\.ms|doubleclick/,
     (route) => route.abort(),
   );
   await page.goto('/');

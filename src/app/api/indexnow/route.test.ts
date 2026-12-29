@@ -32,13 +32,20 @@ describe('GET /api/indexnow', () => {
     expect(send).not.toHaveBeenCalled();
   });
 
-  it('seo-0018 P1: 비밀값이 설정돼 있으면 틀린 호출을 거절한다', async () => {
+  it.each([
+    ['비밀값이 없으면', '', undefined],
+    ['비밀값이 없고 Bearer 만 보내면', '', 'Bearer '],
+    ['헤더가 없으면', 'expected', undefined],
+    ['헤더가 틀리면', 'expected', 'Bearer wrong'],
+  ])('seo-0018 P1: %s 401 이고 아무것도 보내지 않는다', async (_case, secret, authorization) => {
     const send = vi.fn();
     vi.stubGlobal('fetch', send);
     vi.stubEnv('VERCEL_ENV', 'production');
-    vi.stubEnv('CRON_SECRET', 'expected');
+    vi.stubEnv('CRON_SECRET', secret);
 
-    expect((await call({ authorization: 'Bearer wrong' })).status).toBe(401);
+    const response = await call(authorization ? { authorization } : undefined);
+
+    expect(response.status).toBe(401);
     expect(send).not.toHaveBeenCalled();
   });
 
@@ -49,9 +56,11 @@ describe('GET /api/indexnow', () => {
     );
     vi.stubGlobal('fetch', send);
     vi.stubEnv('VERCEL_ENV', 'production');
-    vi.stubEnv('CRON_SECRET', '');
+    vi.stubEnv('CRON_SECRET', 'expected');
 
-    expect(await (await call()).json()).toEqual({ sent: 1, status: 200 });
+    const response = await call({ authorization: 'Bearer expected' });
+
+    expect(await response.json()).toEqual({ sent: 1, status: 200 });
     const payload = JSON.parse(String(send.mock.calls[0][1].body));
     expect(payload.key).toMatch(/^[0-9a-f]{32}$/);
     expect(payload.urlList).toEqual(['https://www.zeroone.it.kr/insights/new']);
