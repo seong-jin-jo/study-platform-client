@@ -5,6 +5,10 @@ const api = vi.hoisted(() => ({
   map: vi.fn(),
   dates: vi.fn(),
 }));
+// 캐시 래퍼는 Next 런타임이 있어야 돌므로 그대로 통과시킨다.
+vi.mock('next/cache', () => ({
+  unstable_cache: <T>(load: T) => load,
+}));
 vi.mock('@/api/endpoints/seo/insight-seo.server', () => ({
   getInsightMapForSeo: api.map,
   getInsightSitemapResourcesInServer: api.dates,
@@ -46,6 +50,14 @@ describe('HomeServerIntro', () => {
     expect(html).toContain('href="/insights/post-4"');
     expect(html).not.toContain('href="/insights/post-1"');
     expect(intro).not.toMatch(/평생교육사|국비|1000명|억/);
+  });
+
+  it('seo-0018 P2: 글을 기다리는 자리는 목록과 같은 줄 수·줄 높이다', () => {
+    const intro = renderToStaticMarkup(HomeServerIntro());
+
+    expect(intro.match(/<li class="flex h-750 items-center">/g)).toHaveLength(
+      3,
+    );
   });
 
   it('seo-0018 P2: 글 조회가 실패해도 소개는 나간다', async () => {

@@ -42,7 +42,17 @@ test('seo-0018 P2: 390 폭 홈이 가로로 넘치지 않는다', async ({ page 
   );
   await page.goto('/');
 
-  await expect(page.getByTestId('home-server-intro')).toBeVisible();
+  const intro = page.getByTestId('home-server-intro');
+  await expect(intro).toBeVisible();
+  // 기존 히어로 배너가 첫 화면에 남고, 소개는 첫 화면 밖 아래에 있다.
+  const hero = page.locator('h1').first();
+  await expect(hero).toBeInViewport();
+  await expect(intro).not.toBeInViewport();
+  const firstInDocument = await page
+    .locator('h1, [data-testid="home-server-intro"]')
+    .first()
+    .evaluate((node) => node.tagName);
+  expect(firstInDocument).toBe('H1');
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,
   );
