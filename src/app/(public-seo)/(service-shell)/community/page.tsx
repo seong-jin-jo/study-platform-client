@@ -6,9 +6,9 @@ import CommunityRoomHubPage from '@/components/community/pages/community-room-hu
 import { generateMetadata as generateSEOMetadata } from '@/utils/seo';
 
 export const metadata: Metadata = generateSEOMetadata({
-  title: '커뮤니티',
+  title: '커뮤니티: 바이브코딩 질문과 답이 쌓이는 공부방',
   description:
-    'AI로 만들다 막힌 사람들이 모인 공부방. 같은 곳에서 막힌 사람이 이미 답을 남겼습니다. 혼자 막히지 않습니다.',
+    'AI로 만들다 막힌 사람들이 모인 공부방. 같은 곳에서 막힌 사람이 이미 답을 남겼습니다. 혼자 막히지 않습니다. 방을 골라 들어가 질문을 남겨 보세요.',
   path: '/community',
   keywords: [
     '개발자 커뮤니티',

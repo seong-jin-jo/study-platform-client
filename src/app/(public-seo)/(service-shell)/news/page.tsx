@@ -29,7 +29,7 @@ export const metadata: Metadata = {
 };
 
 const DESCRIPTION =
-  '토스, 네이버, 카카오, 당근 개발팀이 공개한 글을 골라 개발자가 아닌 사람도 읽을 수 있게 풀어 씁니다.';
+  '토스, 네이버, 카카오, 당근 개발팀이 공개한 글을 골라 개발자가 아닌 사람도 읽을 수 있게 풀어 씁니다. 원문 링크와 핵심 요약을 함께 확인할 수 있습니다.';
 
 const parsePage = (value: string | string[] | undefined) =>
   typeof value === 'string' && /^[1-9]\d{0,5}$/.test(value) ? Number(value) : 1;
@@ -49,8 +49,8 @@ export default async function NewsListPage({
   );
   const title =
     page > 1
-      ? `IT 소식 ${page}페이지 | ${SEO_CONFIG.siteName}`
-      : `IT 소식 | ${SEO_CONFIG.siteName}`;
+      ? `IT 소식 ${page}페이지: 국내 개발팀 글 풀이 | ${SEO_CONFIG.siteName}`
+      : `IT 소식: 국내 개발팀 글을 쉽게 풀어 씁니다 | ${SEO_CONFIG.siteName}`;
   const canonical = createUrl(newsListPath(page));
 
   return (

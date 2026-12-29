@@ -10,6 +10,7 @@ import BlogDetailPage from '@/app/(service)/insights/ui/blog-detail-page';
 import GatedArticleClient from '@/app/(service)/insights/ui/gated-article-client';
 import { JsonLd } from '@/components/common/seo/json-ld';
 import { ArticleViewTracker } from '@/components/insights/insight-core-event-trackers';
+import { fitArticleDescription, fitArticleTitle } from '@/utils/seo-length';
 import {
   accessSnapshotMatches as isAccessSnapshotMatching,
   mayRenderPublicBody,
@@ -45,13 +46,14 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { id } = await params;
   const document = await getDocument(id);
-  const title = `${document.title} | ZERO ONE IT`;
+  const title = fitArticleTitle(document.title);
+  const description = fitArticleDescription(document.publicSummary);
   const url = `${SITE_ORIGIN}${document.canonicalPath}`;
   const images = [document.coverUrl ?? FALLBACK_OG_IMAGE];
 
   return {
     title,
-    description: document.publicSummary,
+    description,
     alternates: { canonical: url },
     robots: { index: true, follow: true },
     openGraph: {
@@ -59,7 +61,7 @@ export async function generateMetadata({
       locale: 'ko_KR',
       siteName: 'ZERO ONE IT',
       title,
-      description: document.publicSummary,
+      description,
       url,
       modifiedTime: document.updatedAt,
       images,
@@ -67,7 +69,7 @@ export async function generateMetadata({
     twitter: {
       card: 'summary_large_image',
       title,
-      description: document.publicSummary,
+      description,
       images,
     },
   };

@@ -31,7 +31,9 @@ describe('개인정보처리방침 공개 페이지', () => {
   });
 
   it('PRIVACY-023 title·description·canonical 메타데이터를 가진다', () => {
-    expect(metadata.title).toBe('개인정보처리방침 | ZERO ONE IT');
+    expect(metadata.title).toBe(
+      '개인정보처리방침: 시행 중 방침과 개정 이력 | ZERO ONE IT',
+    );
     expect(String(metadata.description)).toContain('2026-12-13');
     expect(metadata.alternates).toEqual({
       canonical: 'https://www.zeroone.it.kr/privacy',

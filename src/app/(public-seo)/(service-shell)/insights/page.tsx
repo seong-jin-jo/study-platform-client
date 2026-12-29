@@ -9,10 +9,10 @@ import { InsightArticleList } from '@/components/insights/insight-article-list';
 import { generateMetadata as generateSEOMetadata } from '@/utils/seo';
 
 const DESCRIPTION =
-  'ZERO ONE IT 를 만들고 운영하며 겪은 일을 적습니다. 장애 포스트모템, AI 코딩 도구 비교 같은 아티클입니다.';
+  'ZERO ONE IT 를 만들고 운영하며 겪은 일을 적습니다. 장애 포스트모템, AI 코딩 도구 비교 같은 아티클입니다. 바이브코딩으로 서비스를 운영하는 분께 권합니다.';
 
 export const metadata: Metadata = generateSEOMetadata({
-  title: '인사이트',
+  title: '인사이트: 장애 기록과 AI 코딩 도구 비교',
   description: DESCRIPTION,
   path: '/insights',
   keywords: [

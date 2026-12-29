@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fitArticleDescription } from '@/utils/seo-length';
 
 vi.mock('server-only', () => ({}));
 
@@ -61,7 +62,7 @@ describe('공개 글 상세 SEO metadata', () => {
     expect(metadata.openGraph).toMatchObject({
       type: 'article',
       title: metadata.title,
-      description: '인덱스가 항상 빠른 것은 아니다.',
+      description: fitArticleDescription('인덱스가 항상 빠른 것은 아니다.'),
       url: 'https://www.zeroone.it.kr/insights/index-made-query-slower',
       images: ['https://cdn.zeroone.it.kr/covers/index.png'],
     });
