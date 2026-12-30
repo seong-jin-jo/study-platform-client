@@ -46,10 +46,14 @@ export const metadata: Metadata = {
   title: 'ZERO ONE IT',
   description:
     '구글에 없는 질문을 나누는 곳. 0에서 1까지, 개발자가 아닌 사람들의 IT 커뮤니티.',
-  // 네이버 서치어드바이저 소유확인(2026-11-12 그로스 세션 발급). 공개 메타라 비밀값 아님.
+  // 네이버 서치어드바이저 소유확인. 공개 메타라 비밀값 아님.
+  // 082fcef8… = 2026-11-12 옛 계정, 7b015e3a… = 2026-12-30 새 계정(그로스 세션 발급). 둘 다 유지한다.
   verification: {
     other: {
-      'naver-site-verification': '082fcef8be7933255ee064050dddafc630e0c0f3',
+      'naver-site-verification': [
+        '082fcef8be7933255ee064050dddafc630e0c0f3',
+        '7b015e3a6a640670a60dab71e53f01f94d04b57a',
+      ],
     },
   },
   // 구글 애드센스 사이트 확인(2026-11-18). 공개 게시자 ID 라 비밀값 아님.
