@@ -1,20 +1,29 @@
 import { useCallback, useState, useSyncExternalStore } from 'react';
-import { loadDismissed, saveDismissed } from '../model/storage';
+import { clearDismissed, loadDismissed, saveDismissed } from '../model/storage';
 
 const subscribe = () => () => {};
 
 /**
- * 서버 화면과 첫 그림에서는 닫힌 것으로 본다. 닫은 기기에서 캐릭터가 번쩍이지 않게.
- * 저장소가 막혀 있으면 closedHere 로 이번 화면에서만 닫는다.
+ * 서버 화면과 첫 그림에서는 아직 모른다(null). 캐릭터도 다시 부르기 손잡이도 번쩍이지 않게.
+ * 저장소가 막혀 있으면 changedHere 로 이번 화면에서만 닫고 연다.
  */
 export const useDismissedMascot = () => {
-  const stored = useSyncExternalStore(subscribe, loadDismissed, () => true);
-  const [closedHere, setClosedHere] = useState(false);
+  const stored = useSyncExternalStore<boolean | null>(
+    subscribe,
+    loadDismissed,
+    () => null,
+  );
+  const [changedHere, setChangedHere] = useState<boolean | null>(null);
 
   const dismiss = useCallback(() => {
     saveDismissed();
-    setClosedHere(true);
+    setChangedHere(true);
   }, []);
 
-  return { dismissed: stored || closedHere, dismiss };
+  const restore = useCallback(() => {
+    clearDismissed();
+    setChangedHere(false);
+  }, []);
+
+  return { dismissed: changedHere ?? stored, dismiss, restore };
 };

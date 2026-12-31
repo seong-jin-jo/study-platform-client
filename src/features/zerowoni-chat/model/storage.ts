@@ -84,3 +84,11 @@ export const saveDismissed = (): void => {
     // 저장소가 막혀 있으면 이번 화면에서만 닫는다.
   }
 };
+
+export const clearDismissed = (): void => {
+  try {
+    window.localStorage.removeItem(DISMISSED_KEY);
+  } catch {
+    // 저장소가 막혀 있으면 이번 화면에서만 다시 부른다.
+  }
+};

@@ -13,21 +13,33 @@
   --zerowoni-hop: -10px;
 }
 
-/* 캐릭터 오른쪽 위 닫기. 누르는 칸은 44px 이상. 구매 바가 있으면 캐릭터와 같이 올라간다. */
+/*
+ * 캐릭터 오른쪽 옆 닫기. 누르는 칸은 44px 이상이고 캐릭터 누름 칸과 겹치지 않는다(사이 4px).
+ * 구매 바가 있으면 캐릭터와 같이 올라간다.
+ */
 .zerowoni-dismiss {
   position: fixed;
   left: calc(
     var(--spacing-200) +
     env(safe-area-inset-left, 0px) +
-    var(--zerowoni-w) -
-    var(--spacing-150)
+    var(--zerowoni-w) +
+    var(--spacing-50)
   );
   bottom: calc(
     var(--tabbar-height) +
     var(--sat-b) +
-    max(var(--spacing-200), var(--zerowoni-lift, 0px)) +
-    var(--zerowoni-h) -
-    var(--spacing-150)
+    max(var(--spacing-200), var(--zerowoni-lift, 0px))
+  );
+}
+
+/* 닫은 뒤 화면 왼쪽 끝에 남는 다시 부르기 손잡이. 캐릭터가 있던 높이에 붙는다. */
+.zerowoni-recall {
+  position: fixed;
+  left: env(safe-area-inset-left, 0px);
+  bottom: calc(
+    var(--tabbar-height) +
+    var(--sat-b) +
+    max(var(--spacing-200), var(--zerowoni-lift, 0px))
   );
 }
 
@@ -111,6 +123,10 @@
     left: var(--spacing-600);
     bottom: var(--spacing-600);
     --zerowoni-hop: -16px;
+  }
+
+  .zerowoni-recall {
+    bottom: max(var(--spacing-600), var(--zerowoni-lift, 0px));
   }
 
   .zerowoni-dismiss {
@@ -197,7 +213,8 @@ body:has([data-zerowoni-open="true"]) .whats-new-card-position {
 @media (max-width: 767.98px) {
   /* 구매 바 때문에 올라간 캐릭터는 카드와 겹친다. 카드를 닫기 전까지 캐릭터를 숨긴다. */
   body:has([data-bottom-cta]):has(.whats-new-card-position) .zerowoni-dock,
-  body:has([data-bottom-cta]):has(.whats-new-card-position) .zerowoni-dismiss {
+  body:has([data-bottom-cta]):has(.whats-new-card-position) .zerowoni-dismiss,
+  body:has([data-bottom-cta]):has(.whats-new-card-position) .zerowoni-recall {
     display: none;
   }
 }
