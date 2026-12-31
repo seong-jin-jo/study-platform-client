@@ -97,7 +97,8 @@ export const formatKoreaRelativeTime = (targetDateStr: string): string => {
   const days = differenceInDays(koreaNow, koreaTarget);
   if (days < 30) return `${days}일 전`; // 30일 미만이면 "n일 전"
 
-  return targetDateStr;
+  // 30일부터는 날짜. 서버가 준 문자열을 그대로 보이지 않는다.
+  return format(targetDate, 'yyyy. M. d.');
 };
 
 export const getKoreaDisplayMonday = (base?: Date) => {
