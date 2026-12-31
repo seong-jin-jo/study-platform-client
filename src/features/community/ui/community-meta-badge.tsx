@@ -8,6 +8,7 @@ import {
   COMMUNITY_UNSUPPORTED_BOARD,
   type CommunityMemberRole,
   type CommunityPostBoard,
+  isCommunityBoard,
 } from '@/types/community/domain';
 import CommunityFeaturedFlameIcon from './community-featured-flame-icon';
 
@@ -47,6 +48,12 @@ const BOARD_META: Record<
 
 export const getCommunityBoardMeta = (board: CommunityPostBoard) =>
   BOARD_META[board];
+
+/** 서버가 준 게시판 코드값의 화면 이름. 모르는 값은 '알 수 없는 게시판'. */
+export const getCommunityBoardLabel = (board: string) =>
+  getCommunityBoardMeta(
+    isCommunityBoard(board) ? board : COMMUNITY_UNSUPPORTED_BOARD,
+  ).label;
 
 const COMMUNITY_ROLE_BADGE_META: Record<
   | typeof COMMUNITY_MEMBER_ROLE.NEWCOMER

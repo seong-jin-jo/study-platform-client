@@ -2,6 +2,7 @@
 
 import { useCommunityPostDetailQuery } from '@/features/community/model/use-community-query';
 import CommunityDetailBodySection from '@/features/community/ui/community-detail-body-section';
+import { getCommunityBoardLabel } from '@/features/community/ui/community-meta-badge';
 import { renderAndSanitizeAppintossMarkdown } from './appintoss-markdown';
 
 export default function CommunityReadOnly({ postId }: { postId: number }) {
@@ -49,7 +50,8 @@ export default function CommunityReadOnly({ postId }: { postId: number }) {
   return (
     <article className="mx-auto max-w-9250 px-300 py-500 sm:px-500">
       <header className="mb-300 border-b border-border-subtle pb-300">
-        <p className="font-designer-13b text-text-brand">{post.board}</p>
+        <p className="font-designer-13b text-text-brand">{getCommunityBoardLabel(post.board)}
+        </p>
         <h1 className="mt-100 font-designer-30b text-text-strong">
           {post.title}
         </h1>
