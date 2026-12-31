@@ -71,14 +71,6 @@ export default async function CommunityDetailPage({
 
   return (
     <>
-      <PublicSeoHead
-        title={`${seoDocument.title} | ZERO ONE IT`}
-        description={seoDocument.publicSummaryText}
-        canonical={canonicalUrl}
-        ogType="article"
-        publishedTime={seoDocument.publishedAt}
-        modifiedTime={seoDocument.updatedAt}
-      />
       <CommunityDetailPageClient
         postId={normalizedPostId}
         returnPage={normalizeCommunityPageParam(page)}
@@ -97,6 +89,15 @@ export default async function CommunityDetailPage({
         }}
       />
       <JsonLd data={structuredData} />
+      {/* head 로 올라가는 태그는 화면 내용 뒤에 둔다. 앞에 두면 Next 가 이동 뒤 스크롤을 건너뛴다. */}
+      <PublicSeoHead
+        title={`${seoDocument.title} | ZERO ONE IT`}
+        description={seoDocument.publicSummaryText}
+        canonical={canonicalUrl}
+        ogType="article"
+        publishedTime={seoDocument.publishedAt}
+        modifiedTime={seoDocument.updatedAt}
+      />
     </>
   );
 }

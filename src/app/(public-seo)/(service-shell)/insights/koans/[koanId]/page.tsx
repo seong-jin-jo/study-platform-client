@@ -58,16 +58,17 @@ export default async function Page({
 
   return (
     <>
+      <SeoHydrationBoundary
+        serverSummary={summary}
+        interactive={<KoanDetail koanId={id} />}
+      />
+      {/* head 로 올라가는 태그는 화면 내용 뒤에 둔다. 앞에 두면 Next 가 이동 뒤 스크롤을 건너뛴다. */}
       <PublicSeoHead
         title={`${koan.question} | ZERO ONE IT`}
         description={koan.conceptSummary}
         canonical={`https://www.zeroone.it.kr/insights/koans/${id}`}
         ogType="article"
         publishedTime={koan.publishedAt}
-      />
-      <SeoHydrationBoundary
-        serverSummary={summary}
-        interactive={<KoanDetail koanId={id} />}
       />
     </>
   );

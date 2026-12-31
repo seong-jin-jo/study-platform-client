@@ -147,14 +147,6 @@ export default async function CommunityQuestionDetailPage({
 
   return (
     <>
-      <PublicSeoHead
-        title={`${document.title} | ZERO ONE IT`}
-        description={document.excerpt}
-        canonical={`https://www.zeroone.it.kr${document.canonicalPath}`}
-        ogType="article"
-        publishedTime={document.createdAt}
-        modifiedTime={document.updatedAt}
-      />
       <SeoHydrationBoundary
         waitForInteractiveReady
         serverSummary={serverSummary}
@@ -167,6 +159,15 @@ export default async function CommunityQuestionDetailPage({
             initialCommentPage={normalizeCommunityPageParam(commentPage)}
           />
         }
+      />
+      {/* head 로 올라가는 태그는 화면 내용 뒤에 둔다. 앞에 두면 Next 가 이동 뒤 스크롤을 건너뛴다. */}
+      <PublicSeoHead
+        title={`${document.title} | ZERO ONE IT`}
+        description={document.excerpt}
+        canonical={`https://www.zeroone.it.kr${document.canonicalPath}`}
+        ogType="article"
+        publishedTime={document.createdAt}
+        modifiedTime={document.updatedAt}
       />
     </>
   );

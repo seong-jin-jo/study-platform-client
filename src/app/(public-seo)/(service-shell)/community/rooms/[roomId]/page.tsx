@@ -134,12 +134,6 @@ export default async function CommunityRoomPage({
 
   return (
     <>
-      <PublicSeoHead
-        title={`${document.name} | ZERO ONE IT`}
-        description={document.description}
-        canonical={`https://www.zeroone.it.kr${document.canonicalPath}`}
-        image={document.bannerUrl}
-      />
       <div className="w-full s8:mx-auto s8:max-w-study-content">
         <SeoHydrationBoundary
           waitForInteractiveReady
@@ -147,6 +141,13 @@ export default async function CommunityRoomPage({
           interactive={<CommunityRoomDetailPage roomId={roomId} />}
         />
       </div>
+      {/* head 로 올라가는 태그는 화면 내용 뒤에 둔다. 앞에 두면 Next 가 이동 뒤 스크롤을 건너뛴다. */}
+      <PublicSeoHead
+        title={`${document.name} | ZERO ONE IT`}
+        description={document.description}
+        canonical={`https://www.zeroone.it.kr${document.canonicalPath}`}
+        image={document.bannerUrl}
+      />
     </>
   );
 }

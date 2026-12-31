@@ -64,14 +64,15 @@ export default async function Page({
 
   return (
     <>
+      <SeoHydrationBoundary
+        serverSummary={summary}
+        interactive={<IslandArticleList slug={slug} />}
+      />
+      {/* head 로 올라가는 태그는 화면 내용 뒤에 둔다. 앞에 두면 Next 가 이동 뒤 스크롤을 건너뛴다. */}
       <PublicSeoHead
         title={`${island.name} 개척지 | ZERO ONE IT`}
         description={description}
         canonical={`https://www.zeroone.it.kr/insights/land/${slug}`}
-      />
-      <SeoHydrationBoundary
-        serverSummary={summary}
-        interactive={<IslandArticleList slug={slug} />}
       />
     </>
   );
