@@ -1,21 +1,7 @@
-import { isApiError } from '@/api/client/api-error';
+import { putUploadFile } from '@/api/client/put-upload-file';
 import { createCommunityContentImageUploadTicket } from '@/features/community/api/community-api';
 import { getCommunityContentImageUploadErrorMessage } from '@/features/community/api/community-api';
 import { registerCommunityMarkdownTrustedImageUrl } from '@/types/community/markdown';
-
-const readCommunityUploadError = async (response: Response) => {
-  const errorText = (await response.text()).trim();
-
-  if (!errorText) {
-    return undefined;
-  }
-
-  try {
-    return JSON.parse(errorText);
-  } catch {
-    return new Error(errorText);
-  }
-};
 
 export interface CommunityMarkdownImageUploadTicket {
   uploadUrl: string;
@@ -57,29 +43,12 @@ export const uploadCommunityMarkdownImageFile = async ({
   uploadUrl: string;
   file: File;
 }) => {
-  const formData = new FormData();
-  formData.append('file', file);
-
-  const response = await fetch(uploadUrl, {
-    method: 'PUT',
-    body: formData,
-  });
-
-  if (!response.ok) {
-    const uploadError = await readCommunityUploadError(response);
-
-    if (isApiError(uploadError)) {
-      throw new Error(
-        getCommunityContentImageUploadErrorMessage(
-          uploadError,
-          '커뮤니티 이미지 업로드에 실패했습니다.',
-        ),
-      );
-    }
-
+  try {
+    await putUploadFile(uploadUrl, file);
+  } catch (error) {
     throw new Error(
       getCommunityContentImageUploadErrorMessage(
-        uploadError,
+        error,
         '커뮤니티 이미지 업로드에 실패했습니다.',
       ),
     );

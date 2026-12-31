@@ -47,6 +47,8 @@ interface CommunityCommentSectionProps {
   isLoading?: boolean;
   isCommentDisabled?: boolean;
   resetKey: number;
+  /** 옛 qna 방 글처럼 서버가 쓰기를 받지 않는 글. 입력칸 대신 안내를 보여 준다. */
+  readOnly?: boolean;
   showPagination: boolean;
   totalPages: number;
   viewerImage: string;
@@ -75,6 +77,7 @@ export default function CommunityCommentSection({
   isLoading = false,
   isCommentDisabled = false,
   resetKey,
+  readOnly = false,
   showPagination,
   totalPages,
   viewerImage,
@@ -256,15 +259,25 @@ export default function CommunityCommentSection({
         </p>
       </div>
 
-      <CommunityCommentForm
-        authorImage={viewerImage}
-        placeholder={commentPlaceholder}
-        submitLabel="등록하기"
-        value={commentDraft}
-        disabled={isCommentDisabled}
-        onChange={setCommentDraft}
-        onSubmit={handleSubmitComment}
-      />
+      {readOnly ? (
+        <p
+          data-testid="community-comment-read-only"
+          className="font-designer-14r text-text-subtle"
+        >
+          예전 질문 글이라 읽기만 돼요. 이어서 이야기하려면 방에 새 글을 남겨
+          주세요.
+        </p>
+      ) : (
+        <CommunityCommentForm
+          authorImage={viewerImage}
+          placeholder={commentPlaceholder}
+          submitLabel="등록하기"
+          value={commentDraft}
+          disabled={isCommentDisabled}
+          onChange={setCommentDraft}
+          onSubmit={handleSubmitComment}
+        />
+      )}
 
       {errorMessage ? (
         <p className="py-300 font-designer-14r text-text-error">
@@ -279,6 +292,7 @@ export default function CommunityCommentSection({
           {comments.map((comment) => (
             <CommunityCommentItem
               key={comment.id}
+              readOnly={readOnly}
               comment={comment}
               viewerImage={viewerImage}
               editingCommentId={editingCommentId}
@@ -300,7 +314,9 @@ export default function CommunityCommentSection({
         </div>
       ) : (
         <p className="py-300 font-designer-14r text-text-subtle">
-          아직 댓글이 없습니다. 첫 댓글을 남겨보세요.
+          {readOnly
+            ? '달린 댓글이 없습니다.'
+            : '아직 댓글이 없습니다. 첫 댓글을 남겨보세요.'}
         </p>
       )}
 

@@ -114,6 +114,8 @@ vi.mock('@/stores/use-toast-store', () => ({
 
 vi.mock('@/types/community/markdown', () => ({
   registerCommunityMarkdownTrustedImageUrlsFromContent: vi.fn(),
+  normalizeCommunityMarkdownImageSourcesForStorage: (content: string) =>
+    content,
 }));
 
 import { useCommunityWriteController } from './use-community-write-controller';

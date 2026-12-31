@@ -108,7 +108,7 @@ export default async function CommunityRoomPage({
               아직 새 글이 없어요
             </h3>
             <p className="font-designer-14r text-text-subtle max-w-xl">
-              첫 질문과 작업 기록이 이 방의 다음 대화를 시작해요.
+              첫 한마디가 이 방의 다음 대화를 시작해요.
             </p>
           </section>
         ) : (

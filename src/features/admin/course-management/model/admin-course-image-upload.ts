@@ -1,4 +1,5 @@
 import { axiosInstanceV5 } from '@/api/client/axios';
+import { putUploadFile } from '@/api/client/put-upload-file';
 import type { ApiBaseResponse } from '@/features/admin/course-management/model/admin-course-management-contract';
 import { uploadCommunityMarkdownImage } from '@/features/community/model/community-markdown-image-upload';
 import { getFileExtension } from '@/utils/markdown-content-images';
@@ -12,23 +13,6 @@ export const uploadAdminCourseImage = async (file: File): Promise<string> => {
   return uploadCommunityMarkdownImage(file);
 };
 
-const readUploadError = async (response: Response) => {
-  const errorText = (await response.text()).trim();
-
-  if (!errorText) {
-    return '이미지 파일 업로드에 실패했습니다.';
-  }
-
-  try {
-    const parsed = JSON.parse(errorText) as { message?: unknown };
-    return typeof parsed.message === 'string'
-      ? parsed.message
-      : '이미지 파일 업로드에 실패했습니다.';
-  } catch {
-    return errorText;
-  }
-};
-
 const getAdminLessonImageExtension = (file: File) => {
   const extension = getFileExtension(file.name);
 
@@ -37,26 +21,6 @@ const getAdminLessonImageExtension = (file: File) => {
   }
 
   return extension.toUpperCase();
-};
-
-const uploadLessonContentImageFile = async ({
-  uploadUrl,
-  file,
-}: {
-  uploadUrl: string;
-  file: File;
-}) => {
-  const formData = new FormData();
-  formData.append('file', file);
-
-  const response = await fetch(uploadUrl, {
-    method: 'PUT',
-    body: formData,
-  });
-
-  if (!response.ok) {
-    throw new Error(await readUploadError(response));
-  }
 };
 
 export const uploadAdminLessonContentImage = async ({
@@ -79,10 +43,7 @@ export const uploadAdminLessonContentImage = async ({
   });
   const ticket = response.data.content;
 
-  await uploadLessonContentImageFile({
-    uploadUrl: ticket.uploadUrl,
-    file,
-  });
+  await putUploadFile(ticket.uploadUrl, file);
 
   return ticket.publicUrl;
 };

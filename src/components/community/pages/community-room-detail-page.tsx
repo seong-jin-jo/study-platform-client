@@ -169,7 +169,7 @@ const PostCard = ({
   return (
     <article className="border-border-subtle bg-background-default rounded-200 group flex overflow-hidden border transition-colors hover:border-border-default">
       <div className="bg-background-alternative flex w-500 shrink-0 flex-col items-center gap-25 py-125">
-        {isPreview ? (
+        {isPreview || post.board === 'qna' ? (
           <ThumbsUp
             className="text-text-subtlest mt-75 size-175"
             aria-hidden="true"
@@ -642,7 +642,7 @@ export default function CommunityRoomDetailPage({
                 data-testid="community-room-write-link"
               >
                 <PenLine className="size-200" aria-hidden="true" />
-                <span>질문 쓰기</span>
+                <span>한마디 남기기</span>
               </Link>
             </Button>
           ) : isAuthenticated ? (
@@ -786,7 +786,7 @@ export default function CommunityRoomDetailPage({
                   description={
                     isSearching
                       ? '다른 검색어로 방 아카이브를 다시 찾아보세요.'
-                      : '첫 질문과 작업 기록이 이 방의 다음 대화를 시작해요.'
+                      : '첫 한마디가 이 방의 다음 대화를 시작해요.'
                   }
                 />
               )}
@@ -941,8 +941,8 @@ export default function CommunityRoomDetailPage({
                   data-testid="community-room-members-alone"
                   className="font-designer-11m text-text-subtle bg-background-alternative rounded-150 mt-100 p-125"
                 >
-                  지금은 나 혼자예요. 첫 질문을 남기면 다음 멤버가 대화를 이어갈
-                  수 있어요.
+                  지금은 나 혼자예요. 첫 한마디를 남기면 다음 멤버가 대화를
+                  이어갈 수 있어요.
                 </p>
               )}
               {recentMembers.length > 0 && (
@@ -1078,24 +1078,6 @@ export default function CommunityRoomDetailPage({
           </aside>
         )}
       </div>
-
-      {isMember && (
-        <section className="border-border-subtle bg-background-default rounded-200 sticky bottom-100 z-10 flex items-center gap-100 border p-100 shadow-2">
-          <span
-            role="img"
-            aria-label="내 프로필"
-            className="bg-background-disabled text-text-subtle flex size-400 shrink-0 items-center justify-center rounded-full"
-          >
-            <User className="size-175" aria-hidden="true" />
-          </span>
-          <p className="font-designer-13m text-text-subtle min-w-0 flex-1 truncate">
-            막힌 지점을 3줄로 올려보세요. 같은 목표인 사람들이 답해요.
-          </p>
-          <Button asChild color="outlined" size="small">
-            <Link href={buildCommunityRoomWriteHref(roomId)}>질문 쓰기</Link>
-          </Button>
-        </section>
-      )}
     </PageContainer>
   );
 }

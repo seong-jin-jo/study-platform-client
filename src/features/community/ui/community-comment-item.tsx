@@ -31,6 +31,8 @@ interface CommunityCommentItemProps {
   replyDraft: string;
   replyTargetId?: number;
   depth?: number;
+  /** 서버가 반응을 받지 않는 글(옛 qna 방 글)이면 반응 단추를 끈다. */
+  readOnly?: boolean;
   onCancelEditing: () => void;
   onCloseReply: () => void;
   onDeleteComment: (commentId: number) => void;
@@ -88,6 +90,7 @@ export default function CommunityCommentItem({
   replyDraft,
   replyTargetId,
   depth = 0,
+  readOnly = false,
   onCancelEditing,
   onCloseReply,
   onDeleteComment,
@@ -222,7 +225,7 @@ export default function CommunityCommentItem({
                     />
                   }
                   count={comment.likeCount}
-                  disabled={comment.isDeleted}
+                  disabled={comment.isDeleted || readOnly}
                   isActive={comment.viewerReaction === 'like'}
                   onClick={() => onToggleCommentReaction(comment.id, 'like')}
                 />
@@ -238,7 +241,7 @@ export default function CommunityCommentItem({
                     />
                   }
                   count={comment.dislikeCount}
-                  disabled={comment.isDeleted}
+                  disabled={comment.isDeleted || readOnly}
                   isActive={comment.viewerReaction === 'dislike'}
                   onClick={() => onToggleCommentReaction(comment.id, 'dislike')}
                 />
@@ -296,6 +299,7 @@ export default function CommunityCommentItem({
                       key={reply.id}
                       comment={reply}
                       depth={depth + 1}
+                      readOnly={readOnly}
                       viewerImage={viewerImage}
                       editingCommentId={editingCommentId}
                       editingDraft={editingDraft}

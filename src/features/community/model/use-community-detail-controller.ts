@@ -22,9 +22,10 @@ import {
   useCommunityPostDetailQuery,
 } from '@/features/community/model/use-community-query';
 import { useToastStore } from '@/stores/use-toast-store';
-import type {
-  CommunityComment,
-  CommunityCommentReactionSelection,
+import {
+  COMMUNITY_BOARD,
+  type CommunityComment,
+  type CommunityCommentReactionSelection,
 } from '@/types/community/domain';
 import { trackShare } from '@/utils/share-tracking';
 
@@ -84,6 +85,8 @@ export const useCommunityDetailController = ({
 
   const post = postQuery.data;
   const hasFullAccess = post?.access?.mode !== 'TEASER';
+  // 분리 전에 방에서 쓴 qna 게시판 글은 읽기만 된다. 서버가 조회수·댓글·반응을 받지 않는다.
+  const isReadOnly = post?.board === COMMUNITY_BOARD.QNA;
   const comments = commentsQuery.data?.items ?? EMPTY_COMMENTS;
   const totalCommentPages = Math.max(
     commentsQuery.data?.totalPages ?? COMMUNITY_COMMENTS_PAGE,
@@ -139,13 +142,13 @@ export const useCommunityDetailController = ({
   ]);
 
   useEffect(() => {
-    if (!post || viewedPostIdRef.current === post.id) {
+    if (!post || isReadOnly || viewedPostIdRef.current === post.id) {
       return;
     }
 
     viewedPostIdRef.current = post.id;
     recordPostViewMutation.mutate(post.id);
-  }, [post, recordPostViewMutation]);
+  }, [isReadOnly, post, recordPostViewMutation]);
 
   const handleToggleLike = async () => {
     if (!post) {
@@ -264,7 +267,7 @@ export const useCommunityDetailController = ({
 
     const targetComment = findCommentById(comments, commentId);
 
-    if (!targetComment || targetComment.isDeleted) {
+    if (isReadOnly || !targetComment || targetComment.isDeleted) {
       return;
     }
 
@@ -334,6 +337,7 @@ export const useCommunityDetailController = ({
       isCommentsLoading: commentsQuery.isPending,
       isResolved,
       isQnaRouteMismatch,
+      isReadOnly,
       errorMessage: postErrorMessage,
       post: isNotFound ? undefined : post,
     },

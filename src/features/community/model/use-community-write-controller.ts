@@ -34,7 +34,10 @@ import {
   type CommunityBoard,
   isCommunityBoard,
 } from '@/types/community/domain';
-import { registerCommunityMarkdownTrustedImageUrlsFromContent } from '@/types/community/markdown';
+import {
+  normalizeCommunityMarkdownImageSourcesForStorage,
+  registerCommunityMarkdownTrustedImageUrlsFromContent,
+} from '@/types/community/markdown';
 import {
   type CommunityWriteFormValues,
   communityWriteSchema,
@@ -100,6 +103,9 @@ export const useCommunityWriteController = ({
       ? undefined
       : initialBoard;
   const initializedEditablePostIdRef = useRef<number | undefined>(undefined);
+  const postBoardBeforeQuestionRef = useRef<CommunityWriteFormValues['board']>(
+    COMMUNITY_BOARD.FREE,
+  );
   const editablePostQuery = useCommunityPostDetailQuery(
     postId ?? 0,
     isHydrated && isAuthenticated && isEditMode && Boolean(postId),
@@ -232,6 +238,19 @@ export const useCommunityWriteController = ({
     });
   };
 
+  const handleQuestionToggle = () => {
+    const current = form.getValues('board');
+
+    if (current === COMMUNITY_BOARD.QNA) {
+      handleBoardChange(postBoardBeforeQuestionRef.current);
+
+      return;
+    }
+
+    postBoardBeforeQuestionRef.current = current;
+    handleBoardChange(COMMUNITY_BOARD.QNA);
+  };
+
   const handleCancel = () => {
     router.push(backHref);
   };
@@ -240,6 +259,11 @@ export const useCommunityWriteController = ({
     form.clearErrors('content');
 
     try {
+      // 본문 이미지는 만료되는 서명 주소가 아니라 저장소 내부 경로로 저장한다.
+      const contentHtml = normalizeCommunityMarkdownImageSourcesForStorage(
+        values.content,
+      );
+
       if (isEditMode && postId) {
         const editablePost = editablePostQuery.data;
 
@@ -258,7 +282,7 @@ export const useCommunityWriteController = ({
           revision: editablePost.revision,
           request: {
             board: values.board,
-            contentHtml: values.content,
+            contentHtml,
             title: values.title,
           },
         });
@@ -272,7 +296,7 @@ export const useCommunityWriteController = ({
         const createdQuestion = await createQuestionMutation.mutateAsync({
           request: {
             title: values.title,
-            contentHtml: values.content,
+            contentHtml,
           },
           idempotencyKey:
             createCommunityQnaIdempotencyKey('community-question'),
@@ -296,7 +320,7 @@ export const useCommunityWriteController = ({
           insightReference: initialInsightReference
             ? { documentId: initialInsightReference.documentId }
             : undefined,
-          contentHtml: values.content,
+          contentHtml,
           title: values.title,
         },
         idempotencyKey: createCommunityIdempotencyKey('community-post'),
@@ -385,6 +409,8 @@ export const useCommunityWriteController = ({
     createPostMutation.isPending ||
     updatePostMutation.isPending;
 
+  const isQuestion = !isEditMode && selectedBoard === COMMUNITY_BOARD.QNA;
+
   return {
     form,
     state: {
@@ -397,17 +423,18 @@ export const useCommunityWriteController = ({
     actions: {
       handleBoardChange,
       handleCancel,
+      handleQuestionToggle,
       handleRoomChange: setSelectedRoomId,
       handleSubmit,
     },
     viewModel: {
       backHref,
-      boardOptions:
-        initialCohortId || initialRoomId
-          ? COMMUNITY_BOARD_OPTIONS.filter(
-              (option) => option.id !== COMMUNITY_BOARD.QNA,
-            )
-          : COMMUNITY_BOARD_OPTIONS,
+      // 질문은 게시판이 아니라 '질문으로 올리기' 선택으로 고른다.
+      boardOptions: COMMUNITY_BOARD_OPTIONS.filter(
+        (option) => option.id !== COMMUNITY_BOARD.QNA,
+      ),
+      canAskQuestion: !isEditMode && !initialInsightReference,
+      isQuestion,
       contentError: form.formState.errors.content?.message,
       isSubmitDisabled:
         !form.formState.isValid ||
@@ -421,12 +448,18 @@ export const useCommunityWriteController = ({
         ? '글 수정'
         : initialInsightReference
           ? '인사이트에서 이어온 질문'
-          : '글 작성',
+          : isQuestion
+            ? '질문 작성'
+            : '글 작성',
       pageTitle: isEditMode
         ? '커뮤니티 글 수정'
         : initialInsightReference
           ? '내 방에 질문하기'
-          : '커뮤니티 글 작성',
+          : isQuestion
+            ? '질문 올리기'
+            : initialRoomId
+              ? '한마디 남기기'
+              : '커뮤니티 글 작성',
       selectedBoard: selectedBoard ?? resolveInitialBoard(scopedInitialBoard),
       selectedRoomId,
       submitLabel: isEditMode ? '수정 완료' : '등록하기',

@@ -13,6 +13,25 @@
   --zerowoni-hop: -10px;
 }
 
+/* 캐릭터 오른쪽 위 닫기. 누르는 칸은 44px 이상. 구매 바가 있으면 캐릭터와 같이 올라간다. */
+.zerowoni-dismiss {
+  position: fixed;
+  left: calc(
+    var(--spacing-200) +
+    env(safe-area-inset-left, 0px) +
+    var(--zerowoni-w) -
+    var(--spacing-150)
+  );
+  bottom: calc(
+    var(--tabbar-height) +
+    var(--sat-b) +
+    max(var(--spacing-200), var(--zerowoni-lift, 0px)) +
+    var(--zerowoni-h) -
+    var(--spacing-150)
+  );
+}
+
+.zerowoni-dismiss,
 .zerowoni-dock,
 .zerowoni-hint {
   /* 캐릭터 크기. 말풍선 위치도 이 값에서 계산한다. */
@@ -94,6 +113,12 @@
     --zerowoni-hop: -16px;
   }
 
+  .zerowoni-dismiss {
+    left: calc(var(--spacing-600) + var(--zerowoni-w) - var(--spacing-200));
+    bottom: calc(var(--spacing-600) + var(--zerowoni-h) - var(--spacing-300));
+  }
+
+  .zerowoni-dismiss,
   .zerowoni-dock,
   .zerowoni-hint {
     --zerowoni-w: 150px;
@@ -144,6 +169,14 @@ body:has([data-bottom-cta="landing"]) {
     bottom: max(var(--spacing-600), var(--zerowoni-lift, 0px));
   }
 
+  body:has([data-bottom-cta]) .zerowoni-dismiss {
+    bottom: calc(
+      max(var(--spacing-600), var(--zerowoni-lift, 0px)) +
+      var(--zerowoni-h) -
+      var(--spacing-300)
+    );
+  }
+
   /* 랜딩 바는 폭 740px 로 가운데 있어 1200px 부터는 캐릭터와 겹치지 않는다. */
   body:has([data-bottom-cta="landing"]) {
     --zerowoni-lift: 212px;
@@ -163,7 +196,8 @@ body:has([data-zerowoni-open="true"]) .whats-new-card-position {
 
 @media (max-width: 767.98px) {
   /* 구매 바 때문에 올라간 캐릭터는 카드와 겹친다. 카드를 닫기 전까지 캐릭터를 숨긴다. */
-  body:has([data-bottom-cta]):has(.whats-new-card-position) .zerowoni-dock {
+  body:has([data-bottom-cta]):has(.whats-new-card-position) .zerowoni-dock,
+  body:has([data-bottom-cta]):has(.whats-new-card-position) .zerowoni-dismiss {
     display: none;
   }
 }

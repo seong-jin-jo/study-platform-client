@@ -33,6 +33,11 @@ const testWindow = window;
 let root: Root;
 let container: HTMLDivElement;
 
+const click = async (selector: string) =>
+  act(async () => {
+    await userEvent.click(container.querySelector(selector) as Element);
+  });
+
 const mount = async () => {
   await act(async () => {
     root.render(createElement(ZerowoniChatWidget));
@@ -307,11 +312,6 @@ describe('ZW-11 로그인 상태인데 서버가 계속 로그인을 요구할 �
   });
 });
 
-const click = async (selector: string) =>
-  act(async () => {
-    await userEvent.click(container.querySelector(selector) as Element);
-  });
-
 describe('ZW-09 데스크톱 크기·위치', () => {
   const css = readFileSync(
     path.join(process.cwd(), 'src/features/zerowoni-chat/ui/zerowoni-chat.css'),
@@ -467,5 +467,49 @@ describe('ZW-10 하루 한정 문구와 남은 횟수', () => {
         '[data-testid="zerowoni-chips"] button',
       )?.disabled,
     ).toBe(true);
+  });
+});
+
+describe('BUG4 캐릭터 닫기', () => {
+  const dismissSelector = '[data-testid="zerowoni-dismiss"]';
+  const dock = () => container.querySelector('[data-testid="zerowoni-widget"]');
+  const remount = async () => {
+    await act(async () => root.unmount());
+    root = createRoot(container);
+    await mount();
+  };
+
+  it('BUG4-1 닫으면 사라지고 같은 기기에서 다시 열어도 나타나지 않는다', async () => {
+    await mount();
+    expect(
+      container.querySelector(dismissSelector)?.getAttribute('aria-label'),
+    ).toBe('제로워니 닫기');
+    await click(dismissSelector);
+    expect(dock()).toBeNull();
+
+    await remount();
+    expect(dock()).toBeNull();
+    expect(container.querySelector(dismissSelector)).toBeNull();
+  });
+
+  it('BUG4-2 저장소가 막혀도 화면이 깨지지 않고 이번 화면에서는 닫힌다', async () => {
+    const blocked = () => {
+      throw new Error('blocked');
+    };
+    const get = vi
+      .spyOn(Storage.prototype, 'getItem')
+      .mockImplementation(blocked);
+    const set = vi
+      .spyOn(Storage.prototype, 'setItem')
+      .mockImplementation(blocked);
+    try {
+      await mount();
+      expect(dock()).not.toBeNull();
+      await click(dismissSelector);
+      expect(dock()).toBeNull();
+    } finally {
+      get.mockRestore();
+      set.mockRestore();
+    }
   });
 });

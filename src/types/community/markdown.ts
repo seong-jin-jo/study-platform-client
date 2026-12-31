@@ -71,7 +71,8 @@ export const hasUnsafeCommunityMarkdownHtml = (content: string) => {
   return COMMUNITY_MARKDOWN_UNSAFE_HTML_PATTERN.test(content);
 };
 
-const getCommunityMarkdownAbsoluteImageOrigin = (url: string) => {
+// 저장소가 path-style 이면 서명 주소의 경로가 `/<버킷>/images/...` 다. 신뢰 단위는 origin + 그 앞 경로다.
+const parseCommunityContentImageUrl = (url: string) => {
   try {
     const parsedUrl = new URL(url);
     if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
@@ -79,40 +80,39 @@ const getCommunityMarkdownAbsoluteImageOrigin = (url: string) => {
     }
 
     const normalizedPath = stripUrlQueryAndFragment(parsedUrl.pathname);
-    if (
-      !normalizedPath.startsWith(COMMUNITY_CONTENT_IMAGE_PUBLIC_PATH_PREFIX)
-    ) {
+    const prefixIndex = normalizedPath.indexOf(
+      COMMUNITY_CONTENT_IMAGE_PUBLIC_PATH_PREFIX,
+    );
+    if (prefixIndex < 0) {
       return undefined;
     }
 
-    return parsedUrl.origin;
+    return {
+      trustKey: parsedUrl.origin + normalizedPath.slice(0, prefixIndex),
+      hasBasePath: prefixIndex > 0,
+      imagePath: normalizedPath.slice(prefixIndex + 1),
+    };
   } catch {
     return undefined;
   }
 };
 
 export const registerCommunityMarkdownTrustedImageUrl = (url: string) => {
-  const nextOrigin = getCommunityMarkdownAbsoluteImageOrigin(url);
+  const parsed = parseCommunityContentImageUrl(url);
 
-  if (!nextOrigin) {
+  if (!parsed) {
     return;
   }
 
-  communityMarkdownAllowedAbsoluteImageOrigins.add(nextOrigin);
+  communityMarkdownAllowedAbsoluteImageOrigins.add(parsed.trustKey);
 };
 
 export const registerCommunityMarkdownTrustedImageUrlsFromContent = (
   content: string,
 ) => {
+  // 본문의 모든 이미지 origin을 등록한다(첫 이미지에서 멈추지 않는다).
   for (const imageUrl of extractImageUrls(content)) {
-    const nextOrigin = getCommunityMarkdownAbsoluteImageOrigin(imageUrl);
-
-    if (!nextOrigin) {
-      continue;
-    }
-
-    // 본문의 모든 이미지 origin을 등록한다(첫 이미지에서 멈추지 않는다).
-    communityMarkdownAllowedAbsoluteImageOrigins.add(nextOrigin);
+    registerCommunityMarkdownTrustedImageUrl(imageUrl);
   }
 };
 
@@ -127,21 +127,11 @@ export const isCommunityMarkdownImageUrl = (url: string) => {
     return true;
   }
 
-  try {
-    const parsedUrl = new URL(trimmedUrl);
-    if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
-      return false;
-    }
+  const parsed = parseCommunityContentImageUrl(trimmedUrl);
 
-    const normalizedPath = stripUrlQueryAndFragment(parsedUrl.pathname);
-
-    return (
-      normalizedPath.startsWith(COMMUNITY_CONTENT_IMAGE_PUBLIC_PATH_PREFIX) &&
-      communityMarkdownAllowedAbsoluteImageOrigins.has(parsedUrl.origin)
-    );
-  } catch {
-    return false;
-  }
+  return Boolean(
+    parsed && communityMarkdownAllowedAbsoluteImageOrigins.has(parsed.trustKey),
+  );
 };
 
 export const toCommunityContentImagePath = (url: string) => {
@@ -156,23 +146,17 @@ export const toCommunityContentImagePath = (url: string) => {
     return normalizedUrl.slice(1);
   }
 
-  try {
-    const parsedUrl = new URL(trimmedUrl);
-    if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
-      return undefined;
-    }
-
-    const normalizedPath = stripUrlQueryAndFragment(parsedUrl.pathname);
-    if (
-      !normalizedPath.startsWith(COMMUNITY_CONTENT_IMAGE_PUBLIC_PATH_PREFIX)
-    ) {
-      return undefined;
-    }
-
-    return normalizedPath.slice(1);
-  } catch {
+  const parsed = parseCommunityContentImageUrl(trimmedUrl);
+  // 앞 경로가 붙은 주소는 업로드로 알게 된 우리 저장소일 때만 내부 경로로 바꾼다.
+  if (
+    !parsed ||
+    (parsed.hasBasePath &&
+      !communityMarkdownAllowedAbsoluteImageOrigins.has(parsed.trustKey))
+  ) {
     return undefined;
   }
+
+  return parsed.imagePath;
 };
 
 export const normalizeCommunityMarkdownImageSourcesForStorage = (

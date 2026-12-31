@@ -342,8 +342,10 @@ export default function CommunityDetailPageClient({
             이 방에 정착하면 나머지와 답변까지 전부 보여요
           </h2>
           <p className="zeroone-post-gate-description text-text-subtle">
-            지금 답변 {state.post.commentCount}개가 달려 있어요. 정착하면 여기에
-            직접 물어볼 수도 있어요.
+            지금 답변 {state.post.commentCount}개가 달려 있어요.
+            {state.isReadOnly
+              ? null
+              : ' 정착하면 여기에 직접 물어볼 수도 있어요.'}
           </p>
           {roomQuery.data && roomHubQuery.data ? (
             <JoinCommunityRoomModal
@@ -384,12 +386,14 @@ export default function CommunityDetailPageClient({
 
       {state.hasFullAccess ? (
         <div className="flex items-center gap-200 self-start rounded-100">
-          <CommunityReactionButton
-            isActive={viewModel.isLikedByViewer}
-            count={viewModel.reactionCount}
-            onClick={actions.handleToggleLike}
-            ariaLabel={viewModel.isLikedByViewer ? '좋아요 취소' : '좋아요'}
-          />
+          {!state.isReadOnly && (
+            <CommunityReactionButton
+              isActive={viewModel.isLikedByViewer}
+              count={viewModel.reactionCount}
+              onClick={actions.handleToggleLike}
+              ariaLabel={viewModel.isLikedByViewer ? '좋아요 취소' : '좋아요'}
+            />
+          )}
           <TextActionButton
             type="button"
             onClick={actions.handleSharePost}
@@ -416,6 +420,7 @@ export default function CommunityDetailPageClient({
           isLoading={state.isCommentsLoading}
           isCommentDisabled={!state.isAuthenticated}
           resetKey={state.commentInteractionResetKey}
+          readOnly={state.isReadOnly}
           showPagination={viewModel.showCommentPagination}
           totalPages={viewModel.totalCommentPages}
           viewerImage={viewerImage ?? getDefaultAvatarSrc(memberId)}

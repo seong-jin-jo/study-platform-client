@@ -11,13 +11,13 @@ import FormSectionCard from '@/components/common/ui/form/form-section-card';
 import { BaseInput } from '@/components/common/ui/input';
 import PageContainer from '@/components/common/ui/page-container';
 import ToggleButton from '@/components/common/ui/toggle/button';
+import CommunityQuestionToggle from '@/components/community/community-question-toggle';
 import {
   type CommunityWriteMode,
   useCommunityWriteController,
 } from '@/features/community/model/use-community-write-controller';
 import { useCommunityRoomHubQuery } from '@/hooks/queries/community/use-community-room-hub-query';
 import type { CommunityBoard } from '@/types/community/domain';
-import { COMMUNITY_BOARD } from '@/types/community/domain';
 import {
   COMMUNITY_WRITE_CONTENT_MAX_VISIBLE_LENGTH,
   COMMUNITY_WRITE_TITLE_MAX_LENGTH,
@@ -92,12 +92,20 @@ export default function CommunityWritePageClient({
 
   if (
     mode === 'create' &&
+    !viewModel.isQuestion &&
     !roomHubQuery.isPending &&
     !roomHubQuery.isError &&
     myRooms.length === 0
   ) {
     return (
       <PageContainer className="flex flex-col gap-400 px-175 py-175 md:px-250 md:py-225 xl:gap-500 xl:px-350 xl:py-275">
+        {/* 방이 없어도 질문은 올릴 수 있다. 끈 뒤에도 다시 켤 수 있게 남긴다. */}
+        {viewModel.canAskQuestion ? (
+          <CommunityQuestionToggle
+            checked={false}
+            onToggle={actions.handleQuestionToggle}
+          />
+        ) : null}
         <section className="rounded-200 border border-dashed border-border-default bg-background-default px-250 py-425 text-center">
           <h1 className="font-designer-15b text-text-strong">
             먼저 정착할 방을 고를까요
@@ -163,7 +171,14 @@ export default function CommunityWritePageClient({
         onSubmit={actions.handleSubmit}
         className="flex flex-col gap-250"
       >
-        {mode === 'create' ? (
+        {viewModel.canAskQuestion ? (
+          <CommunityQuestionToggle
+            checked={viewModel.isQuestion}
+            onToggle={actions.handleQuestionToggle}
+          />
+        ) : null}
+
+        {mode === 'create' && !viewModel.isQuestion ? (
           <FormSectionCard
             title="어느 방에 올릴까요"
             className="rounded-200 p-225"
@@ -225,8 +240,7 @@ export default function CommunityWritePageClient({
                     </ToggleButton>
                   );
                 })}
-                {viewModel.selectedBoard !== COMMUNITY_BOARD.QNA &&
-                !viewModel.selectedRoomId ? (
+                {!viewModel.selectedRoomId ? (
                   <FieldErrorText message="올릴 방을 먼저 골라 주세요." />
                 ) : null}
               </div>
@@ -249,27 +263,29 @@ export default function CommunityWritePageClient({
           </section>
         )}
 
-        <FormSectionCard
-          title={
-            <span className="inline-flex items-center gap-75">
-              <FilePenLine className="text-text-brand h-225 w-225" />
-              게시판
-            </span>
-          }
-        >
-          <div className="flex flex-wrap gap-100">
-            {viewModel.boardOptions.map((option) => (
-              <ChipButton
-                key={option.id}
-                variant="state"
-                active={option.id === viewModel.selectedBoard}
-                onClick={() => actions.handleBoardChange(option.id)}
-              >
-                {option.label}
-              </ChipButton>
-            ))}
-          </div>
-        </FormSectionCard>
+        {!viewModel.isQuestion ? (
+          <FormSectionCard
+            title={
+              <span className="inline-flex items-center gap-75">
+                <FilePenLine className="text-text-brand h-225 w-225" />
+                게시판
+              </span>
+            }
+          >
+            <div className="flex flex-wrap gap-100">
+              {viewModel.boardOptions.map((option) => (
+                <ChipButton
+                  key={option.id}
+                  variant="state"
+                  active={option.id === viewModel.selectedBoard}
+                  onClick={() => actions.handleBoardChange(option.id)}
+                >
+                  {option.label}
+                </ChipButton>
+              ))}
+            </div>
+          </FormSectionCard>
+        ) : null}
 
         <FormSectionCard title="제목">
           <BaseInput

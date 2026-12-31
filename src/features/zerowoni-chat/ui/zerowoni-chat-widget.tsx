@@ -1,9 +1,12 @@
 'use client';
 
+import { X } from 'lucide-react';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import Button from '@/components/common/ui/button';
+import IconButton from '@/components/common/ui/icon-button';
 import { useAuthReady } from '@/features/auth/model/use-auth';
+import { useDismissedMascot } from '@/hooks/common/use-dismissed-mascot';
 import { useFirstVisitHint } from './use-first-visit-hint';
 import { useZerowoniChat } from './use-zerowoni-chat';
 import ZerowoniChatPanel from './zerowoni-chat-panel';
@@ -15,9 +18,11 @@ export default function ZerowoniChatWidget() {
   const pathname = usePathname();
   const { isAuthenticated } = useAuthReady();
   const chat = useZerowoniChat({ isAuthenticated });
+  const { dismissed, dismiss } = useDismissedMascot();
   const showHint = useFirstVisitHint(chat.open || chat.disabled);
 
   if (chat.disabled || isZerowoniHiddenPath(pathname ?? undefined)) return null;
+  if (dismissed) return null;
 
   const goLogin = () => {
     trackZerowoni('zerowoni_login_click');
@@ -98,6 +103,21 @@ export default function ZerowoniChatWidget() {
               />
             </span>
           </Button>
+          <IconButton
+            label="제로워니 닫기"
+            tone="ghost"
+            size="md"
+            data-testid="zerowoni-dismiss"
+            onClick={() => {
+              trackZerowoni('zerowoni_dismiss');
+              dismiss();
+            }}
+            className="zerowoni-dismiss z-50 min-h-550 min-w-550 hover:bg-transparent"
+          >
+            <span className="flex size-300 items-center justify-center rounded-full border border-border-default bg-background-default text-text-subtle shadow-2">
+              <X aria-hidden="true" size={14} />
+            </span>
+          </IconButton>
         </>
       )}
     </div>

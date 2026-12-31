@@ -3,12 +3,13 @@
 import { Monitor, Plus, Search } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import type { FormEvent } from 'react';
 import Button from '@/components/common/ui/button';
 import { isAuthenticatedMemberSessionState } from '@/features/auth/model/auth-session';
 import { useAuthReady } from '@/features/auth/model/use-auth';
 import { useClassOnboardingStatusQuery } from '@/hooks/queries/class-onboarding/use-class-onboarding';
+import { useCommunityRoomDetailQuery } from '@/hooks/queries/community/use-community-room-hub-query';
 import { useUserStore } from '@/stores/use-user-store';
 import type { AuthSessionState } from '@/types/auth/domain';
 import { isClassOnboardingCompleted } from '@/utils/class-onboarding-status';
@@ -42,6 +43,12 @@ export default function HomeHeaderClient({
   initialOnboardingCompleted = false,
 }: HomeHeaderClientProps) {
   const router = useRouter();
+  // 가입한 방 화면에는 '한마디 남기기'가 있으므로 헤더 글쓰기를 겹쳐 두지 않는다.
+  const roomId = Number(
+    usePathname()?.match(/^\/community\/rooms\/(\d+)/)?.[1] ?? 0,
+  );
+  const roomQuery = useCommunityRoomDetailQuery(roomId);
+  const hasRoomWriteButton = roomQuery.data?.membership.state === 'ACTIVE';
   const {
     isHydrated,
     memberId: hydratedMemberId,
@@ -118,7 +125,7 @@ export default function HomeHeaderClient({
           data-testid="desktop-header-actions"
           className="ml-0 flex shrink-0 items-center gap-100 lg:ml-125 lg:gap-150 xl:ml-0 xl:gap-200"
         >
-          {isCompletedMember ? (
+          {isCompletedMember && !hasRoomWriteButton ? (
             <div className="hidden xl:block">
               <Button
                 asChild

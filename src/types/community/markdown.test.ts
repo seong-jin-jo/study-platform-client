@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  isCommunityMarkdownImageUrl,
   normalizeCommunityMarkdownImageSourcesForStorage,
+  registerCommunityMarkdownTrustedImageUrl,
   toCommunityContentImagePath,
 } from './markdown';
 
@@ -37,5 +39,27 @@ describe('community markdown image storage normalization', () => {
         '<img src="https://example.com/external.png" alt="external">',
       ),
     ).toBe('<img src="https://example.com/external.png" alt="external">');
+  });
+});
+
+describe('BUG2 버킷 경로가 붙은 저장소 서명 주소', () => {
+  const signed =
+    'https://acc.r2.example.com/uploaded-files/images/community-post-content/a.png?X-Amz-Signature=b';
+
+  it('BUG2-4 업로드 티켓이 준 주소는 저장할 수 있는 이미지로 받고 내부 경로로 바꾼다', () => {
+    registerCommunityMarkdownTrustedImageUrl(signed);
+
+    expect(isCommunityMarkdownImageUrl(signed)).toBe(true);
+    expect(toCommunityContentImagePath(signed)).toBe(
+      'images/community-post-content/a.png',
+    );
+  });
+
+  it('BUG2-5 모르는 저장소 주소는 받지 않는다', () => {
+    const other =
+      'https://evil.example.com/bucket/images/community-post-content/a.png';
+
+    expect(isCommunityMarkdownImageUrl(other)).toBe(false);
+    expect(toCommunityContentImagePath(other)).toBeUndefined();
   });
 });

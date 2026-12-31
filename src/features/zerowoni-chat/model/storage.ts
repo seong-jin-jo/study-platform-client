@@ -65,3 +65,22 @@ export const clearChat = (): void => {
     // 위와 같다.
   }
 };
+
+// 캐릭터를 닫은 상태는 그 기기에서 계속 기억한다(localStorage).
+const DISMISSED_KEY = 'zerowoni-chat:dismissed:v1';
+
+export const loadDismissed = (): boolean => {
+  try {
+    return window.localStorage.getItem(DISMISSED_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+
+export const saveDismissed = (): void => {
+  try {
+    window.localStorage.setItem(DISMISSED_KEY, '1');
+  } catch {
+    // 저장소가 막혀 있으면 이번 화면에서만 닫는다.
+  }
+};

@@ -18,6 +18,19 @@ const authState = vi.hoisted(() => ({
   sessionState: 'anonymous',
 }));
 
+const navigationState = vi.hoisted(() => ({
+  pathname: '/',
+  membership: 'NONE',
+}));
+
+vi.mock('@/hooks/queries/community/use-community-room-hub-query', () => ({
+  useCommunityRoomDetailQuery: (roomId: number) => ({
+    data: roomId
+      ? { membership: { state: navigationState.membership } }
+      : undefined,
+  }),
+}));
+
 vi.mock('next/dynamic', () => {
   let dynamicIndex = 0;
 
@@ -37,7 +50,7 @@ vi.mock('next/link', () => ({
 }));
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn() }),
-  usePathname: () => '/',
+  usePathname: () => navigationState.pathname,
 }));
 vi.mock('@/features/auth/model/use-auth', () => ({
   useAuthReady: () => authState,
@@ -128,6 +141,23 @@ describe('home header audience controls', () => {
     expect(body.textContent).toContain('알림');
     expect(body.textContent).not.toContain('로그인 / 회원가입');
     expect(body.querySelector('a[href="/community/write"]')).not.toBeNull();
+  });
+
+  it.each([
+    ['ACTIVE', false],
+    ['NONE', true],
+  ])('BUG3-1 방 화면의 헤더 글쓰기는 가입자에게만 감춘다 (%s)', (membership, shown) => {
+    authState.sessionState = AUTH_SESSION_STATES.AUTHENTICATED_MEMBER;
+    authState.memberId = 7;
+    navigationState.pathname = '/community/rooms/3';
+    navigationState.membership = membership;
+    const body = renderHeader(AUTH_SESSION_STATES.AUTHENTICATED_MEMBER);
+    navigationState.pathname = '/';
+
+    expect(body.querySelector('a[href="/community/write"]') !== null).toBe(
+      shown,
+    );
+    expect(body.textContent).toContain('알림');
   });
 
   it.each([

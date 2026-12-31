@@ -92,9 +92,7 @@ describe('room SEO SSR', () => {
     expect(html.match(/"@type":"ListItem"/g) ?? []).toHaveLength(postCount);
     if (postCount === 0) {
       expect(html).toContain('아직 새 글이 없어요');
-      expect(html).toContain(
-        '첫 질문과 작업 기록이 이 방의 다음 대화를 시작해요.',
-      );
+      expect(html).toContain('첫 한마디가 이 방의 다음 대화를 시작해요.');
     }
   });
   it('does not reserve banner media when the public DTO has no banner', async () => {
