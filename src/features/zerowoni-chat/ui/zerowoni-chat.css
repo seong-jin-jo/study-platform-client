@@ -160,6 +160,23 @@
   }
 }
 
+/*
+ * 푸터가 없는 (service) 화면은 본문 끝 내용이 캐릭터·손잡이에 가린다. 떠 있는 높이(간격 + 44px)에
+ * 튀어 오르는 몫(12px)을 더해 본문 아래를 비운다. 푸터가 있는 화면은 푸터 여백이 그 자리를 받는다.
+ */
+@media (max-width: 767.98px) {
+  body:has(.zerowoni-dock, .zerowoni-recall)
+    main.mobile-floating-clearance.pb-tabbar {
+    padding-bottom: calc(
+      var(--tabbar-height) +
+      var(--sat-b) +
+      max(var(--spacing-200), var(--zerowoni-lift, 0px)) +
+      var(--spacing-550) +
+      var(--spacing-150)
+    );
+  }
+}
+
 /* 하단 구매 바(data-bottom-cta)를 덮지 않게 바 높이만큼 올린다. */
 body:has([data-bottom-cta="class"]) {
   --zerowoni-lift: 96px;
