@@ -12,6 +12,14 @@ const details = [
 ] as const;
 
 test.describe('상세 이동 스크롤', () => {
+  // 광고·계측으로는 확인용 방문을 보내지 않는다.
+  test.beforeEach(async ({ context }) => {
+    await context.route(
+      /facebook|googletagmanager|google-analytics|clarity|daumcdn|daangn|karrot|doubleclick|sentry/,
+      (route) => route.abort(),
+    );
+  });
+
   test.skip(!process.env.E2E_SCROLL_DETAIL, '자료가 정해진 서버에서만 돈다');
 
   for (const [name, path] of details) {
