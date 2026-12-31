@@ -14,6 +14,7 @@ import Avatar from '@/components/common/ui/avatar';
 import Button from '@/components/common/ui/button';
 import PageContainer from '@/components/common/ui/page-container';
 import TextActionButton from '@/components/common/ui/text-action-button';
+import CommunityQnaSeparatedMessage from '@/components/community/community-qna-separated-message';
 import JoinCommunityRoomModal from '@/components/community/modals/join-community-room-modal';
 import SaveResourceButton from '@/components/saved-resource/save-resource-button';
 import { buildCommunityListHref } from '@/features/community/model/community-route';
@@ -178,35 +179,6 @@ export default function CommunityDetailPageClient({
   }
 
   if (state.errorMessage) {
-    if (state.isQnaRouteMismatch) {
-      return (
-        <PageContainer className="flex flex-col gap-400 px-175 py-175 md:px-250 md:py-225 xl:gap-500 xl:px-350 xl:py-275">
-          <section className="rounded-200 border border-dashed border-border-default bg-background-default px-250 py-425 text-center">
-            <h1 className="font-designer-15b text-text-strong">
-              이 글은 다른 자리에 있어요
-            </h1>
-            <p className="mt-75 font-designer-13r leading-250 text-text-subtle">
-              묻고 답하는 글이라 그 방의 질문 목록에서 열려요.
-              <br />
-              버튼을 누르면 바로 그 자리로 갑니다.
-            </p>
-            <Link
-              href={`/community/questions/${postId}`}
-              className="mt-200 inline-flex min-h-575 items-center rounded-150 bg-fill-brand-default-default px-225 font-designer-14b text-text-inverse"
-            >
-              질문 목록으로 가기
-            </Link>
-            <Link
-              href="/home"
-              className="mx-auto mt-75 block font-designer-14m text-text-subtle underline underline-offset-3"
-            >
-              홈으로
-            </Link>
-          </section>
-        </PageContainer>
-      );
-    }
-
     return (
       <PageContainer className="flex flex-col gap-500 px-175 py-175 md:px-250 md:py-225 xl:gap-600 xl:px-350 xl:py-275">
         <CommunitySectionShell className="gap-250">
@@ -218,12 +190,18 @@ export default function CommunityDetailPageClient({
             {backLabel}
           </Link>
           <div className="rounded-200 border border-border-default bg-background-default p-300">
-            <p className="font-designer-20b text-text-strong">
-              글을 불러오지 못했습니다.
-            </p>
-            <p className="mt-100 font-designer-14r text-text-subtle">
-              {state.errorMessage}
-            </p>
+            {state.isQnaRouteMismatch ? (
+              <CommunityQnaSeparatedMessage />
+            ) : (
+              <>
+                <p className="font-designer-20b text-text-strong">
+                  글을 불러오지 못했습니다.
+                </p>
+                <p className="mt-100 font-designer-14r text-text-subtle">
+                  {state.errorMessage}
+                </p>
+              </>
+            )}
           </div>
         </CommunitySectionShell>
       </PageContainer>
