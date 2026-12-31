@@ -3,12 +3,13 @@ import { expect, test } from '@playwright/test';
 // 목록을 내린 상태에서 상세로 옮기면 상세가 맨 위부터 보여야 한다(푸터부터 보이던 결함).
 // 실제 서버와 아래 자료가 있을 때만 돈다. E2E_SCROLL_DETAIL=1 과 E2E_BASE_URL 을 주고 이 파일만 실행한다.
 const list = process.env.E2E_SCROLL_LIST_PATH ?? '/community/rooms/2';
+// [이름, 누른 주소, 도착 주소]. 화두·개척지는 next.config.ts redirects 가 /insights 로 보낸다.
 const details = [
-  ['글', process.env.E2E_SCROLL_POST_PATH ?? '/community/144'],
-  ['방', process.env.E2E_SCROLL_ROOM_PATH ?? '/community/rooms/1'],
-  ['질문', process.env.E2E_SCROLL_QUESTION_PATH ?? '/community/questions/4'],
-  ['화두', process.env.E2E_SCROLL_KOAN_PATH ?? '/insights/koans/1'],
-  ['개척지', process.env.E2E_SCROLL_LAND_PATH ?? '/insights/land/database'],
+  ['글', '/community/144', '/community/144'],
+  ['방', '/community/rooms/1', '/community/rooms/1'],
+  ['질문', '/community/questions/4', '/community/questions/4'],
+  ['화두', '/insights/koans/1', '/insights'],
+  ['개척지', '/insights/land/database', '/insights'],
 ] as const;
 
 test.describe('상세 이동 스크롤', () => {
@@ -22,7 +23,7 @@ test.describe('상세 이동 스크롤', () => {
 
   test.skip(!process.env.E2E_SCROLL_DETAIL, '자료가 정해진 서버에서만 돈다');
 
-  for (const [name, path] of details) {
+  for (const [name, path, landed] of details) {
     test(`SCROLL-E2E ${name} 상세는 맨 위부터 보인다`, async ({ page }) => {
       await page.goto(list, { waitUntil: 'networkidle' });
       await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
@@ -41,12 +42,15 @@ test.describe('상세 이동 스크롤', () => {
           ).next.router.push(target);
         }, path);
       }
-      await page.waitForURL((url) => url.pathname === path);
+      await page.waitForURL((url) => url.pathname === landed);
       await page.waitForLoadState('networkidle');
 
       await expect
         .poll(() => page.evaluate(() => window.scrollY))
         .toBeLessThanOrEqual(5);
+      console.info(
+        `scrollY ${path} -> ${landed}: ${await page.evaluate(() => window.scrollY)}`,
+      );
     });
   }
 });
