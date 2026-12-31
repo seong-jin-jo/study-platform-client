@@ -83,6 +83,8 @@ export const isMondayDateString = (dateString: string) => {
 
 export const formatKoreaRelativeTime = (targetDateStr: string): string => {
   const targetDate = parseISO(targetDateStr);
+  // 날짜로 못 읽는 값은 받은 그대로 돌려준다(format 은 RangeError 를 낸다).
+  if (!isValid(targetDate)) return targetDateStr;
   const koreaTarget = getKoreaDate(targetDate); // 한국 시간 변환
   const koreaNow = getKoreaDate();
 
@@ -97,8 +99,9 @@ export const formatKoreaRelativeTime = (targetDateStr: string): string => {
   const days = differenceInDays(koreaNow, koreaTarget);
   if (days < 30) return `${days}일 전`; // 30일 미만이면 "n일 전"
 
-  // 30일부터는 날짜. 서버가 준 문자열을 그대로 보이지 않는다.
-  return format(targetDate, 'yyyy. M. d.');
+  // 30일부터는 한국 날짜. 시간대가 붙은 값은 한국 시간으로 바꾸고, 안 붙은 값은 이미 한국 시간이라 그대로 쓴다.
+  const hasZone = /(Z|[+-]\d{2}:?\d{2})$/.test(targetDateStr);
+  return format(hasZone ? koreaTarget : targetDate, 'yyyy. M. d.');
 };
 
 export const getKoreaDisplayMonday = (base?: Date) => {

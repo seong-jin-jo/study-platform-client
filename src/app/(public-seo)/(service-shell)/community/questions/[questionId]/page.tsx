@@ -147,19 +147,22 @@ export default async function CommunityQuestionDetailPage({
 
   return (
     <>
-      <SeoHydrationBoundary
-        waitForInteractiveReady
-        serverSummary={serverSummary}
-        interactive={
-          <CommunityQnaDetailPageClient
-            questionId={normalizedQuestionId}
-            returnPage={normalizeCommunityPageParam(page)}
-            returnBoard={normalizeCommunityBoardParam(board)}
-            initialAnswerPage={normalizeCommunityPageParam(answerPage)}
-            initialCommentPage={normalizeCommunityPageParam(commentPage)}
-          />
-        }
-      />
+      {/* 첫 요소는 크기가 있는 블록이어야 한다. 경계의 display:contents 조각이 첫 요소면 이동 뒤 스크롤이 맨 위로 가지 않는다. */}
+      <div className="w-full">
+        <SeoHydrationBoundary
+          waitForInteractiveReady
+          serverSummary={serverSummary}
+          interactive={
+            <CommunityQnaDetailPageClient
+              questionId={normalizedQuestionId}
+              returnPage={normalizeCommunityPageParam(page)}
+              returnBoard={normalizeCommunityBoardParam(board)}
+              initialAnswerPage={normalizeCommunityPageParam(answerPage)}
+              initialCommentPage={normalizeCommunityPageParam(commentPage)}
+            />
+          }
+        />
+      </div>
       {/* head 로 올라가는 태그는 화면 내용 뒤에 둔다. 앞에 두면 Next 가 이동 뒤 스크롤을 건너뛴다. */}
       <PublicSeoHead
         title={`${document.title} | ZERO ONE IT`}

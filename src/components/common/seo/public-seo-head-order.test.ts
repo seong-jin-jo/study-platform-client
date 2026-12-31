@@ -25,6 +25,8 @@ describe('PublicSeoHead 위치', () => {
   )('SCROLL-2 $file 은 화면 조각을 PublicSeoHead 로 시작하지 않는다', ({
     source,
   }) => {
-    expect(source).not.toMatch(/<>\s*(\{\/\*[\s\S]*?\*\/\}\s*)?<PublicSeoHead/);
+    expect(source).not.toMatch(
+      /<>\s*(\{\/\*(?:(?!\*\/)[\s\S])*\*\/\}\s*)?<PublicSeoHead/,
+    );
   });
 });

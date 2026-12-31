@@ -6,12 +6,12 @@ import { usePathname } from 'next/navigation';
 import Button from '@/components/common/ui/button';
 import IconButton from '@/components/common/ui/icon-button';
 import { useAuthReady } from '@/features/auth/model/use-auth';
-import { useDismissedMascot } from '@/hooks/common/use-dismissed-mascot';
+import { isZerowoniHiddenPath } from '../model/hidden-paths';
+import { trackZerowoni } from '../model/track';
+import { useDismissedMascot } from './use-dismissed-mascot';
 import { useFirstVisitHint } from './use-first-visit-hint';
 import { useZerowoniChat } from './use-zerowoni-chat';
 import ZerowoniChatPanel from './zerowoni-chat-panel';
-import { isZerowoniHiddenPath } from '../model/hidden-paths';
-import { trackZerowoni } from '../model/track';
 import './zerowoni-chat.css';
 
 export default function ZerowoniChatWidget() {

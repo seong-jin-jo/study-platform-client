@@ -1,8 +1,5 @@
 import { useCallback, useState, useSyncExternalStore } from 'react';
-import {
-  loadDismissed,
-  saveDismissed,
-} from '@/features/zerowoni-chat/model/storage';
+import { loadDismissed, saveDismissed } from '../model/storage';
 
 const subscribe = () => () => {};
 
