@@ -1,5 +1,6 @@
-import Link from 'next/link';
+import type { Metadata } from 'next';
 import Image from 'next/image';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getRoomSeoDocumentInServer } from '@/api/endpoints/community/community-seo.server';
 import { JsonLd } from '@/components/common/seo/json-ld';
@@ -8,6 +9,7 @@ import Button from '@/components/common/ui/button';
 import PageContainer from '@/components/common/ui/page-container';
 import CommunityRoomDetailPage from '@/components/community/pages/community-room-detail-page';
 import SeoHydrationBoundary from '@/features/seo/ui/seo-hydration-boundary';
+import { createUrl, SEO_CONFIG } from '@/utils/seo';
 
 interface CommunityRoomPageProps {
   params: Promise<{ roomId: string }>;
@@ -17,6 +19,13 @@ const parseRoomId = (rawRoomId: string) => {
   const roomId = Number(rawRoomId);
 
   return Number.isInteger(roomId) && roomId > 0 ? roomId : undefined;
+};
+
+// 공통 레이아웃의 공유 태그를 끈다. 켜 두면 사이트 기본 제목이 먼저 나와
+// 카톡 미리보기가 어느 글이든 똑같이 뜬다. 공유 태그는 PublicSeoHead 가 낸다.
+export const metadata: Metadata = {
+  openGraph: null,
+  twitter: { card: 'summary_large_image' },
 };
 
 export default async function CommunityRoomPage({
@@ -146,7 +155,7 @@ export default async function CommunityRoomPage({
         title={`${document.name} | ZERO ONE IT`}
         description={document.description}
         canonical={`https://www.zeroone.it.kr${document.canonicalPath}`}
-        image={document.bannerUrl}
+        image={document.bannerUrl?.trim() || createUrl(SEO_CONFIG.ogImage)}
       />
     </>
   );

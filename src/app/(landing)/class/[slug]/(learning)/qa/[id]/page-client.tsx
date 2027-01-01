@@ -15,6 +15,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type Dispatch, type RefObject, use, useReducer, useRef } from 'react';
 import { RoleBadge } from '@/components/class/builder-feed-utils';
+import ShareButton from '@/components/common/share/share-button';
 import { cn } from '@/components/common/ui/(shadcn)/lib/utils';
 import Button from '@/components/common/ui/button';
 import { normalizeImageFileForUpload } from '@/components/common/ui/editor/image-utils';
@@ -771,6 +772,7 @@ function QnaQuestionSection({
           {formatDate(qna.createdAt)} 작성
         </p>
         <p className="font-designer-14r text-gray-400">조회 {qna.viewCount}</p>
+        <ShareButton surface="class_qna" className="ml-auto" />
       </div>
 
       {/* Content: edit mode or view mode */}

@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { getNewsDetailInServer } from '@/api/endpoints/news/news.server';
 import { JsonLd } from '@/components/common/seo/json-ld';
 import PublicSeoHead from '@/components/common/seo/public-seo-head';
+import ShareButton from '@/components/common/share/share-button';
 import {
   formatNewsDate,
   newsDescription,
@@ -102,12 +103,19 @@ export default async function NewsDetailPage({
         <h1 className="font-designer-28b break-keep text-text-strong">
           {news.title}
         </h1>
-        <p className="font-designer-14r flex flex-wrap gap-x-100 text-text-subtle">
-          <span>{news.sourceLabel}</span>
-          <time dateTime={news.publishedAt}>
-            {formatNewsDate(news.publishedAt)}
-          </time>
-        </p>
+        <div className="flex items-center justify-between gap-150">
+          <p className="font-designer-14r flex flex-wrap gap-x-100 text-text-subtle">
+            <span>{news.sourceLabel}</span>
+            <time dateTime={news.publishedAt}>
+              {formatNewsDate(news.publishedAt)}
+            </time>
+          </p>
+          <ShareButton
+            surface="news_detail"
+            path={`/news/${news.newsId}`}
+            title={news.title}
+          />
+        </div>
       </header>
       {snsPost ? (
         // X·Threads 글은 원문(공식 임베드, 실패하면 우리 카드)이 본문이고 우리 요약은 "제로원 한 줄"로 곁들인다.

@@ -12,6 +12,14 @@ export const metadata: Metadata = {
   title: '코딩없이 AI한테 일 맡기는 방법 - 클로드 Cowork | ZERO-ONE',
   description:
     '매주 반복되는 보고서·회의록·데이터 정리, 이제 AI에게 맡기세요. Anthropic 공식 커리큘럼 기반 한국어 입문자 코스, Ch1까지 100% 무료.',
+  // 공유 미리보기가 클래스 목록 것으로 뜨지 않게 이 페이지 값을 낸다.
+  openGraph: {
+    title: '코딩없이 AI한테 일 맡기는 방법 - 클로드 Cowork | ZERO-ONE',
+    description:
+      '매주 반복되는 보고서·회의록·데이터 정리, 이제 AI에게 맡기세요.',
+    url: 'https://www.zeroone.it.kr/class/claude-cowork',
+    images: ['https://www.zeroone.it.kr/images/og-image.png'],
+  },
 };
 
 export default function ClaudeCoworkPage() {

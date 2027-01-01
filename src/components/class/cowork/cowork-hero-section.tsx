@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import ShareButton from '@/components/common/share/share-button';
 
 const HERO_BADGES = ['Anthropic 공식 기반', '100% 무료', '업무 자동화'];
 
@@ -53,6 +54,13 @@ export function CoworkHeroSection() {
             📄 주간_회의록_정리.docx
           </div>
         </div>
+
+        <ShareButton
+          surface="class_detail"
+          path="/class/claude-cowork"
+          title="코딩없이 AI한테 일 맡기는 방법"
+          className="text-white/75 hover:text-white"
+        />
       </div>
     </section>
   );

@@ -1,11 +1,11 @@
 'use client';
 
-import { ChevronLeft, Eye, MessageCircle, Share } from 'lucide-react';
+import { ChevronLeft, Eye, MessageCircle } from 'lucide-react';
 import Link from 'next/link';
+import ShareButton from '@/components/common/share/share-button';
 import Avatar from '@/components/common/ui/avatar';
 import PageContainer from '@/components/common/ui/page-container';
 import Pagination from '@/components/common/ui/pagination';
-import TextActionButton from '@/components/common/ui/text-action-button';
 import { buildCommunityListHref } from '@/features/community/model/community-route';
 import { useCommunityQnaDetailController } from '@/features/community/model/use-community-qna-detail-controller';
 import { useSeoHydrationReady } from '@/features/seo/ui/seo-hydration-boundary';
@@ -173,14 +173,11 @@ export default function CommunityQnaDetailPageClient({
               viewModel.isQuestionLikedByViewer ? '좋아요 취소' : '좋아요'
             }
           />
-          <TextActionButton
-            type="button"
-            onClick={actions.handleShareQuestion}
-            className="gap-75 border-0 p-0 font-designer-14m text-text-subtle transition-colors hover:text-text-default"
-          >
-            <Share className="h-200 w-200" />
-            공유
-          </TextActionButton>
+          <ShareButton
+            surface="community_qna"
+            path={`/community/questions/${questionId}`}
+            title={state.question?.title}
+          />
         </div>
 
         <CommunityQnaQuestionCommentsSection

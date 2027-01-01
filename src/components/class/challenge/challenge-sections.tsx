@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import ShareButton from '@/components/common/share/share-button';
 import { cn } from '@/components/common/ui/(shadcn)/lib/utils';
 import { ResultChip, WeekArtifactMock } from './challenge-artifact-mocks';
 import {
@@ -137,6 +138,12 @@ export function ChallengeHeroSection() {
           <span className="text-[13px] text-white/60">
             1주차는 무료로 진행하고, 합격하면 결제합니다.
           </span>
+          <ShareButton
+            surface="class_detail"
+            path="/class/claude-code-challenge"
+            title="Claude Code 6주 1:1 챌린지"
+            className="text-white/75 hover:text-white"
+          />
         </div>
       </div>
     </section>

@@ -34,7 +34,7 @@ import {
 } from '@/hooks/queries/course/course-queries';
 import { useToastStore } from '@/stores/use-toast-store';
 import { stripHtml } from '@/utils/markdown-content-text';
-import { trackShare } from '@/utils/share-tracking';
+import { shareLink } from '@/utils/share-link';
 
 function isImageUrl(url: string): boolean {
   return /\.(jpg|jpeg|png|gif|webp)(\?.*)?$/i.test(url);
@@ -740,17 +740,6 @@ export default function FeedDetailPage({
     .filter((f) => f.feedId !== feedId)
     .slice(0, 4);
 
-  async function handleShare() {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      showToast('링크가 복사되었어요!');
-      trackShare('builder_feed', 'clipboard');
-    } catch {
-      // clipboard unavailable
-      trackShare('builder_feed', 'failed');
-    }
-  }
-
   function handleCreateComment() {
     if (!comment.trim()) return;
     createCommentMutation.mutate(
@@ -914,8 +903,13 @@ export default function FeedDetailPage({
               </div>
               <button
                 type="button"
+                aria-label="공유"
+                className="inline-flex min-h-550 min-w-550 items-center justify-center active:opacity-[.72]"
                 onClick={() => {
-                  handleShare().catch(() => {});
+                  shareLink({
+                    surface: 'builder_feed',
+                    path: `/class/${slug}/feed/${feedId}`,
+                  }).catch(() => {});
                 }}
               >
                 <FeedShareIcon className="size-300 text-gray-800" />

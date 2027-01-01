@@ -20,6 +20,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { type ReactNode, Suspense, useEffect, useMemo, useState } from 'react';
 import LoginModal from '@/components/auth/modals/login-modal';
+import ShareButton from '@/components/common/share/share-button';
 import { cn } from '@/components/common/ui/(shadcn)/lib/utils';
 import Button from '@/components/common/ui/button';
 import IconButton from '@/components/common/ui/icon-button';
@@ -422,7 +423,14 @@ const RoomHero = ({
               )}
             </div>
           </div>
-          {action && <div className="shrink-0">{action}</div>}
+          <div className="flex shrink-0 items-center justify-end gap-150">
+            <ShareButton
+              surface="room_detail"
+              path={`/community/rooms/${room.roomId}`}
+              title={room.name}
+            />
+            {action}
+          </div>
         </div>
       </div>
     </header>

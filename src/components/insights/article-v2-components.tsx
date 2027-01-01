@@ -29,6 +29,7 @@ import {
   setInsightTipSaved,
   voteInsightPoll,
 } from '@/api/endpoints/insights/insight-social-api';
+import ShareButton from '@/components/common/share/share-button';
 import { cn } from '@/components/common/ui/(shadcn)/lib/utils';
 import ToggleButton from '@/components/common/ui/toggle/button';
 import {
@@ -221,6 +222,10 @@ export function ArticleTopActions({
         <ThumbsUp className="size-150" aria-hidden />
         도움됐어요
       </ToggleButton>
+      <ShareButton
+        surface="insight_article"
+        path={`/insights/${articleSlug}`}
+      />
     </div>
   );
 }

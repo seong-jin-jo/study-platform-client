@@ -27,7 +27,6 @@ import {
   type CommunityComment,
   type CommunityCommentReactionSelection,
 } from '@/types/community/domain';
-import { trackShare } from '@/utils/share-tracking';
 
 interface UseCommunityDetailControllerParams {
   postId: number;
@@ -297,33 +296,6 @@ export const useCommunityDetailController = ({
     setCommentsPage(normalizedPage);
   };
 
-  const handleSharePost = async () => {
-    const url = window.location.href;
-    const title = post?.title ?? '';
-
-    if (navigator.share) {
-      try {
-        await navigator.share({ title, url });
-        trackShare('community_post', 'system_share');
-        return;
-      } catch (error) {
-        if (error instanceof DOMException && error.name === 'AbortError') {
-          trackShare('community_post', 'canceled');
-          return;
-        }
-      }
-    }
-
-    try {
-      await navigator.clipboard.writeText(url);
-      showToast('링크가 복사되었습니다.', 'success');
-      trackShare('community_post', 'clipboard');
-    } catch {
-      showToast('링크 복사에 실패했습니다.', 'error');
-      trackShare('community_post', 'failed');
-    }
-  };
-
   const handleRoomJoined = async () => {
     await postQuery.refetch();
   };
@@ -344,7 +316,6 @@ export const useCommunityDetailController = ({
     actions: {
       handleCommentPageChange,
       handleDeleteComment,
-      handleSharePost,
       handleRoomJoined,
       handleSubmitComment,
       handleSubmitEditedComment,

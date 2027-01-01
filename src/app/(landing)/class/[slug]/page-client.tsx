@@ -33,7 +33,7 @@ import {
   useRegisterGiftEmail,
 } from '@/hooks/queries/course/course-queries';
 import { useToastStore } from '@/stores/use-toast-store';
-import { trackShare } from '@/utils/share-tracking';
+import { shareLink } from '@/utils/share-link';
 
 interface ClassDetailState {
   activeTab: Tab;
@@ -173,14 +173,12 @@ export default function ClassDetailPageClient({
       ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  async function handleShare() {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
-      showToast('링크가 복사되었어요!');
-      trackShare('class_detail', 'clipboard');
-    } catch {
-      trackShare('class_detail', 'failed');
-    }
+  function handleShare() {
+    shareLink({
+      surface: 'class_detail',
+      path: `/class/${slug}`,
+      title: courseDetail?.title,
+    }).catch(() => {});
   }
 
   async function handleStartCourse() {
