@@ -13,21 +13,22 @@
   --zerowoni-hop: -10px;
 }
 
-/* 캐릭터 오른쪽 위 닫기. 누르는 칸은 44px 이상. 구매 바가 있으면 캐릭터와 같이 올라간다. */
+/*
+ * 캐릭터 오른쪽 옆 닫기. 누르는 칸은 44px 이상이고 캐릭터 누름 칸과 겹치지 않는다(사이 4px).
+ * 구매 바가 있으면 캐릭터와 같이 올라간다.
+ */
 .zerowoni-dismiss {
   position: fixed;
   left: calc(
     var(--spacing-200) +
     env(safe-area-inset-left, 0px) +
-    var(--zerowoni-w) -
-    var(--spacing-150)
+    var(--zerowoni-w) +
+    var(--spacing-50)
   );
   bottom: calc(
     var(--tabbar-height) +
     var(--sat-b) +
-    max(var(--spacing-200), var(--zerowoni-lift, 0px)) +
-    var(--zerowoni-h) -
-    var(--spacing-150)
+    max(var(--spacing-200), var(--zerowoni-lift, 0px))
   );
 }
 
