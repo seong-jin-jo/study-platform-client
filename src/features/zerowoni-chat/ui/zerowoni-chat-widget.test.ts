@@ -492,42 +492,6 @@ describe('BUG4 캐릭터 닫기', () => {
     expect(container.querySelector(dismissSelector)).toBeNull();
   });
 
-  const recallSelector = '[data-testid="zerowoni-recall"]';
-
-  it('BUG4-3 닫은 뒤 손잡이를 누르면 상담이 열리고, 다시 열어도 캐릭터가 있다', async () => {
-    await mount();
-    expect(container.querySelector(recallSelector)).toBeNull();
-    await click(dismissSelector);
-    expect(
-      container.querySelector(recallSelector)?.getAttribute('aria-label'),
-    ).toBe('제로워니 다시 부르기');
-
-    await click(recallSelector);
-    expect(
-      container.querySelector('[data-testid="zerowoni-panel"]'),
-    ).not.toBeNull();
-    expect(mocks.track).toHaveBeenCalledWith('zerowoni_recall');
-    expect(
-      window.localStorage.getItem('zerowoni-chat:dismissed:v1'),
-    ).toBeNull();
-
-    window.sessionStorage.clear();
-    await remount();
-    expect(dock()).not.toBeNull();
-    expect(container.querySelector(recallSelector)).toBeNull();
-  });
-
-  it('BUG4-4 지난 방문에 닫았어도 손잡이가 남고, 숨기는 화면에는 없다', async () => {
-    window.localStorage.setItem('zerowoni-chat:dismissed:v1', '1');
-    await mount();
-    expect(dock()).toBeNull();
-    expect(container.querySelector(recallSelector)).not.toBeNull();
-
-    mocks.pathname = '/login';
-    await remount();
-    expect(container.querySelector(recallSelector)).toBeNull();
-  });
-
   it('BUG4-2 저장소가 막혀도 화면이 깨지지 않고 이번 화면에서는 닫힌다', async () => {
     const blocked = () => {
       throw new Error('blocked');
@@ -543,10 +507,6 @@ describe('BUG4 캐릭터 닫기', () => {
       expect(dock()).not.toBeNull();
       await click(dismissSelector);
       expect(dock()).toBeNull();
-      await click(recallSelector);
-      expect(
-        container.querySelector('[data-testid="zerowoni-panel"]'),
-      ).not.toBeNull();
     } finally {
       get.mockRestore();
       set.mockRestore();

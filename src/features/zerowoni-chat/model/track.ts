@@ -5,8 +5,7 @@ export type ZerowoniEventName =
   | 'zerowoni_send'
   | 'zerowoni_login_prompt_shown'
   | 'zerowoni_login_click'
-  | 'zerowoni_dismiss'
-  | 'zerowoni_recall';
+  | 'zerowoni_dismiss';
 
 // 기존 PageViewTracker 와 같은 방식(GTM dataLayer)으로 보낸다.
 export const trackZerowoni = (

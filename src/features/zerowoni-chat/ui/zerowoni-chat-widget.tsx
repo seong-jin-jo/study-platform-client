@@ -1,6 +1,6 @@
 'use client';
 
-import { MessageCircle, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import Button from '@/components/common/ui/button';
@@ -18,34 +18,11 @@ export default function ZerowoniChatWidget() {
   const pathname = usePathname();
   const { isAuthenticated } = useAuthReady();
   const chat = useZerowoniChat({ isAuthenticated });
-  const { dismissed, dismiss, restore } = useDismissedMascot();
+  const { dismissed, dismiss } = useDismissedMascot();
   const showHint = useFirstVisitHint(chat.open || chat.disabled);
 
   if (chat.disabled || isZerowoniHiddenPath(pathname ?? undefined)) return null;
-  if (dismissed === null) return null;
-
-  if (dismissed) {
-    return (
-      <div data-testid="zerowoni-chat" data-zerowoni-open="false">
-        <IconButton
-          label="제로워니 다시 부르기"
-          tone="ghost"
-          size="md"
-          data-testid="zerowoni-recall"
-          onClick={() => {
-            trackZerowoni('zerowoni_recall');
-            restore();
-            chat.openPanel();
-          }}
-          className="zerowoni-recall z-50 min-h-550 min-w-550 justify-start p-0 hover:bg-transparent"
-        >
-          <span className="flex h-450 w-300 items-center justify-center rounded-r-full border border-border-default border-l-0 bg-background-default text-text-subtle shadow-2">
-            <MessageCircle aria-hidden="true" size={14} />
-          </span>
-        </IconButton>
-      </div>
-    );
-  }
+  if (dismissed) return null;
 
   const goLogin = () => {
     trackZerowoni('zerowoni_login_click');
