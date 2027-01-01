@@ -415,7 +415,7 @@ function Week6Mock() {
           </li>
         </ul>
       </SampleFrame>
-      <SampleFrame label="최종 디펜스 · 5분 구술">
+      <SampleFrame label="최종 디펜스 · 5분 발표">
         <div className="flex flex-col gap-100 text-[13px] leading-[1.55] text-gray-700">
           <span className="rounded-100 bg-gray-900 px-150 py-100 text-[12px] text-white">
             Q. 가장 어려웠던 결정은?

@@ -9,7 +9,7 @@ export function ChallengeStickyCta() {
     >
       <div className="mx-auto flex max-w-page items-center justify-between gap-300">
         <p className="hidden text-[15px] font-semibold text-gray-800 md:block md:text-[18px]">
-          {CHALLENGE_NAME} · 20만원, 1주차 합격 뒤 결제
+          {CHALLENGE_NAME} · 30만원, 7일 안 전액 환불
         </p>
         <ApplyLink className="w-full shrink-0 rounded-100 py-150 md:w-auto" />
       </div>

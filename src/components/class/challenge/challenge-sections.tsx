@@ -1,17 +1,17 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/components/common/ui/(shadcn)/lib/utils';
-import { ResultChip, WeekArtifactMock } from './challenge-artifact-mocks';
+import { WeekArtifactMock } from './challenge-artifact-mocks';
 import {
   CHALLENGE_APPLY_HREF,
   CHALLENGE_APPLY_LABEL,
   CHALLENGE_NAME,
-  EVAL_AXES,
-  EVAL_SAMPLE,
   FIT_NO,
   FIT_YES,
   HERO_FACTS,
+  HERO_GOAL,
   HERO_OUTCOMES,
   INSTRUCTOR,
+  INSTRUCTOR_STORY,
   PAIN_ANSWER,
   PAIN_LINES,
   PRICE_NOTES,
@@ -20,7 +20,7 @@ import {
   WEEKS,
 } from './challenge-content';
 
-function SectionHeading({
+export function SectionHeading({
   label,
   title,
   description,
@@ -90,13 +90,16 @@ export function ChallengeHeroSection() {
         </span>
         <div className="flex flex-col items-center gap-250">
           <h1 className="text-balance text-[32px] font-extrabold leading-[1.25] tracking-[-0.8px] md:text-[52px]">
-            만들기만 한 나에서,
+            써 본 사람에서,
             <br />
-            설명할 수 있는 나로
+            AI 활용 상위 1%로
           </h1>
           <p className="text-pretty text-[16px] leading-[1.65] text-white/75 md:text-[20px]">
             6주 동안 매주 결과물을 하나씩 남기고, 매주 1:1로 설명을
             확인받습니다.
+          </p>
+          <p className="mx-auto max-w-[720px] text-pretty text-[15px] leading-[1.7] text-white/75 md:text-[17px]">
+            {HERO_GOAL}
           </p>
         </div>
 
@@ -135,7 +138,8 @@ export function ChallengeHeroSection() {
         <div className="flex flex-col items-center gap-150">
           <ApplyLink />
           <span className="text-[13px] text-white/60">
-            1주차는 무료로 진행하고, 합격하면 결제합니다.
+            지원은 무료입니다. 합격한 분만 결제하고, 시작하고 7일 안에는 전액
+            환불합니다.
           </span>
         </div>
       </div>
@@ -221,8 +225,8 @@ export function ChallengeWeeksSection() {
       <div className="mx-auto flex max-w-page flex-col items-center gap-600">
         <SectionHeading
           label="6주 흐름"
-          title={'매주 실무 결과물이\n하나씩 쌓입니다'}
-          description="기획, 디자인, 개발, QA. 실제로 일할 때 남기는 양식 그대로 만듭니다. 아래 그림은 가상의 서비스로 그린 견본입니다."
+          title={'매주 결과물 하나,\n노하우 하나'}
+          description="기능 사용법은 바뀝니다. 그래서 매주 AI를 잘 쓰는 사람의 노하우를 함께 전합니다. 아래 그림은 가상의 서비스로 그린 견본입니다."
         />
 
         <ol className="flex w-full flex-col gap-400 md:gap-500">
@@ -249,6 +253,17 @@ export function ChallengeWeeksSection() {
                   <p className="text-pretty text-[15px] leading-[1.65] text-gray-700 md:text-[16px]">
                     {week.todo}
                   </p>
+                  <div className="flex flex-col gap-50 rounded-200 bg-gray-900 p-250">
+                    <span className="text-[13px] font-semibold text-rose-400">
+                      이번 주 전하는 메시지
+                    </span>
+                    <span className="text-balance text-[18px] font-bold leading-[1.4] text-white md:text-[20px]">
+                      {week.message}
+                    </span>
+                    <span className="text-pretty text-[14px] leading-[1.6] text-white/70">
+                      {week.messageNote}
+                    </span>
+                  </div>
                 </div>
                 <dl className="flex flex-col gap-150 text-[14px] leading-[1.6] lg:w-7/12 lg:pt-500">
                   <div className="flex flex-col gap-25 md:flex-row md:gap-200">
@@ -265,7 +280,7 @@ export function ChallengeWeeksSection() {
                   </div>
                   <div className="flex flex-col gap-25 md:flex-row md:gap-200">
                     <dt className="shrink-0 font-semibold text-gray-500 md:w-1250">
-                      구술 질문
+                      꼬리 질문
                     </dt>
                     <dd className="text-gray-700">“{week.question}”</dd>
                   </div>
@@ -291,106 +306,6 @@ export function ChallengeWeeksSection() {
             </div>
           ))}
         </div>
-      </div>
-    </section>
-  );
-}
-
-/* 5. 평가 방식: 통과/보완/실패 표 */
-export function ChallengeEvalSection() {
-  return (
-    <section className="w-full bg-gray-900 px-300 py-1000 md:py-1500">
-      <div className="mx-auto flex max-w-page flex-col items-center gap-600">
-        <SectionHeading
-          invert
-          label="매주 확인 방식"
-          title={'두 가지로 확인하고,\n매주 표에 남깁니다'}
-          description="AI에게 맡겨도, 무엇을 왜 만들었는지 아는 사람이 제품을 운영할 수 있습니다."
-        />
-
-        <div className="grid w-full gap-200 md:grid-cols-2 lg:w-10/12">
-          {EVAL_AXES.map((axis, index) => (
-            <div
-              key={axis.name}
-              className="flex flex-col gap-100 rounded-300 bg-white/5 p-400"
-            >
-              <span className="text-[13px] font-semibold text-rose-400">
-                축 {index + 1} · {axis.format}
-              </span>
-              <span className="text-[19px] font-bold text-white md:text-[21px]">
-                {axis.name}
-              </span>
-              <span className="text-pretty text-[14px] leading-[1.6] text-white/70 md:text-[15px]">
-                {axis.why}
-              </span>
-            </div>
-          ))}
-        </div>
-
-        <figure className="w-full overflow-hidden rounded-300 bg-white lg:w-10/12">
-          <figcaption className="flex items-center justify-between gap-150 border-b border-gray-100 bg-gray-50 px-300 py-150">
-            <span className="text-[13px] font-semibold text-gray-700 md:text-[14px]">
-              주차별 피드백 표 · 학생A
-            </span>
-            <span className="rounded-full bg-gray-900 px-100 py-25 text-[12px] font-semibold text-white">
-              견본
-            </span>
-          </figcaption>
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left text-[13px] md:text-[15px]">
-              <thead>
-                <tr className="border-b border-gray-200 text-gray-500">
-                  <th className="px-200 py-150 font-semibold md:px-300">
-                    주차
-                  </th>
-                  <th className="px-100 py-150 font-semibold">용어</th>
-                  <th className="px-100 py-150 font-semibold">결과물</th>
-                  <th className="hidden px-200 py-150 font-semibold md:table-cell md:px-300">
-                    한 줄 피드백
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {EVAL_SAMPLE.map((row) => (
-                  <tr
-                    key={row.week}
-                    className="border-b border-gray-100 align-top"
-                  >
-                    <td className="px-200 py-150 font-bold text-gray-900 md:px-300">
-                      {row.week}주
-                    </td>
-                    <td className="px-100 py-150">
-                      <ResultChip result={row.term} />
-                    </td>
-                    <td className="px-100 py-150">
-                      <ResultChip result={row.artifact} />
-                    </td>
-                    <td className="hidden px-200 py-150 text-gray-600 md:table-cell md:px-300">
-                      {row.note}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <ul className="flex flex-col gap-75 border-t border-gray-100 px-200 py-200 md:hidden">
-            {EVAL_SAMPLE.map((row) => (
-              <li
-                key={row.week}
-                className="text-[13px] leading-[1.55] text-gray-600"
-              >
-                <span className="font-semibold text-gray-900">
-                  {row.week}주
-                </span>{' '}
-                {row.note}
-              </li>
-            ))}
-          </ul>
-        </figure>
-        <p className="text-center text-[13px] leading-[1.6] text-white/55 md:text-[14px]">
-          매주 일요일 23:59까지 push하면, 다음 주에 지난주 것을 확인합니다. 평가
-          주간은 따로 없습니다.
-        </p>
       </div>
     </section>
   );
@@ -489,6 +404,9 @@ export function ChallengeInstructorSection() {
             </span>
             <span className="text-[14px] text-gray-500">{INSTRUCTOR.role}</span>
           </div>
+          <p className="text-pretty text-[15px] leading-[1.75] text-gray-700 md:text-[16px]">
+            {INSTRUCTOR_STORY}
+          </p>
           <dl className="grid grid-cols-1 gap-150 md:grid-cols-2">
             {INSTRUCTOR.facts.map((fact) => (
               <div
@@ -541,7 +459,7 @@ export function ChallengePriceSection() {
       <div className="mx-auto flex max-w-page flex-col items-center gap-600">
         <SectionHeading
           label="수강료와 합격 구조"
-          title={'1주차를 해 보고\n합격하면 결제합니다'}
+          title={'지원은 무료,\n합격한 분만 결제합니다'}
         />
         <div className="flex w-full flex-col gap-400 rounded-300 border-2 border-gray-900 p-400 md:p-600 lg:w-10/12">
           <div className="flex flex-col items-center gap-100 text-center">
@@ -549,7 +467,18 @@ export function ChallengePriceSection() {
               6주 전체
             </span>
             <span className="text-[44px] font-extrabold tracking-[-1px] text-gray-900 md:text-[56px]">
-              20만원
+              30만원
+            </span>
+            <span className="text-[15px] text-gray-600 md:text-[16px]">
+              한 주 5만원
+            </span>
+          </div>
+          <div className="flex flex-col items-center gap-75 rounded-200 bg-rose-50 p-300 text-center">
+            <span className="text-balance text-[20px] font-bold text-gray-900 md:text-[24px]">
+              시작하고 7일 안에는 전액 환불
+            </span>
+            <span className="text-pretty text-[15px] leading-[1.6] text-gray-700 md:text-[16px]">
+              1주차를 직접 해 보고, 맞지 않으면 말씀만 주세요.
             </span>
           </div>
           <ol className="grid gap-150 md:grid-cols-4">
@@ -591,11 +520,12 @@ export function ChallengeFinalCtaSection() {
     <section className="w-full bg-gray-900 px-300 py-1000 md:py-1500">
       <div className="mx-auto flex max-w-page flex-col items-center gap-400 text-center">
         <h2 className="text-balance text-[26px] font-bold leading-[1.35] text-white md:text-[38px]">
-          6주 뒤, 내 서비스를
-          <br />내 입으로 설명하고 있을 겁니다
+          AI를 써 본 99%로 남을지,
+          <br />
+          지휘하고 책임지는 1%가 될지
         </h2>
         <p className="text-pretty text-[15px] leading-[1.6] text-white/70 md:text-[17px]">
-          지원서는 7분이면 씁니다. 1주차는 무료입니다.
+          지원서는 7분이면 씁니다. 아무나 받지 않고, 끝까지 갈 분만 모십니다.
         </p>
         <ApplyLink />
       </div>
