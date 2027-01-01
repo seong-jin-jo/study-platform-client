@@ -13,6 +13,7 @@ import {
   newsListPath,
 } from '@/components/news/news-pagination';
 import { NewsSnsCard } from '@/components/news/news-sns-card';
+import { resolveNewsSourceLogo } from '@/components/news/news-source-logo';
 import {
   NewsSourceMark,
   NewsThumbnail,
@@ -99,7 +100,7 @@ export default async function NewsListPage({
                   videoId={parseYoutubeVideoId(item.originalUrl) as string}
                   title={item.title}
                   channel={item.sourceLabel}
-                  sourceMark={<NewsSourceMark item={item} />}
+                  sourceLogoSrc={resolveNewsSourceLogo(item)?.src}
                   publishedAt={item.publishedAt}
                   summary={item.summary}
                   detailHref={`/news/${item.newsId}`}

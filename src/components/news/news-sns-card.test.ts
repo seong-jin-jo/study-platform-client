@@ -46,13 +46,13 @@ describe('NewsSnsCard', () => {
     expect(markup).toContain('https://pbs.twimg.com/media/zzz.jpg');
   });
 
-  it('TC-SNS-C2 정상: 원문 보기 링크는 새 창과 안전한 rel 이고 반응 수를 줄여 보인다', () => {
+  it('TC-SNS-C2 정상: X에서 보기 링크는 새 창과 안전한 rel 이고 반응 수를 줄여 보인다', () => {
     const markup = render({ post: snsPost() });
 
     expect(markup).toContain('href="https://x.com/alice/status/77"');
     expect(markup).toContain('target="_blank"');
     expect(markup).toContain('rel="noopener noreferrer nofollow ugc"');
-    expect(markup).toContain('원문 보기');
+    expect(markup).toContain('X에서 보기');
     expect(markup).toContain('>좋아요</span>1.2천');
     expect(markup).toContain('>리포스트</span>12');
     expect(markup).not.toContain('>답글</span>');
@@ -69,12 +69,16 @@ describe('NewsSnsCard', () => {
     );
   });
 
-  it('TC-SNS-C4 경계: 본문은 6줄로 접고 더보기 단추는 서버 렌더에 없다', () => {
+  it('TC-SNS-C4 경계: 본문은 4줄로 접고 "더 보기"는 서버 렌더에 없다', () => {
     const longText = '긴 글 '.repeat(120);
     const long = render({ post: snsPost({ text: longText }) });
-    // 더보기 단추는 실제 화면 폭에서 잘릴 때만 브라우저에서 붙는다(서버 렌더에는 없다).
-    expect(long).toContain('line-clamp-6');
-    expect(long).not.toContain('더보기');
+    // "더 보기"는 실제 화면 폭에서 잘릴 때만 브라우저에서 붙는다(서버 렌더에는 없다).
+    expect(long).toContain('line-clamp-4');
+    expect(long).not.toContain('더 보기');
+    // 상세 화면(fullText)은 자르지 않는다.
+    expect(
+      render({ post: snsPost({ text: longText }), fullText: true }),
+    ).not.toContain('line-clamp');
   });
 
   it('TC-SNS-C5 경계: Threads 는 Threads 로고, 사진·아바타·시각이 없어도 깨지지 않는다', () => {
@@ -106,7 +110,7 @@ describe('NewsSnsCard', () => {
 
     expect(markup).not.toContain('javascript:');
     expect(markup).not.toContain('data:text');
-    expect(markup).not.toContain('원문 보기');
+    expect(markup).not.toContain('에서 보기');
     expect(markup).not.toContain('<img');
   });
 
@@ -172,14 +176,18 @@ describe('홈 피드의 SNS 카드', () => {
 });
 
 describe('NewsSnsCard X 표시 요건', () => {
-  it('TC-SNS-C8 정상: 프로필·시각은 링크이고 원문 보기가 시각 옆 머리줄에 있다', () => {
+  it('TC-SNS-C8 정상: 프로필·시각은 머리줄 링크이고 X에서 보기는 반응 줄에 있다', () => {
     const markup = render({ post: snsPost(), summary: null });
     expect(markup).toContain('href="https://x.com/alice"');
     expect(markup).toMatch(
       /<a [^>]*href="https:\/\/x\.com\/alice\/status\/77"[^>]*><time/,
     );
     const header = markup.slice(0, markup.indexOf('</header>'));
-    expect(header).toContain('data-testid="news-sns-original-link"');
+    expect(header).toContain('data-testid="news-sns-time-link"');
+    expect(header).toContain('x.com/@alice');
+    expect(markup.slice(header.length)).toContain(
+      'data-testid="news-sns-original-link"',
+    );
   });
 
   it('TC-SNS-C9 정상: 본문 URL·멘션·해시태그에 링크만 입히고 글자는 그대로다', () => {

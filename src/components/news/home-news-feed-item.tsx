@@ -9,7 +9,7 @@ import {
   PICK_INNER_CARD_CLASS,
 } from '@/components/news/news-pick-frame';
 import { NewsSnsCard } from '@/components/news/news-sns-card';
-import { NewsSourceMark } from '@/components/news/news-thumbnail';
+import { resolveNewsSourceLogo } from '@/components/news/news-source-logo';
 import { NewsVideoCard } from '@/components/news/news-video-card';
 import { parseYoutubeVideoId } from '@/components/news/news-video-id';
 import type { HomeNewsItem } from '@/types/news/home-news';
@@ -19,7 +19,10 @@ export function HomeNewsFeedItem({ item }: { item: HomeNewsItem }) {
   if (!item.pick) return <HomeNewsCard item={item} />;
   const quoted = Boolean(item.pickComment?.trim());
   return (
-    <NewsPickFrame comment={item.pickComment}>
+    <NewsPickFrame
+      comment={item.pickComment}
+      href={item.hasDetail ? `/news/${item.newsId}` : undefined}
+    >
       <HomeNewsCard
         item={item}
         className={PICK_INNER_CARD_CLASS}
@@ -73,7 +76,8 @@ function HomeNewsCard({
             : item.sourceLabel
         }
         meta={<HomeNewsCounts item={item} />}
-        sourceMark={<NewsSourceMark item={item} />}
+        sourceLogoSrc={resolveNewsSourceLogo(item)?.src}
+        metaBelowTitle={Boolean(item.pick)}
         publishedAt={item.publishedAt}
         summary={quoted ? undefined : item.summary}
         detailHref={detailHref}

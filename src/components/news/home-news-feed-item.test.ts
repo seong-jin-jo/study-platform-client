@@ -49,15 +49,17 @@ describe('HomeNewsFeedItem', () => {
     expect(markup).not.toContain('제로원 한 줄');
   });
 
-  it('우리 해설이 있으면 제로원 한 줄과 상세 링크를 보인다', () => {
+  it('우리 해설이 있으면 본문으로 보이고 상세로 간다', () => {
     const markup = render(
       newsItem({ newsId: 15, hasDetail: true }),
       '우리가 본 요점이에요.',
     );
 
-    expect(markup).toContain('제로원 한 줄');
+    // 승인 시안 A: 해설 한 줄이 본문 자리에 오고 누르면 소식 상세로 간다.
     expect(markup).toContain('우리가 본 요점이에요.');
+    expect(markup).not.toContain('핵심 변경점');
     expect(markup).toContain('href="/news/15"');
+    expect(markup).not.toContain('자세히');
   });
 
   it('http(s)가 아닌 URL은 링크로 만들지 않는다', () => {

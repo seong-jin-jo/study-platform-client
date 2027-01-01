@@ -2,7 +2,14 @@ import { ArrowUp, ChevronRight, Eye, MessageCircle } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import type { ComponentPropsWithoutRef } from 'react';
+import {
+  FEED_REACTION_ITEM_CLASS,
+  FEED_REACTIONS_CLASS,
+  FeedBody,
+  FeedMedia,
+} from '@/components/common/cards/feed-card-parts';
 import { cn } from '@/components/common/ui/(shadcn)/lib/utils';
+import Button from '@/components/common/ui/button';
 import SaveResourceButton from '@/components/saved-resource/save-resource-button';
 import { SAVED_RESOURCE_TYPE } from '@/types/saved-resource';
 
@@ -75,13 +82,28 @@ export interface HomeFeedCommunityCardData {
   helpfulCount?: number | null;
   commentCount?: number | null;
   viewCount?: number | null;
+  thumbnailAlt?: string | null;
+  /** 게시판 이름(방 글 목록). */
+  boardLabel?: string;
 }
 
 interface HomeFeedCommunityPostCardProps {
   ariaLabel?: string;
   data: HomeFeedCommunityCardData;
   testId?: string;
+  /** 'room': 방 안 목록. 방 이름 줄 없이 같은 카드를 쓴다. */
+  variant?: 'feed' | 'room';
+  /** 주면 "도움됨"을 누를 수 있다. */
+  helpfulToggle?: {
+    testId: string;
+    pressed: boolean;
+    pending: boolean;
+    onToggle: () => void;
+  };
 }
+
+/** 서버 발췌의 최대 길이. 이 길이로 온 본문은 뒤가 잘린 것이다. */
+const SERVER_EXCERPT_LIMIT = 200;
 
 function AuthorAvatar({
   name,
@@ -92,12 +114,12 @@ function AuthorAvatar({
 }) {
   if (avatarUrl) {
     return (
-      <span className="relative size-225 flex-none overflow-hidden rounded-full bg-gray-100">
+      <span className="relative size-300 flex-none overflow-hidden rounded-full bg-background-neutral-subtle">
         <Image
           src={avatarUrl}
           alt=""
           fill
-          sizes="18px"
+          sizes="24px"
           unoptimized
           className="object-cover"
         />
@@ -107,7 +129,7 @@ function AuthorAvatar({
 
   return (
     <span
-      className="font-designer-10b inline-flex size-225 flex-none items-center justify-center rounded-full bg-background-neutral-subtle text-text-subtle"
+      className="font-designer-13b inline-flex size-300 flex-none items-center justify-center rounded-full bg-background-neutral-subtle text-text-subtle"
       aria-hidden="true"
     >
       {name.trim().charAt(0)}
@@ -146,12 +168,31 @@ export function HomeFeedCommunityPostCard({
   ariaLabel,
   data,
   testId = 'home-feed-card',
+  variant = 'feed',
+  helpfulToggle,
 }: HomeFeedCommunityPostCardProps) {
   const memberAvatars = data.roomMemberAvatarUrls ?? [];
+  const preview = data.preview?.trim();
   const codeLine = data.preview?.match(
     /(ERROR:[^\n]+|[A-Z_]+Error:[^\n]+|blocked by [^\n]+)/i,
   )?.[0];
-  const showRoomLine = Boolean(data.roomName);
+  const isRoomList = variant === 'room';
+  const showRoomLine = !isRoomList && Boolean(data.roomName);
+  const time = data.createdAt ? (
+    <time dateTime={data.createdAt}>{formatHomeFeedTime(data.createdAt)}</time>
+  ) : null;
+
+  const author = data.authorName ? (
+    <>
+      <AuthorAvatar name={data.authorName} avatarUrl={data.authorAvatarUrl} />
+      <span
+        title={data.authorName}
+        className="font-designer-14b max-w-1500 min-w-0 truncate text-text-strong"
+      >
+        {data.authorName}
+      </span>
+    </>
+  ) : null;
 
   return (
     <HomeFeedCard
@@ -163,7 +204,7 @@ export function HomeFeedCommunityPostCard({
         <div
           role="group"
           aria-label="출처 방"
-          className="flex flex-wrap items-center gap-100 border-b border-gray-200 pb-125"
+          className="flex flex-wrap items-center gap-x-100 border-b border-border-subtle pb-75"
         >
           {data.roomAvatarUrl ? (
             <span className="relative block size-275 flex-none overflow-hidden rounded-full bg-background-neutral-subtle">
@@ -181,21 +222,21 @@ export function HomeFeedCommunityPostCard({
             {data.roomHref ? (
               <Link
                 href={data.roomHref}
-                className="inline-flex items-center truncate font-designer-14b text-text-strong hover:text-text-brand max-lg:min-h-550"
+                className="font-designer-15b inline-flex min-h-550 min-w-550 items-center text-text-strong hover:text-text-brand max-lg:min-h-550"
               >
-                {data.roomName}
+                <span className="truncate">{data.roomName}</span>
               </Link>
             ) : (
-              <span className="font-designer-14b truncate text-text-strong">
+              <span className="font-designer-15b truncate text-text-strong">
                 {data.roomName}
               </span>
             )}
-            <span className="font-designer-11b rounded-full bg-background-neutral-subtle px-75 py-25 text-text-subtle">
+            <span className="font-designer-13b flex-none rounded-full bg-background-neutral-subtle px-100 text-text-subtle">
               방
             </span>
             <RoomMemberAvatars urls={memberAvatars} />
           </div>
-          <div className="font-designer-11m ml-auto flex items-center gap-100 text-text-subtle">
+          <div className="font-designer-13m ml-auto flex items-center gap-100 text-text-subtle">
             {typeof data.roomMemberCount === 'number' ? (
               <span aria-label={`방 멤버 ${data.roomMemberCount}명`}>
                 멤버 {data.roomMemberCount}명
@@ -204,7 +245,7 @@ export function HomeFeedCommunityPostCard({
             {typeof data.roomJoined === 'boolean' ? (
               <span
                 className={cn(
-                  'font-designer-11b rounded-full px-100 py-50',
+                  'font-designer-13b rounded-full px-125',
                   data.roomJoined
                     ? 'bg-background-accent-rose-subtle text-text-brand'
                     : 'border border-border-default text-text-default',
@@ -213,20 +254,19 @@ export function HomeFeedCommunityPostCard({
                 {data.roomJoined ? '내 방' : '입장'}
               </span>
             ) : null}
-            {data.createdAt ? (
-              <time dateTime={data.createdAt}>
-                {formatHomeFeedTime(data.createdAt)}
-              </time>
-            ) : null}
+            {time}
           </div>
         </div>
       ) : null}
 
-      {data.authorName ? (
+      {author ? (
         <div
           role="group"
           aria-label={`글쓴이 ${data.authorName}`}
-          className="font-designer-11m mt-150 flex items-center gap-75 text-text-subtle"
+          className={cn(
+            'font-designer-13m flex flex-wrap items-center gap-75 text-text-subtle',
+            showRoomLine && 'mt-75',
+          )}
         >
           {data.authorPublicProfileUuid ? (
             <Link
@@ -236,113 +276,119 @@ export function HomeFeedCommunityPostCard({
               data-testid="home-feed-author-link"
               className="-my-150 flex min-h-550 min-w-0 items-center gap-75 rounded-50 underline decoration-transparent underline-offset-4 transition-colors hover:decoration-current focus-visible:outline-none focus-visible:decoration-current"
             >
-              <AuthorAvatar
-                name={data.authorName}
-                avatarUrl={data.authorAvatarUrl}
-              />
-              <span
-                title={data.authorName}
-                className="font-designer-12b max-w-1500 min-w-0 truncate text-text-strong"
-              >
-                {data.authorName}
-              </span>
+              {author}
             </Link>
           ) : (
-            <>
-              <AuthorAvatar
-                name={data.authorName}
-                avatarUrl={data.authorAvatarUrl}
-              />
-              <span
-                title={data.authorName}
-                className="font-designer-12b max-w-1500 min-w-0 truncate text-text-strong"
-              >
-                {data.authorName}
-              </span>
-            </>
+            author
           )}
           <span>멤버</span>
+          {!showRoomLine && time ? (
+            <>
+              <span aria-hidden>·</span>
+              {time}
+            </>
+          ) : null}
+          {data.boardLabel ? (
+            <span className="rounded-full bg-background-neutral-subtle px-100 text-text-subtle">
+              {data.boardLabel}
+            </span>
+          ) : null}
           {(data.commentCount ?? 0) > 0 ? (
-            <span className="font-designer-12b ml-auto rounded-full bg-background-accent-rose-subtle px-125 py-50 text-text-brand-strong max-lg:font-designer-16m">
+            <span className="font-designer-13b ml-auto rounded-full bg-background-accent-rose-subtle px-125 py-50 text-text-brand-strong">
               답변 달리는 중
             </span>
           ) : null}
         </div>
       ) : null}
 
-      <div className="mt-125 flex gap-125">
-        <div className="min-w-0 flex-1">
-          <Link
-            href={data.href}
-            className="font-designer-16b line-clamp-2 block min-h-550 text-text-strong hover:text-text-brand"
-          >
-            {data.title}
-          </Link>
-          {data.preview?.trim() ? (
-            <p className="font-designer-13m mt-100 line-clamp-3 max-h-home-preview-mobile text-text-subtle max-lg:font-designer-16r lg:line-clamp-4 lg:max-h-home-preview-desktop">
-              {data.preview.trim()}
-            </p>
-          ) : null}
-        </div>
-        {data.thumbnailUrl ? (
-          <Link
-            href={data.href}
-            className="relative mt-25 h-800 w-1100 flex-none overflow-hidden rounded-150 border border-border-subtle"
-            aria-label={`${data.title} 읽기`}
-          >
-            <Image
-              src={data.thumbnailUrl}
-              alt=""
-              fill
-              sizes="88px"
-              unoptimized
-              className="object-cover"
-            />
-          </Link>
-        ) : null}
-      </div>
+      <Link
+        href={data.href}
+        className="mt-50 flex min-h-550 items-end text-text-strong hover:text-text-brand"
+      >
+        <span className="font-designer-16b line-clamp-2 break-keep">
+          {data.title}
+        </span>
+      </Link>
+
+      {preview ? (
+        <FeedBody
+          text={preview}
+          href={data.href}
+          className="mt-75"
+          cutByServer={preview.length >= SERVER_EXCERPT_LIMIT}
+        />
+      ) : null}
+
+      {data.thumbnailUrl ? (
+        <Link
+          href={data.href}
+          className="mt-150 block empty:hidden"
+          aria-label={`${data.title} 읽기`}
+        >
+          <FeedMedia src={data.thumbnailUrl} alt={data.thumbnailAlt ?? ''} />
+        </Link>
+      ) : null}
 
       {codeLine ? (
-        <pre className="font-designer-11m mt-75 overflow-hidden text-ellipsis whitespace-nowrap rounded-125 bg-gray-950 px-125 py-100 text-green-300">
+        <pre className="font-designer-13m mt-100 overflow-hidden text-ellipsis whitespace-nowrap rounded-125 bg-gray-950 px-125 py-100 text-green-300">
           {codeLine}
         </pre>
       ) : null}
 
-      <div
-        role="group"
-        aria-label="글 반응"
-        className="font-designer-13b mt-200 flex items-center gap-100 border-t border-border-subtle pt-150 text-text-subtle"
-      >
-        {typeof data.helpfulCount === 'number' ? (
-          <span className="inline-flex items-center gap-50 max-lg:font-designer-16m">
-            <ArrowUp className="size-150 text-icon-brand" aria-hidden="true" />
+      <div role="group" aria-label="글 반응" className={FEED_REACTIONS_CLASS}>
+        {helpfulToggle ? (
+          <Button
+            type="button"
+            color="secondary"
+            data-testid={helpfulToggle.testId}
+            aria-pressed={helpfulToggle.pressed}
+            disabled={helpfulToggle.pending}
+            onClick={helpfulToggle.onToggle}
+            className={cn(
+              FEED_REACTION_ITEM_CLASS,
+              'font-designer-14b h-auto border-0 bg-transparent px-75',
+              helpfulToggle.pressed
+                ? 'bg-background-accent-rose-subtle text-text-brand'
+                : 'text-text-subtle',
+            )}
+          >
+            <ArrowUp className="size-200 text-icon-brand" aria-hidden="true" />
+            도움됨 {data.helpfulCount ?? 0}
+          </Button>
+        ) : typeof data.helpfulCount === 'number' ? (
+          <span className={FEED_REACTION_ITEM_CLASS}>
+            <ArrowUp className="size-200 text-icon-brand" aria-hidden="true" />
             도움됨 {data.helpfulCount}
           </span>
         ) : null}
         {typeof data.commentCount === 'number' ? (
           <Link
             href={data.href}
-            className="inline-flex min-h-550 min-w-550 items-center gap-50 hover:text-text-default max-lg:font-designer-16m"
+            className={cn(FEED_REACTION_ITEM_CLASS, 'hover:text-text-default')}
           >
-            <MessageCircle className="size-150" aria-hidden="true" />
+            <MessageCircle className="size-200" aria-hidden="true" />
             댓글 {data.commentCount}
           </Link>
         ) : null}
+        {isRoomList && typeof data.viewCount === 'number' ? (
+          <span className={cn(FEED_REACTION_ITEM_CLASS, 'font-designer-13m')}>
+            <Eye className="size-200" aria-hidden="true" />
+            조회 {data.viewCount}
+          </span>
+        ) : null}
         <SaveResourceButton
-          className="ml-auto"
+          className="font-designer-14b ml-auto"
           resourceKey={data.resourceKey}
           resourceType={SAVED_RESOURCE_TYPE.COMMUNITY_POST}
           showLabel={true}
         />
       </div>
 
-      {typeof data.viewCount === 'number' ? (
-        <div className="mt-100 flex items-center gap-75">
+      {!isRoomList && typeof data.viewCount === 'number' ? (
+        <div className="mt-50 flex items-center gap-75">
           <RoomMemberAvatars urls={memberAvatars.slice(0, 4)} />
-          <p className="font-designer-11m min-w-0 flex-1 text-text-subtle max-lg:font-designer-16r">
-            <b className="font-designer-11b text-text-default">
-              {data.viewCount}명이 다녀갔어요
-            </b>{' '}
+          <p className="font-designer-13m min-w-0 flex-1 break-keep text-text-subtle">
+            <b className="text-text-default">{data.viewCount}명이 다녀갔어요</b>{' '}
             · 최근 같은 방 멤버가 답을 보고 있어요
           </p>
         </div>
@@ -395,7 +441,7 @@ export function HomeFeedInsightCard({
         </Link>
       ) : null}
       <div className="min-w-0 flex-1">
-        <span className="font-designer-10b inline-flex rounded-full bg-rose-500/30 px-100 py-25 text-rose-100">
+        <span className="font-designer-13b inline-flex rounded-full bg-rose-500/30 px-100 py-25 text-rose-100">
           인사이트 · {data.categoryLabel?.trim() || '탐험 지도'}
         </span>
         <Link
@@ -406,7 +452,7 @@ export function HomeFeedInsightCard({
         </Link>
         {typeof data.viewCount === 'number' ||
         typeof data.helpfulCount === 'number' ? (
-          <div className="font-designer-11m mt-50 flex flex-wrap items-center gap-75 text-white/55">
+          <div className="font-designer-13m mt-50 flex flex-wrap items-center gap-75 text-white/55">
             {typeof data.viewCount === 'number' ? (
               <span>
                 <Eye className="mr-25 inline size-150" aria-hidden="true" />

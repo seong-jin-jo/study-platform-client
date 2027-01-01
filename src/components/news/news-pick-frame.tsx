@@ -1,5 +1,6 @@
 import { Quote, Sparkles } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { FeedBody } from '@/components/common/cards/feed-card-parts';
 
 /** quote: 연한 바탕 + 생각을 먼저. ribbon: 색 머리띠 + 생각을 아래에. */
 export type NewsPickVariant = 'quote' | 'ribbon';
@@ -15,15 +16,21 @@ const LABEL = '제로원 픽';
 function PickQuote({
   comment,
   className,
+  href,
 }: {
   comment: string;
   className: string;
+  href?: string;
 }) {
   return (
     <blockquote className={className} data-testid="news-pick-comment">
-      <p className="font-designer-16b line-clamp-6 break-words whitespace-pre-line text-text-strong">
-        {comment}
-      </p>
+      <FeedBody
+        text={comment}
+        href={href}
+        lines={6}
+        tone="rose"
+        textClassName="font-designer-16b text-text-strong"
+      />
     </blockquote>
   );
 }
@@ -35,9 +42,12 @@ function PickQuote({
 export function NewsPickFrame({
   comment,
   variant = DEFAULT_PICK_VARIANT,
+  href,
   children,
 }: {
   comment?: string | null;
+  /** 인용을 누르면 가는 소식 상세. 없으면 인용을 자르지 않는다. */
+  href?: string;
   variant?: NewsPickVariant;
   children: ReactNode;
 }) {
@@ -62,7 +72,7 @@ export function NewsPickFrame({
               aria-hidden
               fill="currentColor"
             />
-            <PickQuote comment={one} className="min-w-0 flex-1" />
+            <PickQuote comment={one} href={href} className="min-w-0 flex-1" />
           </div>
         )}
       </div>
@@ -82,6 +92,7 @@ export function NewsPickFrame({
       {one && (
         <PickQuote
           comment={one}
+          href={href}
           className="mt-125 border-l-4 border-l-border-brand pl-150"
         />
       )}

@@ -1,21 +1,26 @@
 'use client';
 
-import { ExternalLink } from 'lucide-react';
+import { ArrowUp, MessageCircle } from 'lucide-react';
 import Link from 'next/link';
+import {
+  FEED_REACTION_ITEM_CLASS,
+  FEED_REACTIONS_CLASS,
+  FeedBody,
+  FeedLinkBox,
+  FeedSourceHeader,
+} from '@/components/common/cards/feed-card-parts';
 import HomeFeedCard, {
   formatHomeFeedTime,
 } from '@/components/common/cards/home-feed-card';
-import { HomeNewsCounts } from '@/components/news/home-news-counts';
-import {
-  NewsSourceMark,
-  NewsThumbnail,
-} from '@/components/news/news-thumbnail';
+import { cn } from '@/components/common/ui/(shadcn)/lib/utils';
+import { resolveNewsSourceLogo } from '@/components/news/news-source-logo';
 import { useNewsCommentaryLine } from '@/hooks/queries/news/use-news-commentary-line';
 import type { HomeNewsItem } from '@/types/news/home-news';
 import { safeExternalUrl } from '@/utils/external-url';
 
 /**
  * 외부 기술블로그·기사 소식 한 건. 저작권상 제목·짧은 요약·우리 해설 한 줄·원문 링크만 둔다.
+ * 본문(해설, 없으면 요약)은 우리 소식 상세로, 아래 링크 상자는 원문으로 간다.
  */
 export function HomeNewsArticleCard({
   item,
@@ -36,6 +41,9 @@ export function HomeNewsArticleCard({
     item.sourceType === 'MEMBER_SHARE'
       ? `${item.sourceLabel} 공유`
       : item.sourceLabel;
+  const domain = item.domain.replace(/^www\./, '');
+  const detailHref = item.hasDetail ? `/news/${item.newsId}` : undefined;
+  const body = (showCommentaryLine && line) || item.summary;
 
   return (
     <HomeFeedCard
@@ -43,63 +51,47 @@ export function HomeNewsArticleCard({
       data-testid="home-news-item"
       data-news-layout="article"
     >
-      <p className="font-designer-13m flex flex-wrap items-center gap-x-100 gap-y-50 text-text-subtle">
-        <span className="inline-flex items-center gap-75">
-          <NewsSourceMark item={item} />
-          {source}
-        </span>
-        <span>{formatHomeFeedTime(item.publishedAt)}</span>
-        <HomeNewsCounts item={item} />
-      </p>
-      <div className="mt-150 flex gap-175">
-        <div className="min-w-0 flex-1">
-          <h3 className="font-designer-16b text-text-strong">
-            {item.hasDetail ? (
-              <Link
-                href={`/news/${item.newsId}`}
-                className="line-clamp-2 min-h-550 hover:text-rose-700"
-              >
-                {item.title}
-              </Link>
-            ) : (
-              <span className="line-clamp-2">{item.title}</span>
-            )}
-          </h3>
-          <p className="font-designer-14r mt-75 line-clamp-2 break-words text-text-subtle">
-            {item.summary}
-          </p>
-        </div>
-        <NewsThumbnail item={item} />
+      <FeedSourceHeader
+        logoSrc={resolveNewsSourceLogo(item)?.src}
+        name={source}
+        meta={
+          <>
+            <span>{domain}</span>
+            <span aria-hidden>·</span>
+            <span>{formatHomeFeedTime(item.publishedAt)}</span>
+          </>
+        }
+      />
+      <div className="mt-100">
+        <FeedBody
+          text={body}
+          href={detailHref ?? originalUrl}
+          external={!detailHref}
+          testId="news-article-body"
+        />
       </div>
-      {showCommentaryLine && line && (
-        <div
-          className="mt-150 rounded-150 bg-background-neutral-subtle px-150 py-125"
-          data-testid="news-article-zeroone-line"
-        >
-          <p className="font-designer-12b text-text-brand">제로원 한 줄</p>
-          <p className="font-designer-14r mt-50 line-clamp-2 text-text-default">
-            {line}
-          </p>
-        </div>
-      )}
-      <div className="font-designer-13b mt-150 flex flex-wrap items-center gap-x-150 border-t border-border-subtle pt-100 text-text-subtle">
-        {originalUrl && (
-          <a
-            href={originalUrl}
-            target="_blank"
-            rel="noopener noreferrer nofollow ugc"
-            className="inline-flex min-h-550 items-center gap-50 text-text-brand hover:underline"
-          >
-            원문 보기
-            <ExternalLink className="size-125" aria-hidden />
-          </a>
+      <h3>
+        <FeedLinkBox
+          href={originalUrl}
+          title={item.title}
+          domain={domain}
+          imageSrc={safeExternalUrl(item.imageUrl)}
+        />
+      </h3>
+      <div className={FEED_REACTIONS_CLASS}>
+        {item.helpfulCount > 0 && (
+          <span className={FEED_REACTION_ITEM_CLASS}>
+            <ArrowUp className="size-200 text-icon-brand" aria-hidden />
+            도움됨 {item.helpfulCount}
+          </span>
         )}
-        {item.hasDetail && (
+        {detailHref && (
           <Link
-            href={`/news/${item.newsId}`}
-            className="ml-auto inline-flex min-h-550 items-center hover:text-text-default"
+            href={detailHref}
+            className={cn(FEED_REACTION_ITEM_CLASS, 'hover:text-text-default')}
           >
-            제로원 해설
+            <MessageCircle className="size-200" aria-hidden />
+            의견{item.commentCount > 0 ? ` ${item.commentCount}` : ''}
           </Link>
         )}
       </div>

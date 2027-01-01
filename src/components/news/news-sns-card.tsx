@@ -1,13 +1,20 @@
 'use client';
 
 import { ExternalLink, Heart, MessageCircle, Repeat2 } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
+import {
+  FEED_REACTION_ITEM_CLASS,
+  FEED_REACTIONS_CLASS,
+  FeedBody,
+  FeedMedia,
+  FeedZeroOneLine,
+} from '@/components/common/cards/feed-card-parts';
 import HomeFeedCard, {
   formatHomeFeedTime,
 } from '@/components/common/cards/home-feed-card';
 import { cn } from '@/components/common/ui/(shadcn)/lib/utils';
-import Button from '@/components/common/ui/button';
 import { SnsPlatformLogo } from '@/components/news/news-sns-platform';
 import {
   LINK_REL,
@@ -19,36 +26,6 @@ import { safeExternalUrl } from '@/utils/external-url';
 
 const formatCount = (value: number) =>
   new Intl.NumberFormat('ko-KR', { notation: 'compact' }).format(value);
-
-function ExternalImage({
-  src,
-  className,
-  alt = '',
-}: {
-  src: string;
-  className: string;
-  alt?: string;
-}) {
-  const [failed, setFailed] = useState(false);
-  if (failed) return null;
-  return (
-    // 외부 CDN 주소라 next/image 허용 목록을 쓰지 않는다(소식 썸네일과 같은 방식).
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      ref={(element) => {
-        // 서버 HTML 의 이미지가 하이드레이션보다 먼저 실패하면 onError 가 오지 않는다.
-        if (element?.complete && element.naturalWidth === 0) setFailed(true);
-      }}
-      src={src}
-      alt={alt}
-      loading="lazy"
-      decoding="async"
-      referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
-      className={className}
-    />
-  );
-}
 
 const KST_DATE = new Intl.DateTimeFormat('ko-KR', {
   timeZone: 'Asia/Seoul',
@@ -95,23 +72,35 @@ const avatarSrc = (value: string | null) =>
     : safeExternalUrl(value);
 
 /**
- * 프로필 사진. 이니셜 원을 늘 그려 두고 사진을 그 위에 얹는다.
+ * 네모 프로필 사진(외부 글 표시). 이니셜을 늘 그려 두고 사진을 그 위에 얹는다.
  * 주소가 없거나 만료돼 깨지면 사진만 빠지고 이니셜이 남는다.
  */
 function SnsAvatar({ post }: { post: NewsSnsPost }) {
   const src = avatarSrc(post.avatarUrl);
+  const [failedSrc, setFailedSrc] = useState<string>();
   const name = (post.displayName || post.handle).trim();
   return (
     <span
-      className="font-designer-16b relative inline-flex size-500 flex-none items-center justify-center overflow-hidden rounded-full bg-background-neutral-subtle text-text-subtle"
+      className="font-designer-14b relative inline-flex size-350 flex-none items-center justify-center overflow-hidden rounded-75 border border-border-subtle bg-background-neutral-subtle text-text-subtle"
       aria-hidden="true"
     >
       {name.charAt(0).toUpperCase()}
-      {src && (
-        <ExternalImage
-          key={src}
+      {src && src !== failedSrc && (
+        <Image
+          ref={(element) => {
+            // 서버 HTML 의 이미지가 하이드레이션보다 먼저 실패하면 onError 가 오지 않는다.
+            if (element?.complete && element.naturalWidth === 0) {
+              setFailedSrc(src);
+            }
+          }}
           src={src}
-          className="absolute inset-0 size-full object-cover"
+          alt=""
+          fill
+          sizes="28px"
+          unoptimized
+          referrerPolicy="no-referrer"
+          onError={() => setFailedSrc(src)}
+          className="object-cover"
         />
       )}
     </span>
@@ -129,7 +118,9 @@ function Reaction({
 }) {
   if (value <= 0) return null;
   return (
-    <span className="inline-flex cursor-default items-center gap-50 select-none">
+    <span
+      className={cn(FEED_REACTION_ITEM_CLASS, 'cursor-default select-none')}
+    >
       {icon}
       <span className="sr-only">{label}</span>
       {formatCount(value)}
@@ -138,7 +129,8 @@ function Reaction({
 }
 
 /**
- * X·Threads 글 원문 카드. 우리 커뮤니티 글 카드(HomeFeedCard)와 같은 틀에 원문을 그대로 얹는다.
+ * X·Threads 글 원문 카드. 우리 커뮤니티 글 카드(HomeFeedCard)와 같은 틀을 쓰되
+ * 네모 프로필·원문 도메인으로 밖에서 온 글임을 알린다.
  * 원문(text)은 고치지 않고 줄바꿈·띄어쓰기를 그대로 보인다. 우리가 쓴 한 줄은 따로 라벨을 달아 둔다.
  */
 export function NewsSnsCard({
@@ -146,55 +138,48 @@ export function NewsSnsCard({
   summary,
   detailHref,
   meta,
+  fullText = false,
   className,
   testId = 'news-sns-card',
 }: {
   post: NewsSnsPost;
   /** 제로원이 쓴 한 줄 요약. 원문을 대신하지 않는다. */
   summary?: string | null;
-  /** 우리 소식 상세 페이지. 없으면 링크를 두지 않는다. */
+  /** 우리 소식 상세 페이지. 없으면 본문이 원문 글로 간다. */
   detailHref?: string;
   /** 반응 수 줄 끝에 덧붙이는 우리 쪽 정보. */
   meta?: ReactNode;
+  /** 상세 화면. 본문을 자르지 않고 URL·멘션·해시태그에 링크를 입힌다. */
+  fullText?: boolean;
   className?: string;
   testId?: string;
 }) {
-  const [expanded, setExpanded] = useState(false);
-  const [overflowing, setOverflowing] = useState(false);
-  const textRef = useRef<HTMLParagraphElement>(null);
   const postUrl = safeExternalUrl(post.postUrl);
   const image = safeExternalUrl(post.imageUrl);
   const profile = safeExternalUrl(profileUrl(post.platform, post.handle));
   const name = (post.displayName || post.handle).trim();
   const platformName = post.platform === 'X' ? 'X' : 'Threads';
+  const domain = post.platform === 'X' ? 'x.com' : 'threads.com';
   const one = summary?.trim();
-  // 접힌 상태에서 실제로 잘리는지는 화면 폭에서 잰다(글자 수 추정은 폭마다 틀린다).
-  const showToggle = expanded || overflowing;
+  const bodyHref = fullText ? undefined : (detailHref ?? postUrl);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: 본문이 바뀌면 접힘 여부를 다시 잰다.
-  useEffect(() => {
-    const el = textRef.current;
-    if (!el || expanded) return;
-    const measure = () => setOverflowing(el.scrollHeight > el.clientHeight + 1);
-    measure();
-    window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
-  }, [expanded, post.text]);
-
-  const identity = (children: ReactNode, className?: string) =>
-    profile ? (
-      <a
-        href={profile}
-        target="_blank"
-        rel={LINK_REL}
-        className={cn('hover:underline', className)}
-        data-testid="news-sns-profile-link"
-      >
-        {children}
-      </a>
-    ) : (
-      <span className={className}>{children}</span>
-    );
+  const identity = (
+    <>
+      <SnsAvatar post={post} />
+      <span className="min-w-0">
+        <span className="font-designer-14b block truncate text-text-strong">
+          {name}
+        </span>
+        <span className="font-designer-13m block truncate text-text-subtle">
+          {domain}/@{post.handle}
+        </span>
+      </span>
+    </>
+  );
+  const identityClass = 'flex min-h-550 min-w-0 flex-1 items-center gap-100';
+  const media = image && (
+    <FeedMedia src={image} alt={`${name}의 ${platformName} 글에 첨부된 사진`} />
+  );
 
   return (
     <HomeFeedCard
@@ -203,121 +188,104 @@ export function NewsSnsCard({
       data-sns-platform={post.platform}
       aria-label={`${platformName} 글 ${name}`}
     >
-      <header className="flex items-center gap-125">
-        {identity(<SnsAvatar post={post} />, 'block size-500 flex-none')}
-        <div className="min-w-0 flex-1">
-          <p className="font-designer-14b truncate text-text-strong">
-            {identity(name)}
-          </p>
-          <p className="font-designer-13m flex min-w-0 flex-wrap items-center gap-x-75 text-text-subtle">
-            {identity(<>@{post.handle}</>, 'truncate')}
-            {post.postedAt && (
-              <>
-                <span aria-hidden>·</span>
-                {postUrl ? (
-                  <a
-                    href={postUrl}
-                    target="_blank"
-                    rel={LINK_REL}
-                    className="flex-none hover:underline"
-                    data-testid="news-sns-time-link"
-                  >
-                    <SnsTime postedAt={post.postedAt} />
-                  </a>
-                ) : (
-                  <SnsTime postedAt={post.postedAt} className="flex-none" />
-                )}
-              </>
-            )}
-            {postUrl && (
-              <>
-                <a
-                  href={postUrl}
-                  target="_blank"
-                  rel={LINK_REL}
-                  className="inline-flex flex-none items-center gap-50 text-text-brand"
-                  data-testid="news-sns-original-link"
-                >
-                  원문 보기
-                  <ExternalLink className="size-125" aria-hidden />
-                </a>
-              </>
-            )}
-          </p>
-        </div>
+      <header className="flex items-center gap-100">
+        {profile ? (
+          <a
+            href={profile}
+            target="_blank"
+            rel={LINK_REL}
+            className={cn(identityClass, 'hover:underline')}
+            data-testid="news-sns-profile-link"
+          >
+            {identity}
+          </a>
+        ) : (
+          <span className={identityClass}>{identity}</span>
+        )}
+        {post.postedAt &&
+          (postUrl ? (
+            <a
+              href={postUrl}
+              target="_blank"
+              rel={LINK_REL}
+              className="font-designer-13m inline-flex min-h-550 min-w-550 flex-none items-center justify-end text-text-subtle hover:underline"
+              data-testid="news-sns-time-link"
+            >
+              <SnsTime postedAt={post.postedAt} />
+            </a>
+          ) : (
+            <SnsTime
+              postedAt={post.postedAt}
+              className="font-designer-13m flex-none text-text-subtle"
+            />
+          ))}
         <span className="flex-none text-text-strong">
           <SnsPlatformLogo platform={post.platform} className="size-250" />
         </span>
       </header>
 
-      <p
-        ref={textRef}
-        className={cn(
-          'font-designer-16r mt-150 break-words whitespace-pre-wrap text-text-default',
-          !expanded && 'line-clamp-6',
-        )}
-        data-testid="news-sns-text"
-      >
-        {linkifySnsText(post.text, post.platform)}
-      </p>
-      {showToggle && (
-        <Button
-          type="button"
-          color="secondary"
-          size="xsmall"
-          className="mt-100 self-start"
-          aria-expanded={expanded}
-          onClick={() => setExpanded((current) => !current)}
-        >
-          {expanded ? '접기' : '더보기'}
-        </Button>
-      )}
-
-      {image && (
-        <ExternalImage
-          src={image}
-          alt={`${name}의 ${platformName} 글에 첨부된 사진`}
-          className="mt-150 max-h-5000 w-full rounded-150 border border-border-subtle object-cover"
+      <div className="mt-100">
+        <FeedBody
+          text={fullText ? linkifySnsText(post.text, post.platform) : post.text}
+          href={bodyHref}
+          external={!detailHref}
+          testId="news-sns-text"
         />
-      )}
+      </div>
 
-      <div className="font-designer-13b mt-200 flex flex-wrap items-center gap-x-150 gap-y-50 border-t border-border-subtle pt-150 text-text-subtle">
+      {media &&
+        (bodyHref && detailHref ? (
+          <Link
+            href={detailHref}
+            className="mt-150 block empty:hidden"
+            aria-label={`${name} 글 읽기`}
+          >
+            {media}
+          </Link>
+        ) : (
+          <div className="mt-150 empty:hidden">{media}</div>
+        ))}
+
+      <div className={FEED_REACTIONS_CLASS}>
         <Reaction
-          icon={<Heart className="size-150" aria-hidden />}
+          icon={<Heart className="size-200" aria-hidden />}
           label="좋아요"
           value={post.likeCount}
         />
         <Reaction
-          icon={<Repeat2 className="size-150" aria-hidden />}
+          icon={<Repeat2 className="size-200" aria-hidden />}
           label="리포스트"
           value={post.repostCount}
         />
         <Reaction
-          icon={<MessageCircle className="size-150" aria-hidden />}
+          icon={<MessageCircle className="size-200" aria-hidden />}
           label="답글"
           value={post.replyCount}
         />
         {meta}
-        <span className="ml-auto inline-flex items-center gap-150">
-          {detailHref && (
-            <Link
-              href={detailHref}
-              className="inline-flex min-h-550 items-center hover:text-text-default"
-            >
-              자세히
-            </Link>
-          )}
-        </span>
+        {postUrl && (
+          <a
+            href={postUrl}
+            target="_blank"
+            rel={LINK_REL}
+            className={cn(
+              FEED_REACTION_ITEM_CLASS,
+              'ml-auto text-text-brand hover:underline',
+            )}
+            data-testid="news-sns-original-link"
+          >
+            {platformName}에서 보기
+            <ExternalLink className="size-150" aria-hidden />
+          </a>
+        )}
       </div>
 
       {one && (
-        <div
-          className="mt-150 rounded-150 bg-background-neutral-subtle px-150 py-125"
-          data-testid="news-sns-zeroone-line"
-        >
-          <p className="font-designer-12b text-text-brand">제로원 한 줄</p>
-          <p className="font-designer-14r mt-50 text-text-default">{one}</p>
-        </div>
+        <FeedZeroOneLine
+          text={one}
+          href={fullText ? undefined : detailHref}
+          testId="news-sns-zeroone-line"
+        />
       )}
     </HomeFeedCard>
   );

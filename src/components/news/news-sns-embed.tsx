@@ -62,6 +62,7 @@ export function NewsSnsEmbed({
           post={post}
           summary={summary}
           testId="news-sns-fallback-card"
+          fullText
         />
       </div>
     );
@@ -117,6 +118,7 @@ function XEmbed({ post, summary }: { post: NewsSnsPost; summary: string }) {
           post={post}
           summary={null}
           testId="news-sns-fallback-card"
+          fullText
         />
       )}
       {postUrl && (
