@@ -17,8 +17,8 @@ import './zerowoni-chat.css';
 export default function ZerowoniChatWidget() {
   const pathname = usePathname();
   const { isAuthenticated } = useAuthReady();
-  const chat = useZerowoniChat({ isAuthenticated });
   const { dismissed, dismiss } = useDismissedMascot();
+  const chat = useZerowoniChat({ isAuthenticated, dismissed });
   const showHint = useFirstVisitHint(chat.open || chat.disabled);
 
   if (chat.disabled || isZerowoniHiddenPath(pathname ?? undefined)) return null;
@@ -112,7 +112,7 @@ export default function ZerowoniChatWidget() {
               trackZerowoni('zerowoni_dismiss');
               dismiss();
             }}
-            className="zerowoni-dismiss z-50 min-h-550 min-w-550 hover:bg-transparent"
+            className="zerowoni-dismiss z-50 min-h-550 min-w-550 items-start justify-start p-0 hover:bg-transparent"
           >
             <span className="flex size-300 items-center justify-center rounded-full border border-border-default bg-background-default text-text-subtle shadow-2">
               <X aria-hidden="true" size={14} />

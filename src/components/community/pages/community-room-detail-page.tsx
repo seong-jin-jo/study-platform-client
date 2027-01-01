@@ -32,7 +32,7 @@ import RoomHero from '@/components/community/room-hero';
 import { useAuthReady } from '@/features/auth/model/use-auth';
 import { buildCommunityRoomWriteHref } from '@/features/community/model/community-route';
 import CommunityAuthorNameTrigger from '@/features/community/ui/community-author-name-trigger';
-import { getCommunityBoardMeta } from '@/features/community/ui/community-meta-badge';
+import { getCommunityBoardLabel } from '@/features/community/ui/community-meta-badge';
 import { useSeoHydrationReady } from '@/features/seo/ui/seo-hydration-boundary';
 import {
   useClaimCommunityRoomOwnershipMutation,
@@ -47,10 +47,6 @@ import {
 } from '@/hooks/queries/community/use-community-room-posts-query';
 import { useDebounce } from '@/hooks/use-debounce';
 import { useToastStore } from '@/stores/use-toast-store';
-import {
-  COMMUNITY_UNSUPPORTED_BOARD,
-  isCommunityBoard,
-} from '@/types/community/domain';
 import type {
   CommunityPostSort,
   CommunityPostSummary,
@@ -220,13 +216,7 @@ const PostCard = ({
             · {formatCreatedAt(post.createdAt)}
           </span>
           <span className="font-designer-10b bg-background-accent-gray-subtle text-text-subtle rounded-full px-100 py-25">
-            {
-              getCommunityBoardMeta(
-                isCommunityBoard(post.board)
-                  ? post.board
-                  : COMMUNITY_UNSUPPORTED_BOARD,
-              ).label
-            }
+            {getCommunityBoardLabel(post.board)}
           </span>
         </div>
 
