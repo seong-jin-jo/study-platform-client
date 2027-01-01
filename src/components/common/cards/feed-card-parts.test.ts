@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   FeedBody,
   FeedLinkBox,
-  feedMediaShape,
+  FeedMedia,
 } from '@/components/common/cards/feed-card-parts';
 
 describe('피드 카드 공용 부품', () => {
@@ -36,12 +36,13 @@ describe('피드 카드 공용 부품', () => {
     expect(markup).not.toContain('<a');
   });
 
-  it('TC-FEED-4 정상·경계: 그림 틀은 원본 비율을 따르고 세로 그림은 자르지 않는다', () => {
-    expect(feedMediaShape(1200, 630)).toBe('aspect-video object-cover');
-    expect(feedMediaShape(800, 600)).toBe('aspect-4/3 object-cover');
-    expect(feedMediaShape(600, 600)).toBe('aspect-square object-contain');
-    expect(feedMediaShape(600, 900)).toBe('aspect-4/5 object-contain');
-    expect(feedMediaShape(0, 0)).toBe('aspect-video object-cover');
+  it('TC-FEED-4 정상·경계: 그림 틀은 16:9 로 고정하고 자르지 않는다', () => {
+    const markup = renderToStaticMarkup(
+      createElement(FeedMedia, { src: 'https://example.com/a.png' }),
+    );
+    expect(markup).toContain('aspect-video');
+    expect(markup).toContain('object-contain');
+    expect(markup).toContain('loading="lazy"');
   });
 
   it('TC-FEED-5 거절: 안전한 원문 주소가 없으면 링크 상자는 링크가 아니다', () => {
@@ -50,5 +51,34 @@ describe('피드 카드 공용 부품', () => {
     );
     expect(markup).toContain('제목');
     expect(markup).not.toContain('<a');
+  });
+
+  it('TC-FEED-6 경계: 띄어쓰기 없는 60자 글은 줄을 바꾼다', () => {
+    const text = 'ㅋ'.repeat(60);
+    const markup = renderToStaticMarkup(
+      createElement(FeedBody, { text, href: '/community/1' }),
+    );
+    expect(markup).toContain(text);
+    expect(markup).toContain('wrap-break-word');
+    expect(markup).toContain('break-keep');
+  });
+
+  it('TC-FEED-7 정상: 밖으로 나가는 "더 보기"는 새 창을 알린다', () => {
+    const markup = renderToStaticMarkup(
+      createElement(FeedBody, {
+        text: '원문',
+        href: 'https://example.com',
+        external: true,
+        cutByServer: true,
+      }),
+    );
+    expect(markup).toContain('새 창');
+  });
+
+  it('TC-FEED-8 거절: 제목 안에 놓이는 링크 없는 상자는 div 를 쓰지 않는다', () => {
+    const markup = renderToStaticMarkup(
+      createElement(FeedLinkBox, { title: '제목', domain: 'example.com' }),
+    );
+    expect(markup).not.toContain('<div');
   });
 });

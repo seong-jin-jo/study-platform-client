@@ -1,4 +1,5 @@
 import { HomeFeedCommunityPostCard } from '@/components/common/cards/home-feed-card';
+import CommunityAuthorNameTrigger from '@/features/community/ui/community-author-name-trigger';
 import { getCommunityBoardMeta } from '@/features/community/ui/community-meta-badge';
 import {
   COMMUNITY_UNSUPPORTED_BOARD,
@@ -28,6 +29,14 @@ export default function RoomPostCard({
     <HomeFeedCommunityPostCard
       variant="room"
       testId="community-room-post"
+      authorNameSlot={
+        post.author.publicProfileUuid ? undefined : (
+          <CommunityAuthorNameTrigger
+            name={post.author.name}
+            className="font-designer-14b text-text-strong"
+          />
+        )
+      }
       helpfulToggle={
         isPreview || post.board === 'qna'
           ? undefined

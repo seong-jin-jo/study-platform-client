@@ -238,7 +238,9 @@ export function NewsSnsCard({
           <Link
             href={detailHref}
             className="mt-150 block empty:hidden"
-            aria-label={`${name} 글 읽기`}
+            // 본문 링크와 같은 곳이라 키보드와 화면 낭독에서는 건너뛴다.
+            tabIndex={-1}
+            aria-hidden="true"
           >
             {media}
           </Link>

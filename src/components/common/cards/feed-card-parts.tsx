@@ -106,7 +106,7 @@ export function FeedBody({
     <span
       ref={ref}
       className={cn(
-        'block break-words break-keep whitespace-pre-wrap',
+        'block wrap-break-word break-keep whitespace-pre-wrap',
         textClassName,
         href && CLAMP[lines],
       )}
@@ -135,57 +135,37 @@ export function FeedBody({
           data-testid="feed-body-more"
         >
           … <span className="text-text-brand-strong">더 보기</span>
+          {external && <span className="sr-only"> 새 창</span>}
         </span>
       )}
     </FeedAnchor>
   );
 }
 
-/** 원본 비율에 가장 가까운 틀. 세로·정사각 그림은 자르지 않고 안에 맞춘다. */
-export function feedMediaShape(width: number, height: number) {
-  const ratio = height > 0 ? width / height : 0;
-  if (ratio <= 0 || ratio >= 1.6) return 'aspect-video object-cover';
-  if (ratio >= 1.2) return 'aspect-4/3 object-cover';
-  if (ratio >= 0.9) return 'aspect-square object-contain';
-  return 'aspect-4/5 object-contain';
-}
-
 /**
  * 카드 폭을 가득 채우는 그림. 화면 가까이 왔을 때 받고(lazy), 깨지면 자리째 사라진다.
+ * 서버가 그림 크기를 주지 않으므로 틀은 16:9 로 고정하고 안에 맞춘다(받은 뒤 높이가 안 바뀌고 잘리지 않는다).
  * 외부 CDN 주소라 unoptimized 를 쓴다(허용 목록에 없는 주소가 화면을 깨지 않게).
  */
 export function FeedMedia({
   src,
   alt = '',
   className,
-  onFail,
 }: {
   src: string;
   alt?: string;
   className?: string;
-  onFail?: () => void;
 }) {
   const [failedSrc, setFailedSrc] = useState<string>();
-  const [shape, setShape] = useState(feedMediaShape(16, 9));
   if (failedSrc === src) return null;
 
-  const fail = () => {
-    setFailedSrc(src);
-    onFail?.();
-  };
-  const read = (image: HTMLImageElement) => {
-    if (image.naturalWidth > 0) {
-      setShape(feedMediaShape(image.naturalWidth, image.naturalHeight));
-    }
-  };
+  const fail = () => setFailedSrc(src);
 
   return (
     <Image
       ref={(element) => {
-        // 서버 HTML 의 그림이 하이드레이션보다 먼저 끝나면 onLoad·onError 가 오지 않는다.
-        if (!element?.complete) return;
-        if (element.naturalWidth === 0) fail();
-        else read(element);
+        // 서버 HTML 의 그림이 하이드레이션보다 먼저 깨지면 onError 가 오지 않는다.
+        if (element?.complete && element.naturalWidth === 0) fail();
       }}
       src={src}
       alt={alt}
@@ -195,13 +175,9 @@ export function FeedMedia({
       loading="lazy"
       unoptimized
       referrerPolicy="no-referrer"
-      onLoad={(event) => read(event.currentTarget)}
       onError={fail}
       className={cn(
-        'h-auto w-full rounded-150 bg-background-neutral-subtle',
-        shape,
-        // 세로로 긴 그림만 높이를 묶는다. 가로 그림은 넓은 화면에서도 잘리지 않는다.
-        shape.endsWith('object-contain') && 'max-h-5000',
+        'aspect-video h-auto w-full rounded-150 bg-background-neutral-subtle object-contain',
         className,
       )}
       data-testid="feed-media"
@@ -275,7 +251,7 @@ export function FeedLinkBox({
     <>
       {imageSrc && <FeedMedia src={imageSrc} className="rounded-none" />}
       <span className="block px-150 py-125">
-        <span className="font-designer-15b line-clamp-2 text-text-strong">
+        <span className="font-designer-15b line-clamp-2 wrap-break-word text-text-strong">
           {title}
         </span>
         <span className="font-designer-13m mt-50 flex items-center gap-50 text-text-subtle">
@@ -288,7 +264,8 @@ export function FeedLinkBox({
   const box =
     'mt-150 block min-h-550 overflow-hidden rounded-150 border border-border-default';
 
-  if (!href) return <div className={box}>{inner}</div>;
+  // 제목(h3) 안에 놓이므로 div 를 쓰지 않는다.
+  if (!href) return <span className={box}>{inner}</span>;
   return (
     <a
       href={href}
