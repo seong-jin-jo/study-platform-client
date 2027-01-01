@@ -13,6 +13,10 @@ vi.mock('@/api/endpoints/seo/insight-seo.server', () => ({
   getInsightMapForSeo: api.map,
   getInsightSitemapResourcesInServer: api.dates,
 }));
+// 목록 3개 자르기를 보려면 직접 쓴 글이 4개 필요해 허용 목록만 바꿔 끼운다.
+vi.mock('@/components/insights/field-record-slugs', () => ({
+  FIELD_RECORD_SLUGS: ['post-1', 'post-2', 'post-3', 'post-4'],
+}));
 
 import HomeServerIntro, { HomeLatestArticles } from './home-server-intro';
 
@@ -27,7 +31,8 @@ describe('HomeServerIntro', () => {
       {
         name: '섬',
         presentationTier: 'LAND',
-        articles: [1, 2, 3, 4].map((n) => ({
+        // 5번은 허용 목록에 없는 개념글이며 수정일이 가장 새롭다.
+        articles: [1, 2, 3, 4, 5].map((n) => ({
           documentId: `d${n}`,
           slug: `post-${n}`,
           title: `글 ${n}`,
@@ -37,7 +42,7 @@ describe('HomeServerIntro', () => {
       },
     ]);
     api.dates.mockResolvedValue(
-      [1, 2, 3, 4].map((n) => ({
+      [1, 2, 3, 4, 5].map((n) => ({
         resourceKey: `d${n}`,
         updatedAt: `2026-12-0${n}T00:00:00Z`,
       })),
@@ -49,10 +54,14 @@ describe('HomeServerIntro', () => {
     expect(intro).toContain('클로드 코드 1:1 챌린지');
     expect(html).toContain('href="/insights/post-4"');
     expect(html).not.toContain('href="/insights/post-1"');
+    expect(html).not.toContain('href="/insights/post-5"');
     expect(intro).not.toMatch(/평생교육사|국비|1000명|억/);
   });
 
   it('seo-0018 P2: 글을 기다리는 자리는 목록과 같은 줄 수·줄 높이다', () => {
+    // 소개를 그리면 안쪽 글 목록도 조회를 부르므로 빈 응답을 준다.
+    api.map.mockResolvedValue([]);
+    api.dates.mockResolvedValue([]);
     const intro = renderToStaticMarkup(HomeServerIntro());
 
     expect(intro.match(/<li class="flex h-750 items-center">/g)).toHaveLength(
