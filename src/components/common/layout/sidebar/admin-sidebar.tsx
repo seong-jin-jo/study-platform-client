@@ -2,19 +2,18 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import OutIcon from 'public/icons/out.svg';
 import UserAvatar from '@/components/common/ui/avatar';
 import TabMenu from '@/components/common/ui/tab-menu';
 import { useAuthReady } from '@/features/auth/model/use-auth';
 import { useUserProfileQuery } from '@/hooks/queries/user/use-user-profile-query';
 import { isProduction } from '@/utils/is-production';
-import OutIcon from 'public/icons/out.svg';
 
 export default function AdminSideBar() {
   const { memberId } = useAuthReady();
   const { data: profile } = useUserProfileQuery(memberId ?? 0);
   const pathname = usePathname();
   const isSalesManagementPath = pathname.startsWith('/admin/sales-management');
-  const isMentoringManagementPath = pathname.startsWith('/admin/mentoring');
   const isCourseManagementPath = pathname.startsWith('/admin/courses');
   const isAlerttalkManagementPath = pathname.startsWith('/admin/alerttalk');
   const isKoanApprovalPath = pathname.startsWith('/admin/koans');
@@ -62,9 +61,8 @@ export default function AdminSideBar() {
           <TabMenu active={isSalesManagementPath}>매출 관리</TabMenu>
         </Link>
 
-        <Link className="w-full text-left" href="/admin/mentoring/dashboard">
-          <TabMenu active={isMentoringManagementPath}>멘토링 관리</TabMenu>
-        </Link>
+        {/* "멘토링 관리"는 숨긴다: /admin/mentoring 은 legacy-routes.ts 가 404 로
+            막고 있고 관리자 화면 파일도 없다. 화면이 생기면 다시 넣는다. */}
 
         <Link className="w-full text-left" href="/admin/alerttalk/templates">
           <TabMenu active={isAlerttalkManagementPath}>알림톡 관리</TabMenu>
