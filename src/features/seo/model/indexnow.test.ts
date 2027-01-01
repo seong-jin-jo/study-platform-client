@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { fitArticleDescription, fitArticleTitle } from '@/utils/seo-length';
 import {
   buildIndexNowPayload,
+  collectRecentSitemapUrls,
   findIndexNowKey,
   selectRecentUrls,
 } from './indexnow';
@@ -49,6 +50,46 @@ describe('IndexNow 대상 고르기', () => {
     expect(buildIndexNowPayload(KEY, []).keyLocation).toBe(
       `https://www.zeroone.it.kr/${KEY}.txt`,
     );
+  });
+});
+
+describe('IndexNow 사이트맵 읽기', () => {
+  const HOST = 'https://www.zeroone.it.kr';
+  const entry = (path: string, lastmod: string) =>
+    `<url><loc>${HOST}${path}</loc><lastmod>${lastmod}</lastmod></url>`;
+  const pages: Record<string, string> = {
+    [`${HOST}/sitemap.xml`]: `<sitemapindex>${[
+      `${HOST}/sitemaps/static/a.xml`,
+      `${HOST}/sitemaps/post/b.xml`,
+      'https://evil.example/sitemaps/post/c.xml',
+    ]
+      .map((loc) => `<sitemap><loc>${loc}</loc></sitemap>`)
+      .join('')}</sitemapindex>`,
+    [`${HOST}/sitemaps/post/b.xml`]: `<urlset>${[
+      entry('/community/7?a=1&amp;b=2', '2026-12-29T23:00:00+09:00'),
+      entry('/community/1', '2026-12-01T00:00:00+09:00'),
+      '<url><loc>https://evil.example/x</loc><lastmod>2026-12-30T00:00:00Z</lastmod></url>',
+    ].join('')}</urlset>`,
+  };
+
+  it('seo-0018 P1: 글 종류의 최근 주소만 고르고 다른 도메인은 읽지 않는다', async () => {
+    const read: string[] = [];
+    const urls = await collectRecentSitemapUrls(async (url) => {
+      read.push(url);
+      return pages[url];
+    }, NOW);
+
+    expect(urls).toEqual([`${HOST}/community/7?a=1&b=2`]);
+    expect(read).toEqual([
+      `${HOST}/sitemap.xml`,
+      `${HOST}/sitemaps/post/b.xml`,
+    ]);
+  });
+
+  it('seo-0018 P1: 색인 형식이 아니면 실패로 끝낸다', async () => {
+    await expect(
+      collectRecentSitemapUrls(async () => '<html></html>', NOW),
+    ).rejects.toThrow('하위 사이트맵');
   });
 });
 

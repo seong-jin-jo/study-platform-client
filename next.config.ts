@@ -171,8 +171,6 @@ export const nextConfig: NextConfig = {
   // standalone: 빌드 산출물에 필요한 node_modules만 .next/standalone 에 포함되어
   // runtime 컨테이너의 yarn install 을 제거하고 이미지를 경량화한다.
   output: 'standalone',
-  // IndexNow 라우트가 실행 중에 public/ 의 키 파일 이름을 읽는다.
-  outputFileTracingIncludes: { '/api/indexnow': ['./public/*.txt'] },
   // 세미나 모객용 정적 랜딩. public/seminar/1/index.html 을 확장자 없는
   // 깔끔한 URL(/seminar/1)로 서빙한다. (middleware 는 /seminar 를 BYPASS 처리)
   // 코드 없는 /seminar 는 1:1 챌린지 랜딩으로 보낸다. 정확히 /seminar 만 매칭하므로

@@ -1,14 +1,14 @@
 # 검색 노출 패치 0018 (SEO · AEO)
 
-> STAMP: 2026-12-30 KST · claude-sonnet-5-6 · code-builder · 스킬 verify · 근거 https://www.indexnow.org/documentation , https://vercel.com/docs/cron-jobs/manage-cron-jobs · 고민: 발행 훅이 없어 하루 1회 예약 전송을 골랐다
+> STAMP: 2026-12-30 KST · claude-sonnet-5-6 · code-builder · 스킬 verify · 근거 https://www.indexnow.org/documentation · 고민: 발행 훅이 없어 하루 1회 예약 전송을 골랐다
 
 요청서: 상위 저장소 docs/growth/campaigns/2026-12-w4/03-개통-geo-seo.md 4절 P1~P4.
 
 ## IndexNow
 - 키 파일: `public/<32자리 hex>.txt`. 값은 그 파일에만 있다.
-- 전송: `GET /api/indexnow`. `vercel.json` 예약 작업이 하루 한 번(22:00 UTC) 부른다. 최근 26시간에 바뀐 글·게시물·질문·소식만 보낸다.
-- 예약 작업을 고른 이유: 이 저장소에는 발행 시점의 서버 훅이 없다(글은 CMS, 게시물은 백엔드 API 에 바로 저장). 빌드 때 보내는 방식은 배포가 없으면 새 글이 안 나간다.
-- `VERCEL_ENV=production` 에서만 보낸다. `CRON_SECRET` 이 없거나 `Authorization: Bearer` 값이 다르면 401 이고 아무것도 보내지 않는다. 운영에 `CRON_SECRET` 을 등록하기 전에는 전송이 돌지 않는다.
+- 전송: 114 crontab 에서 매일 07:00 KST, `node scripts/seo/indexnow-submit.mjs`. 운영 사이트맵에서 최근 26시간에 바뀐 글·게시물·질문·소식만 보낸다. `--dry-run` 이면 보낼 목록만 출력한다. Node 22.18 이상.
+- 114 에 두는 이유: 예약 작업과 자격증명을 한 곳에서 관리한다(회장 2027-01-01 18:06). 이 전송은 비밀값이 필요 없다.
+- crontab 등록은 운영 반영 뒤에 한다. 등록 전에는 전송이 돌지 않는다.
 
 ## 홈 서버 렌더
 `src/components/home/home-server-intro.tsx`. 방문자 분기(`public-root-home.tsx`)의 피드 아래에 둔다. 세션 확인 전에는 회원 HTML 에도 있지만 첫 화면 밖이고, 확인 뒤에는 회원 화면에서 빠진다.
