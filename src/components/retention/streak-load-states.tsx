@@ -5,18 +5,17 @@ import { Skeleton } from '@/components/common/ui/loading-skeleton';
 
 export function StreakSkeleton() {
   return (
-    <div
-      role="status"
+    <output
       aria-label="스트릭을 불러오는 중"
-      className="lg:grid lg:grid-cols-[1.04fr_0.96fr] lg:items-start lg:gap-350"
+      className="block lg:grid lg:grid-cols-[1.04fr_0.96fr] lg:items-start lg:gap-350"
     >
-      <Skeleton className="h-3750 rounded-300" />
+      <Skeleton className="h-3750 rounded-300 bg-gray-200" />
       <div className="mt-250 flex flex-col gap-200 lg:mt-0">
-        <Skeleton className="h-1000 rounded-250" />
-        <Skeleton className="h-2000 rounded-250" />
-        <Skeleton className="h-1250 rounded-250" />
+        <Skeleton className="h-1000 rounded-250 bg-gray-200" />
+        <Skeleton className="h-2000 rounded-250 bg-gray-200" />
+        <Skeleton className="h-1250 rounded-250 bg-gray-200" />
       </div>
-    </div>
+    </output>
   );
 }
 
