@@ -51,9 +51,10 @@ vi.mock('@/api/endpoints/news/news.server', () => ({
 import NewsDetailPage from '@/app/(public-seo)/(service-shell)/news/[newsId]/page';
 import LockedArticleView from '@/app/(service)/insights/ui/locked-article-view';
 import { ChallengeHeroSection } from '@/components/class/challenge/challenge-sections';
+import ClassQnaMetaRow from '@/components/class/class-qna-meta-row';
 import { CoworkHeroSection } from '@/components/class/cowork/cowork-hero-section';
 import CommunityRoomDetailPage from '@/components/community/pages/community-room-detail-page';
-import { ArticleTopActions } from '@/components/insights/article-v2-components';
+import { ArticleTopActions } from '@/components/insights/article-top-actions';
 import CommunityDetailPageClient from '@/features/community/ui/pages/community-detail-page-client';
 
 const render = (element: ReactElement) =>
@@ -157,6 +158,18 @@ describe('게시물 상세의 공유 버튼', () => {
         }),
       ),
     ).toContain('data-share="insight_article /insights/locked"');
+  });
+
+  it('수강생 질문 상세의 작성 정보 줄에 있다', () => {
+    const html = render(
+      createElement(ClassQnaMetaRow, {
+        author: { nickname: '수강생', role: 'STUDENT' as never },
+        createdLabel: '1월 1일',
+        viewCount: 3,
+      }),
+    );
+    expect(html).toContain('data-share="class_qna undefined"');
+    expect(html).toContain('조회 3');
   });
 
   it('클래스 랜딩 두 곳에 있다', () => {

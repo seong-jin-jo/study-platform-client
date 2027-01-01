@@ -2,6 +2,24 @@ import { useToastStore } from '@/stores/use-toast-store';
 import { type ShareSurface, trackShare } from '@/utils/share-tracking';
 
 const SHARE_ORIGIN = 'https://www.zeroone.it.kr';
+const CLIPBOARD_TIMEOUT_MS = 3000;
+
+/** 권한 질문에 막힌 writeText 는 끝나지 않는다. 그때도 실패를 알려야 한다. */
+const copyText = async (text: string) => {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(
+      () => reject(new Error('clipboard timeout')),
+      CLIPBOARD_TIMEOUT_MS,
+    );
+  });
+
+  try {
+    await Promise.race([navigator.clipboard.writeText(text), timeout]);
+  } finally {
+    clearTimeout(timer);
+  }
+};
 
 /** 공유하는 주소는 늘 정규 주소다. 접속 주소에 붙은 추적 쿼리·목록 위치는 버린다. */
 export const toCanonicalShareUrl = (path: string) =>
@@ -36,7 +54,7 @@ export const shareLink = async ({ surface, path, title }: ShareLinkParams) => {
   const { showToast } = useToastStore.getState();
 
   try {
-    await navigator.clipboard.writeText(url);
+    await copyText(url);
     showToast('링크를 복사했어요', 'success');
     trackShare(surface, 'clipboard');
   } catch {

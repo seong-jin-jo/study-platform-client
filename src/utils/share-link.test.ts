@@ -84,6 +84,24 @@ describe('게시물 공유', () => {
     expect(mocks.trackShare).toHaveBeenCalledWith('community_post', 'failed');
   });
 
+  it('복사가 3초 안에 안 끝나면 실패를 알린다', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('navigator', {
+      clipboard: { writeText: vi.fn(() => new Promise<void>(() => {})) },
+    });
+    const done = run();
+    await vi.advanceTimersByTimeAsync(2999);
+    expect(mocks.showToast).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    await done;
+    expect(mocks.showToast).toHaveBeenCalledWith(
+      '링크를 복사하지 못했어요',
+      'error',
+    );
+    expect(mocks.trackShare).toHaveBeenCalledWith('community_post', 'failed');
+    vi.useRealTimers();
+  });
+
   it('경로를 안 주면 지금 경로, 제목을 안 주면 문서 제목을 쓴다', async () => {
     const share = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal('navigator', { share });
