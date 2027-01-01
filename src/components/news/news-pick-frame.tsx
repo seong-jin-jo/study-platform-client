@@ -46,7 +46,7 @@ export function NewsPickFrame({
   if (variant === 'ribbon') {
     return (
       <div
-        className="overflow-hidden border-y border-border-brand bg-background-default sm:rounded-200 sm:border"
+        className="overflow-hidden rounded-200 border border-border-brand bg-background-default"
         data-testid="news-pick"
         data-pick-variant={variant}
       >
@@ -71,7 +71,7 @@ export function NewsPickFrame({
 
   return (
     <div
-      className="border-y-2 border-border-brand bg-background-accent-rose-subtle p-150 sm:rounded-200 sm:border-2"
+      className="rounded-200 border-2 border-border-brand bg-background-accent-rose-subtle p-150"
       data-testid="news-pick"
       data-pick-variant={variant}
     >
