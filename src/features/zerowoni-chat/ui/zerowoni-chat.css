@@ -32,6 +32,17 @@
   );
 }
 
+/* 닫은 뒤 화면 왼쪽 끝에 남는 다시 부르기 손잡이. 캐릭터가 있던 높이에 붙는다. */
+.zerowoni-recall {
+  position: fixed;
+  left: env(safe-area-inset-left, 0px);
+  bottom: calc(
+    var(--tabbar-height) +
+    var(--sat-b) +
+    max(var(--spacing-200), var(--zerowoni-lift, 0px))
+  );
+}
+
 .zerowoni-dismiss,
 .zerowoni-dock,
 .zerowoni-hint {
@@ -114,6 +125,10 @@
     --zerowoni-hop: -16px;
   }
 
+  .zerowoni-recall {
+    bottom: max(var(--spacing-600), var(--zerowoni-lift, 0px));
+  }
+
   .zerowoni-dismiss {
     left: calc(var(--spacing-600) + var(--zerowoni-w) - var(--spacing-200));
     bottom: calc(var(--spacing-600) + var(--zerowoni-h) - var(--spacing-300));
@@ -146,11 +161,11 @@
 }
 
 /*
- * 푸터가 없는 (service) 화면은 본문 끝 내용이 캐릭터에 가린다. 떠 있는 높이(간격 + 44px)에
+ * 푸터가 없는 (service) 화면은 본문 끝 내용이 캐릭터·손잡이에 가린다. 떠 있는 높이(간격 + 44px)에
  * 튀어 오르는 몫(12px)을 더해 본문 아래를 비운다. 푸터가 있는 화면은 푸터 여백이 그 자리를 받는다.
  */
 @media (max-width: 767.98px) {
-  body:has(.zerowoni-dock)
+  body:has(.zerowoni-dock, .zerowoni-recall)
     main.mobile-floating-clearance.pb-tabbar {
     padding-bottom: calc(
       var(--tabbar-height) +
@@ -215,7 +230,8 @@ body:has([data-zerowoni-open="true"]) .whats-new-card-position {
 @media (max-width: 767.98px) {
   /* 구매 바 때문에 올라간 캐릭터는 카드와 겹친다. 카드를 닫기 전까지 캐릭터를 숨긴다. */
   body:has([data-bottom-cta]):has(.whats-new-card-position) .zerowoni-dock,
-  body:has([data-bottom-cta]):has(.whats-new-card-position) .zerowoni-dismiss {
+  body:has([data-bottom-cta]):has(.whats-new-card-position) .zerowoni-dismiss,
+  body:has([data-bottom-cta]):has(.whats-new-card-position) .zerowoni-recall {
     display: none;
   }
 }

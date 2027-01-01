@@ -3,7 +3,7 @@ import path from 'node:path';
 import postcss, { type Rule } from 'postcss';
 import { describe, expect, it } from 'vitest';
 
-// 폰 390 에서 떠 있는 상담 캐릭터의 자리. 브라우저 없이 CSS 선언을 px 로 계산한다.
+// 폰 390 에서 떠 있는 상담 캐릭터·손잡이의 자리. 브라우저 없이 CSS 선언을 px 로 계산한다.
 const read = (file: string) =>
   readFileSync(path.join(process.cwd(), file), 'utf8');
 const globalCss = read('src/app/global.css');
@@ -76,6 +76,7 @@ describe('POS 폰 떠 있는 상담 버튼 자리', () => {
   it.each([
     '.zerowoni-dock',
     '.zerowoni-dismiss',
+    '.zerowoni-recall',
   ])('POS-1 %s 는 하단 메뉴와 안전영역 위에 있다', (selector) => {
     expect(phoneValue(selector, 'bottom')).toBeGreaterThanOrEqual(
       TABBAR + SAFE_AREA,
@@ -84,7 +85,7 @@ describe('POS 폰 떠 있는 상담 버튼 자리', () => {
 
   it('POS-2 푸터 없는 화면의 본문 끝은 캐릭터가 튀어 오른 높이보다 위에서 끝난다', () => {
     const padding = phoneValue(
-      'body:has(.zerowoni-dock) main.mobile-floating-clearance.pb-tabbar',
+      'body:has(.zerowoni-dock, .zerowoni-recall) main.mobile-floating-clearance.pb-tabbar',
       'padding-bottom',
     );
     expect(padding).toBeGreaterThanOrEqual(
