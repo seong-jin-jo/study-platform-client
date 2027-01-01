@@ -6,14 +6,13 @@ import {
   ChevronRight,
   Eye,
   MessageCircle,
-  Share,
 } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import ShareButton from '@/components/common/share/share-button';
 import Avatar from '@/components/common/ui/avatar';
 import Button from '@/components/common/ui/button';
 import PageContainer from '@/components/common/ui/page-container';
-import TextActionButton from '@/components/common/ui/text-action-button';
 import CommunityQnaSeparatedMessage from '@/components/community/community-qna-separated-message';
 import JoinCommunityRoomModal from '@/components/community/modals/join-community-room-modal';
 import SaveResourceButton from '@/components/saved-resource/save-resource-button';
@@ -384,26 +383,21 @@ export default function CommunityDetailPageClient({
         </CommunitySectionShell>
       ) : null}
 
-      {state.hasFullAccess ? (
-        <div className="flex items-center gap-200 self-start rounded-100">
-          {!state.isReadOnly && (
-            <CommunityReactionButton
-              isActive={viewModel.isLikedByViewer}
-              count={viewModel.reactionCount}
-              onClick={actions.handleToggleLike}
-              ariaLabel={viewModel.isLikedByViewer ? '좋아요 취소' : '좋아요'}
-            />
-          )}
-          <TextActionButton
-            type="button"
-            onClick={actions.handleSharePost}
-            className="gap-75 border-0 p-0 font-designer-14m text-text-subtle transition-colors hover:text-text-default"
-          >
-            <Share className="h-200 w-200" />
-            공유
-          </TextActionButton>
-        </div>
-      ) : null}
+      <div className="flex items-center gap-200 self-start rounded-100">
+        {state.hasFullAccess && !state.isReadOnly && (
+          <CommunityReactionButton
+            isActive={viewModel.isLikedByViewer}
+            count={viewModel.reactionCount}
+            onClick={actions.handleToggleLike}
+            ariaLabel={viewModel.isLikedByViewer ? '좋아요 취소' : '좋아요'}
+          />
+        )}
+        <ShareButton
+          surface="community_post"
+          path={`/community/${state.post.id}`}
+          title={state.post.title}
+        />
+      </div>
 
       {state.hasFullAccess ? (
         <CommunityCommentSection

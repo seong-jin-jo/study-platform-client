@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getCommunitySeoDocumentInServer } from '@/api/endpoints/community/community-seo.server';
 import { JsonLd } from '@/components/common/seo/json-ld';
@@ -7,6 +8,7 @@ import {
   normalizeCommunityPageParam,
 } from '@/features/community/model/community-route';
 import CommunityDetailPageClient from '@/features/community/ui/pages/community-detail-page-client';
+import { createUrl, SEO_CONFIG } from '@/utils/seo';
 
 interface CommunityDetailPageProps {
   params: Promise<{ postId: string }>;
@@ -22,6 +24,13 @@ const parsePostId = (rawPostId: string) => {
   return Number.isInteger(normalizedPostId) && normalizedPostId > 0
     ? normalizedPostId
     : undefined;
+};
+
+// 공통 레이아웃의 공유 태그를 끈다. 켜 두면 사이트 기본 제목이 먼저 나와
+// 카톡 미리보기가 어느 글이든 똑같이 뜬다. 공유 태그는 PublicSeoHead 가 낸다.
+export const metadata: Metadata = {
+  openGraph: null,
+  twitter: { card: 'summary_large_image' },
 };
 
 export default async function CommunityDetailPage({
@@ -95,6 +104,7 @@ export default async function CommunityDetailPage({
         description={seoDocument.publicSummaryText}
         canonical={canonicalUrl}
         ogType="article"
+        image={createUrl(SEO_CONFIG.ogImage)}
         publishedTime={seoDocument.publishedAt}
         modifiedTime={seoDocument.updatedAt}
       />

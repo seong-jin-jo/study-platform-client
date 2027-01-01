@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { axiosInstance } from '@/api/client/axios';
+import ShareButton from '@/components/common/share/share-button';
 import { cn } from '@/components/common/ui/(shadcn)/lib/utils';
 import Button from '@/components/common/ui/button';
 import { buildLoginPathForInsightCallback } from '@/features/auth/model/oauth-callback';
@@ -89,9 +90,16 @@ export default function LockedArticleView({
             </div>
           )}
           <div className="p-250 sm:p-400">
-            <div className="font-designer-12b flex items-center gap-75 text-text-brand">
-              <LockKeyhole className="size-175" aria-hidden />
-              잠긴 글
+            <div className="flex items-center justify-between gap-150">
+              <div className="font-designer-12b flex items-center gap-75 text-text-brand">
+                <LockKeyhole className="size-175" aria-hidden />
+                잠긴 글
+              </div>
+              <ShareButton
+                surface="insight_article"
+                path={`/insights/${teaser.slug}`}
+                title={teaser.title}
+              />
             </div>
             <h1 className="font-designer-28b mt-125 text-text-strong sm:font-designer-36b">
               {teaser.title}

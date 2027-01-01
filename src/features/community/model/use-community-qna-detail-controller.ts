@@ -13,7 +13,6 @@ import {
 import { useCommunityQnaQuestionDetailQuery } from '@/features/community/model/use-community-qna-query';
 import { useToastStore } from '@/stores/use-toast-store';
 import { analyzeError, type ErrorInfo, ErrorType } from '@/utils/error-handler';
-import { trackShare } from '@/utils/share-tracking';
 import {
   COMMUNITY_DEFAULT_PAGE,
   normalizeCommunityPageParam,
@@ -195,33 +194,6 @@ export const useCommunityQnaDetailController = ({
     }
   };
 
-  const handleShareQuestion = async () => {
-    const url = window.location.href;
-    const title = question?.title ?? '';
-
-    if (navigator.share) {
-      try {
-        await navigator.share({ title, url });
-        trackShare('community_qna', 'system_share');
-        return;
-      } catch (error) {
-        if (error instanceof DOMException && error.name === 'AbortError') {
-          trackShare('community_qna', 'canceled');
-          return;
-        }
-      }
-    }
-
-    try {
-      await navigator.clipboard.writeText(url);
-      showToast('링크가 복사되었습니다.', 'success');
-      trackShare('community_qna', 'clipboard');
-    } catch {
-      showToast('링크 복사에 실패했습니다.', 'error');
-      trackShare('community_qna', 'failed');
-    }
-  };
-
   return {
     state: {
       question,
@@ -241,7 +213,6 @@ export const useCommunityQnaDetailController = ({
       handleCommentPageChange: (nextPage: number) => {
         replacePages({ nextCommentPage: nextPage });
       },
-      handleShareQuestion,
       handleToggleQuestionLike,
       handleToggleAnswerLike,
       refetchQuestionDetail: () => detailQuery.refetch(),

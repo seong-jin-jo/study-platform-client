@@ -15,6 +15,7 @@ import AdSlot from '@/components/common/ad-slot';
 import { cn } from '@/components/common/ui/(shadcn)/lib/utils';
 import Button from '@/components/common/ui/button';
 import { replaceEmoticonShortcodes } from '@/components/common/ui/editor/emoticon-shortcode';
+import { ArticleTopActions } from '@/components/insights/article-top-actions';
 import {
   ArticleChat,
   ArticleHeroSlots,
@@ -22,7 +23,6 @@ import {
   ArticleProgressCelebration,
   ArticleTip,
   ArticleToc,
-  ArticleTopActions,
   BrowserChrome,
   detectChromeFrame,
   IslandGreeting,

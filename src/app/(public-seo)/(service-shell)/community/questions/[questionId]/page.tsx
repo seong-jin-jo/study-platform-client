@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getQuestionSeoDocumentInServer } from '@/api/endpoints/community/community-seo.server';
@@ -11,6 +12,7 @@ import {
 import CommunityQnaDetailPageClient from '@/features/community/ui/pages/community-qna-detail-page-client';
 import SeoHydrationBoundary from '@/features/seo/ui/seo-hydration-boundary';
 import { stripHtml } from '@/utils/markdown-content-text';
+import { createUrl, SEO_CONFIG } from '@/utils/seo';
 
 interface CommunityQuestionDetailPageProps {
   params: Promise<{ questionId: string }>;
@@ -28,6 +30,13 @@ const parseQuestionId = (rawQuestionId: string) => {
   return Number.isInteger(normalizedQuestionId) && normalizedQuestionId > 0
     ? normalizedQuestionId
     : undefined;
+};
+
+// 공통 레이아웃의 공유 태그를 끈다. 켜 두면 사이트 기본 제목이 먼저 나와
+// 카톡 미리보기가 어느 글이든 똑같이 뜬다. 공유 태그는 PublicSeoHead 가 낸다.
+export const metadata: Metadata = {
+  openGraph: null,
+  twitter: { card: 'summary_large_image' },
 };
 
 export default async function CommunityQuestionDetailPage({
@@ -169,6 +178,7 @@ export default async function CommunityQuestionDetailPage({
         description={document.excerpt}
         canonical={`https://www.zeroone.it.kr${document.canonicalPath}`}
         ogType="article"
+        image={createUrl(SEO_CONFIG.ogImage)}
         publishedTime={document.createdAt}
         modifiedTime={document.updatedAt}
       />

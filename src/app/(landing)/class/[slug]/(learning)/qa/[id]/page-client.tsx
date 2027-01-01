@@ -15,6 +15,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { type Dispatch, type RefObject, use, useReducer, useRef } from 'react';
 import { RoleBadge } from '@/components/class/builder-feed-utils';
+import ClassQnaMetaRow from '@/components/class/class-qna-meta-row';
 import { cn } from '@/components/common/ui/(shadcn)/lib/utils';
 import Button from '@/components/common/ui/button';
 import { normalizeImageFileForUpload } from '@/components/common/ui/editor/image-utils';
@@ -754,24 +755,11 @@ function QnaQuestionSection({
         )}
       </div>
 
-      {/* Essential info row */}
-      <div className="mb-300 flex items-center gap-150">
-        <div className="flex items-center gap-100">
-          <div className="flex size-350 shrink-0 items-center justify-center rounded-full bg-gray-200">
-            <p className="font-designer-12r text-gray-600">
-              {qna.author.nickname.charAt(0)}
-            </p>
-          </div>
-          <p className="font-designer-14b text-gray-800">
-            {qna.author.nickname}
-          </p>
-          <RoleBadge variant={qna.author.role} />
-        </div>
-        <p className="font-designer-14r text-gray-400">
-          {formatDate(qna.createdAt)} 작성
-        </p>
-        <p className="font-designer-14r text-gray-400">조회 {qna.viewCount}</p>
-      </div>
+      <ClassQnaMetaRow
+        author={qna.author}
+        createdLabel={formatDate(qna.createdAt)}
+        viewCount={qna.viewCount}
+      />
 
       {/* Content: edit mode or view mode */}
       {editContent !== null ? (

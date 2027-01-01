@@ -24,7 +24,11 @@ export type ShareSurface =
   | 'builder_feed'
   | 'community_post'
   | 'community_qna'
-  | 'builder_ticket';
+  | 'builder_ticket'
+  | 'insight_article'
+  | 'news_detail'
+  | 'room_detail'
+  | 'class_qna';
 
 /** 공유가 실제로 어떻게 끝났는지. 복사와 시스템 공유창은 성사율이 다르다. */
 export type ShareMethod = 'clipboard' | 'system_share' | 'canceled' | 'failed';
