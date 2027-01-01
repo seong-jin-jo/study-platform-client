@@ -19,8 +19,8 @@ import {
 import {
   clearChat,
   loadChat,
-  saveChat,
   type StoredMessage,
+  saveChat,
 } from '../model/storage';
 import { trackZerowoni } from '../model/track';
 
@@ -52,8 +52,11 @@ const toHistory = (messages: ChatMessage[]) =>
 
 export function useZerowoniChat({
   isAuthenticated,
+  dismissed,
 }: {
   isAuthenticated: boolean;
+  /** 캐릭터를 닫은 탭. 답을 볼 수 없으므로 자동 재전송을 하지 않는다. */
+  dismissed: boolean;
 }) {
   // 로그인하러 나갔다 돌아온 대화를 되살린다. 서버 렌더에는 sessionStorage 가 없으므로
   // 처음 값은 브라우저에서만 읽고, 화면에는 하이드레이션이 끝난 뒤(hydrated)에 드러낸다.
@@ -236,6 +239,7 @@ export function useZerowoniChat({
   // 로그인을 마치고 돌아오면 못 받은 질문을 이어서 보낸다. 질문당 한 번만 보낸다.
   useEffect(() => {
     if (!hydrated || !isAuthenticated || !pendingQuestion || sending) return;
+    if (dismissed) return;
     const last = messagesRef.current.at(-1);
     if (last?.kind !== 'login') return;
     const history = messagesRef.current.filter((m) => m.kind !== 'login');
@@ -243,7 +247,7 @@ export function useZerowoniChat({
     setMessages(history);
     setOpen(true);
     request(history, true).catch(() => undefined);
-  }, [hydrated, isAuthenticated, pendingQuestion, sending, request]);
+  }, [hydrated, isAuthenticated, dismissed, pendingQuestion, sending, request]);
 
   const openPanel = useCallback(() => {
     setOpen(true);

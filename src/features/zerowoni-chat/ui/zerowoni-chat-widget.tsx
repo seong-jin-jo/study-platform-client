@@ -17,8 +17,8 @@ import './zerowoni-chat.css';
 export default function ZerowoniChatWidget() {
   const pathname = usePathname();
   const { isAuthenticated } = useAuthReady();
-  const chat = useZerowoniChat({ isAuthenticated });
   const { dismissed, dismiss } = useDismissedMascot();
+  const chat = useZerowoniChat({ isAuthenticated, dismissed });
   const showHint = useFirstVisitHint(chat.open || chat.disabled);
 
   if (chat.disabled || isZerowoniHiddenPath(pathname ?? undefined)) return null;

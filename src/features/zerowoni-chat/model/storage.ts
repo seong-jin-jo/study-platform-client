@@ -68,6 +68,7 @@ export const clearChat = (): void => {
 
 // 캐릭터를 닫은 상태는 그 탭 세션 동안만 기억한다(sessionStorage).
 // 새로고침해도 닫혀 있고, 새 탭이나 다음 방문에는 다시 나온다.
+// 예외: opener 가 있는 새 탭·탭 복제·탭 복원은 sessionStorage 가 이어져 닫힌 채로 열린다.
 const DISMISSED_KEY = 'zerowoni-chat:dismissed:v1';
 
 export const loadDismissed = (): boolean => {

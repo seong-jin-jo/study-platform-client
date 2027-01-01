@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 
-import userEvent from '@testing-library/user-event';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import userEvent from '@testing-library/user-event';
 import { act, createElement } from 'react';
-import { createRoot, type Root } from 'react-dom/client';
+import { createRoot, hydrateRoot, type Root } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -510,6 +511,62 @@ describe('BUG4 캐릭터 닫기', () => {
     expect(window.localStorage.getItem(dismissedKey)).toBeNull();
   });
 
+  it('BUG4-5 닫은 탭에서는 로그인 뒤에도 못 받은 질문을 자동으로 보내지 않는다', async () => {
+    window.sessionStorage.setItem(dismissedKey, '1');
+    window.sessionStorage.setItem(
+      'zerowoni-chat:v1',
+      JSON.stringify({
+        open: false,
+        pendingQuestion: '못 받은 질문',
+        messages: [
+          { id: 'u1', role: 'user', text: '못 받은 질문' },
+          { id: 'l1', role: 'assistant', text: '로그인하면', kind: 'login' },
+        ],
+      }),
+    );
+    mocks.authenticated = true;
+    const fetchMock = fakeServer(() => textStream(['답']));
+    vi.stubGlobal('fetch', fetchMock);
+    await mount();
+    await act(async () => {});
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(dock()).toBeNull();
+  });
+
+  // 서버에서 그린 HTML 위에 하이드레이션한다.
+  const hydrate = async () => {
+    const html = renderToString(createElement(ZerowoniChatWidget));
+    const host = document.createElement('div');
+    host.innerHTML = html;
+    document.body.appendChild(host);
+    const onRecoverableError = vi.fn();
+    let hydrated: Root | undefined;
+    await act(async () => {
+      hydrated = hydrateRoot(host, createElement(ZerowoniChatWidget), {
+        onRecoverableError,
+      });
+    });
+    const found = host.querySelector('[data-testid="zerowoni-widget"]');
+    await act(async () => hydrated?.unmount());
+    host.remove();
+    expect(onRecoverableError).not.toHaveBeenCalled();
+    return { html, found };
+  };
+
+  it('BUG4-6 닫은 탭은 서버 화면에도 하이드레이션 뒤에도 캐릭터가 없다', async () => {
+    window.sessionStorage.setItem(dismissedKey, '1');
+    const { html, found } = await hydrate();
+    expect(html).not.toContain('zerowoni-widget');
+    expect(found).toBeNull();
+  });
+
+  it('BUG4-7 안 닫은 탭은 서버 화면에는 없고 하이드레이션 뒤에 나타난다', async () => {
+    const { html, found } = await hydrate();
+    expect(html).not.toContain('zerowoni-widget');
+    expect(found).not.toBeNull();
+  });
+
   it('BUG4-2 저장소가 막혀도 화면이 깨지지 않고 이번 화면에서는 닫힌다', async () => {
     const blocked = () => {
       throw new Error('blocked');
@@ -520,6 +577,9 @@ describe('BUG4 캐릭터 닫기', () => {
     const set = vi
       .spyOn(Storage.prototype, 'setItem')
       .mockImplementation(blocked);
+    const remove = vi
+      .spyOn(Storage.prototype, 'removeItem')
+      .mockImplementation(blocked);
     try {
       await mount();
       expect(dock()).not.toBeNull();
@@ -528,6 +588,29 @@ describe('BUG4 캐릭터 닫기', () => {
     } finally {
       get.mockRestore();
       set.mockRestore();
+      remove.mockRestore();
+    }
+  });
+
+  it('BUG4-8 저장소 객체 접근 자체가 던져도 화면이 깨지지 않고 닫힌다', async () => {
+    const blocked = () => {
+      throw new Error('SecurityError');
+    };
+    const session = vi
+      .spyOn(window, 'sessionStorage', 'get')
+      .mockImplementation(blocked);
+    const local = vi
+      .spyOn(window, 'localStorage', 'get')
+      .mockImplementation(blocked);
+    try {
+      expect(() => window.sessionStorage).toThrow('SecurityError');
+      await mount();
+      expect(dock()).not.toBeNull();
+      await click(dismissSelector);
+      expect(dock()).toBeNull();
+    } finally {
+      session.mockRestore();
+      local.mockRestore();
     }
   });
 });
