@@ -1,44 +1,28 @@
 'use client';
 
+import type { LucideIcon } from 'lucide-react';
 import {
   BookOpen,
   Check,
   Clock,
   Flame,
-  RotateCcw,
   Snowflake,
   Sprout,
   Trophy,
 } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/components/common/ui/(shadcn)/lib/utils';
-import Button from '@/components/common/ui/button';
 import { RetentionPage } from '@/components/retention/retention-shell';
+import {
+  StreakLoadError,
+  StreakSkeleton,
+} from '@/components/retention/streak-load-states';
 import { useStreakQuery } from '@/hooks/queries/retention/use-retention-queries';
 import type { StreakStatus } from '@/types/retention/contracts';
 
 /* 02 스트릭 위젯 (프로토타입 02-streak-widget.html 이식) — 손실회피·목표구배·Zeigarnik */
 
-const EXAMPLE_STREAK: StreakStatus = {
-  streakCount: 6,
-  todayCompleted: false,
-  week: [
-    { date: '월', done: true },
-    { date: '화', done: true },
-    { date: '수', done: true },
-    { date: '목', done: true },
-    { date: '금', done: true },
-    { date: '토', done: false },
-    { date: '일', done: false },
-  ],
-  freezeCount: 1,
-  nextMilestone: 7,
-  milestoneReached: [3],
-  atRisk: true,
-};
-
-const WEEK_LABELS = ['월', '화', '수', '목', '금', '토', '일'];
+const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 const MILESTONES: Array<{ day: 3 | 7 | 14; Icon: LucideIcon }> = [
   { day: 3, Icon: Sprout },
   { day: 7, Icon: Flame },
@@ -46,27 +30,42 @@ const MILESTONES: Array<{ day: 3 | 7 | 14; Icon: LucideIcon }> = [
 ];
 
 export default function StreakPage() {
-  const { data, isError, refetch } = useStreakQuery();
-  const streak = data ?? EXAMPLE_STREAK;
+  const { data: streak, isError, refetch } = useStreakQuery();
 
-  const broken = streak.streakCount === 0;
-  const risk = !broken && streak.atRisk && !streak.todayCompleted;
-  const todayIdx = Math.min(
-    streak.week.findIndex((d) => !d.done) === -1
-      ? streak.week.length - 1
-      : streak.week.findIndex((d) => !d.done),
-    6,
-  );
+  // 받은 기록이 없으면 숫자를 하나도 그리지 않는다(로딩 = 뼈대, 실패 = 다시 시도).
+  if (!streak) {
+    return (
+      <RetentionPage>
+        {isError ? (
+          <StreakLoadError onRetry={() => refetch()} />
+        ) : (
+          <StreakSkeleton />
+        )}
+      </RetentionPage>
+    );
+  }
 
-  const greet = broken
-    ? '다시 시작해요'
+  return <StreakContent streak={streak} />;
+}
+
+// 서버의 week 는 "6일 전 ~ 오늘"이라 마지막 칸이 오늘이고 요일은 날짜에서 읽는다.
+const weekdayLabel = (isoDate: string) =>
+  WEEKDAYS[new Date(`${isoDate}T00:00:00Z`).getUTCDay()];
+
+function StreakContent({ streak }: { streak: StreakStatus }) {
+  // 서버 값만으로는 새 회원과 끊긴 회원을 가를 수 없어 0일 문구는 둘 다에게 맞게 쓴다.
+  const empty = streak.streakCount === 0;
+  const risk = !empty && streak.atRisk && !streak.todayCompleted;
+
+  const greet = empty
+    ? '오늘부터 시작해요'
     : risk
       ? '오늘 아직 안 왔어요'
       : streak.todayCompleted
         ? '오늘도 이어가고 있어요'
         : '오늘도 한 칸씩';
-  const message = broken
-    ? '어제 하루를 놓쳐 스트릭이 리셋됐어요. 괜찮아요, 오늘부터 다시 1일.'
+  const message = empty
+    ? '오늘 1강을 들으면 연속 학습 1일이 시작돼요.'
     : risk
       ? '스트릭이 오늘 끊길 수 있어요. 자정까지 1강만 들으면 그대로 이어져요.'
       : streak.todayCompleted
@@ -77,43 +76,23 @@ export default function StreakPage() {
 
   return (
     <RetentionPage>
-      {isError && (
-        <div className="mb-200 flex w-full items-center justify-between gap-200 rounded-200 border border-gray-200 bg-white px-200 py-150">
-          <div>
-            <strong className="block font-designer-12b font-bold text-gray-800">
-              최신 스트릭을 못 불러왔어요.
-            </strong>
-            <span className="font-designer-12m font-semibold text-gray-600">
-              아래에는 예시 데이터를 보여드려요.
-            </span>
-          </div>
-          <Button
-            type="button"
-            color="outlined"
-            size="xsmall"
-            onClick={() => refetch()}
-          >
-            다시 시도
-          </Button>
-        </div>
-      )}
       <div className="lg:grid lg:grid-cols-[1.04fr_0.96fr] lg:items-start lg:gap-350">
         {/* 스트릭 히어로 */}
         <section
           className={cn(
             'relative overflow-hidden rounded-300 p-350 text-text-inverse lg:p-500',
-            broken
+            empty
               ? 'bg-linear-to-br from-gray-800 to-gray-700'
               : 'bg-linear-to-br from-orange-500 to-rose-500',
           )}
         >
-          {!broken && (
+          {!empty && (
             <div
               className="absolute inset-0 z-0 bg-background-dimmer/50"
               aria-hidden
             />
           )}
-          {streak.freezeCount > 0 && !broken && (
+          {streak.freezeCount > 0 && !empty && (
             <span className="absolute top-250 right-250 z-10 inline-flex items-center gap-75 rounded-full bg-background-dimmer/25 px-150 py-75 font-designer-12b font-extrabold backdrop-blur-sm">
               <Snowflake className="size-150" aria-hidden /> 프리즈{' '}
               {streak.freezeCount}
@@ -121,12 +100,12 @@ export default function StreakPage() {
           )}
           <div className="relative z-10 flex items-end gap-175">
             <Flame
-              className={cn('size-500', broken && 'opacity-60')}
+              className={cn('size-500', empty && 'opacity-60')}
               aria-hidden
             />
             <div>
               <strong className="block text-[54px] leading-none font-black tracking-[-0.03em] tabular-nums">
-                {broken ? 0 : streak.streakCount}
+                {empty ? 0 : streak.streakCount}
               </strong>
               <span className="text-[15px] font-bold text-text-inverse">
                 일 연속 학습
@@ -140,9 +119,10 @@ export default function StreakPage() {
             {message}
           </p>
           <div className="relative z-10 mt-350 grid grid-cols-7 gap-75">
-            {WEEK_LABELS.map((label, index) => {
-              const done = streak.week[index]?.done && !broken;
-              const isToday = index === todayIdx;
+            {streak.week.map((day, index) => {
+              const label = weekdayLabel(day.date);
+              const done = day.done && !empty;
+              const isToday = index === streak.week.length - 1;
               return (
                 <div key={label} className="flex flex-col items-center gap-75">
                   <span
@@ -169,7 +149,7 @@ export default function StreakPage() {
         {/* 사이드: 오늘 할 것 + 마일스톤 + 프리즈 */}
         <div className="mt-250 flex flex-col gap-200 lg:mt-0">
           <CtaCard
-            broken={broken}
+            empty={empty}
             risk={risk}
             completed={streak.todayCompleted}
           />
@@ -180,8 +160,8 @@ export default function StreakPage() {
             </p>
             <div className="flex items-center">
               {MILESTONES.map((m, i) => {
-                const reached = streak.streakCount >= m.day && !broken;
-                const isNext = m.day === streak.nextMilestone && !broken;
+                const reached = streak.streakCount >= m.day && !empty;
+                const isNext = m.day === streak.nextMilestone && !empty;
                 return (
                   <div
                     key={m.day}
@@ -241,8 +221,8 @@ export default function StreakPage() {
               })}
             </div>
             <p className="mt-200 font-designer-13r leading-[1.5] text-gray-600">
-              {broken
-                ? '프리즈를 다 썼어요. 3일 연속이면 새 프리즈 1개를 드려요.'
+              {empty
+                ? '3일 연속이면 프리즈 1개를 드려요.'
                 : streak.nextMilestone
                   ? `${streak.nextMilestone}일 마일스톤까지 ${streak.nextMilestone - streak.streakCount}일 남았어요. 달성하면 다음 기수 우선 초대!`
                   : '숫자가 아니라, 내 리듬을 지키는 작은 약속이에요.'}
@@ -268,28 +248,28 @@ export default function StreakPage() {
 }
 
 function CtaCard({
-  broken,
+  empty,
   risk,
   completed,
 }: {
-  broken: boolean;
+  empty: boolean;
   risk: boolean;
   completed: boolean;
 }) {
-  const Ico = broken ? Sprout : risk ? Clock : completed ? BookOpen : BookOpen;
-  const title = broken
-    ? '오늘부터 다시 1일 쌓기'
+  const Ico = empty ? Sprout : risk ? Clock : BookOpen;
+  const title = empty
+    ? '오늘부터 1일 쌓기'
     : risk
       ? '오늘 학습하면 스트릭 유지'
       : completed
         ? '오늘 학습 완료'
         : '오늘 학습하고 기록하기';
-  const desc = broken
-    ? '가장 큰 관문은 이미 지났어요 — 다시 앉는 것'
+  const desc = empty
+    ? '1강이면 기록이 시작돼요'
     : risk
-      ? 'L12 · 딱 8분이면 끝나는 짧은 강의예요'
-      : 'L12 · 카카오 로그인 리다이렉트 뜯어보기';
-  const go = broken ? '시작' : risk ? '지금 1강' : completed ? '복습' : '학습';
+      ? '1강만 들으면 그대로 이어져요'
+      : '글과 강의를 이어서 볼 수 있어요';
+  const go = empty ? '시작' : risk ? '지금 1강' : completed ? '복습' : '학습';
   return (
     <Link
       href="/insights"
@@ -305,16 +285,12 @@ function CtaCard({
           'grid size-500 flex-none place-items-center rounded-150 text-white',
           risk
             ? 'bg-orange-500'
-            : broken
+            : empty
               ? 'bg-linear-to-br from-orange-500 to-rose-500'
               : 'bg-rose-500',
         )}
       >
-        {broken ? (
-          <RotateCcw className="size-250" aria-hidden />
-        ) : (
-          <Ico className="size-250" aria-hidden />
-        )}
+        <Ico className="size-250" aria-hidden />
       </span>
       <span className="min-w-0 flex-1">
         <strong className="block text-[15px] font-extrabold tracking-[-0.02em]">
