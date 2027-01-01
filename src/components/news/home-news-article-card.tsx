@@ -17,16 +17,32 @@ import { safeExternalUrl } from '@/utils/external-url';
 /**
  * 외부 기술블로그·기사 소식 한 건. 저작권상 제목·짧은 요약·우리 해설 한 줄·원문 링크만 둔다.
  */
-export function HomeNewsArticleCard({ item }: { item: HomeNewsItem }) {
+export function HomeNewsArticleCard({
+  item,
+  className,
+  showCommentaryLine = true,
+}: {
+  item: HomeNewsItem;
+  className?: string;
+  /** 픽 틀이 해설을 이미 인용하면 같은 글을 두 번 싣지 않는다. */
+  showCommentaryLine?: boolean;
+}) {
   const originalUrl = safeExternalUrl(item.originalUrl);
-  const line = useNewsCommentaryLine(item.newsId, Boolean(item.hasDetail));
+  const line = useNewsCommentaryLine(
+    item.newsId,
+    showCommentaryLine && Boolean(item.hasDetail),
+  );
   const source =
     item.sourceType === 'MEMBER_SHARE'
       ? `${item.sourceLabel} 공유`
       : item.sourceLabel;
 
   return (
-    <HomeFeedCard data-testid="home-news-item" data-news-layout="article">
+    <HomeFeedCard
+      className={className}
+      data-testid="home-news-item"
+      data-news-layout="article"
+    >
       <p className="font-designer-13m flex flex-wrap items-center gap-x-100 gap-y-50 text-text-subtle">
         <span className="inline-flex items-center gap-75">
           <NewsSourceMark item={item} />
@@ -55,7 +71,7 @@ export function HomeNewsArticleCard({ item }: { item: HomeNewsItem }) {
         </div>
         <NewsThumbnail item={item} />
       </div>
-      {line && (
+      {showCommentaryLine && line && (
         <div
           className="mt-150 rounded-150 bg-background-neutral-subtle px-150 py-125"
           data-testid="news-article-zeroone-line"

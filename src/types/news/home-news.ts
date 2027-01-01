@@ -37,6 +37,10 @@ export interface HomeNewsItem {
   hasDetail?: boolean;
   /** X·Threads 글이면 원문 카드 데이터. 옛 백엔드 응답에는 없다. */
   snsPost?: NewsSnsPost | null;
+  /** 운영자가 직접 고른 소식. 옛 백엔드 응답에는 아래 두 값이 없다. */
+  pick?: boolean;
+  /** 픽 소식 해설의 첫 문단. */
+  pickComment?: string | null;
 }
 
 export interface HomeNewsBundle {

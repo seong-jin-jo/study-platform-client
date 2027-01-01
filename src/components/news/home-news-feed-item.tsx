@@ -4,6 +4,10 @@ import { RotateCw } from 'lucide-react';
 import Button from '@/components/common/ui/button';
 import { HomeNewsArticleCard } from '@/components/news/home-news-article-card';
 import { HomeNewsCounts } from '@/components/news/home-news-counts';
+import {
+  NewsPickFrame,
+  PICK_INNER_CARD_CLASS,
+} from '@/components/news/news-pick-frame';
 import { NewsSnsCard } from '@/components/news/news-sns-card';
 import { NewsSourceMark } from '@/components/news/news-thumbnail';
 import { NewsVideoCard } from '@/components/news/news-video-card';
@@ -12,13 +16,37 @@ import type { HomeNewsItem } from '@/types/news/home-news';
 
 /** 피드 사이의 소식 한 건. 커뮤니티 글 카드와 같은 틀·폭을 쓴다. */
 export function HomeNewsFeedItem({ item }: { item: HomeNewsItem }) {
+  if (!item.pick) return <HomeNewsCard item={item} />;
+  const quoted = Boolean(item.pickComment?.trim());
+  return (
+    <NewsPickFrame comment={item.pickComment}>
+      <HomeNewsCard
+        item={item}
+        className={PICK_INNER_CARD_CLASS}
+        quoted={quoted}
+      />
+    </NewsPickFrame>
+  );
+}
+
+/** 소식 종류(SNS·영상·글)에 맞는 카드. quoted 면 틀이 인용한 해설 자리를 비운다. */
+function HomeNewsCard({
+  item,
+  className,
+  quoted = false,
+}: {
+  item: HomeNewsItem;
+  className?: string;
+  quoted?: boolean;
+}) {
   const detailHref = item.hasDetail ? `/news/${item.newsId}` : undefined;
 
   if (item.snsPost) {
     return (
       <NewsSnsCard
         post={item.snsPost}
-        summary={item.summary}
+        summary={quoted ? undefined : item.summary}
+        className={className}
         detailHref={detailHref}
         meta={
           <>
@@ -47,14 +75,21 @@ export function HomeNewsFeedItem({ item }: { item: HomeNewsItem }) {
         meta={<HomeNewsCounts item={item} />}
         sourceMark={<NewsSourceMark item={item} />}
         publishedAt={item.publishedAt}
-        summary={item.summary}
+        summary={quoted ? undefined : item.summary}
         detailHref={detailHref}
         testId="home-news-video-item"
+        className={className}
       />
     );
   }
 
-  return <HomeNewsArticleCard item={item} />;
+  return (
+    <HomeNewsArticleCard
+      item={item}
+      className={className}
+      showCommentaryLine={!quoted}
+    />
+  );
 }
 
 export function HomeNewsStatus({

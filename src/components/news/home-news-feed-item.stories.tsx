@@ -30,3 +30,25 @@ export const Article: StoryObj<typeof HomeNewsFeedItem> = {
     await expect(canvas.getByRole('link', { name: '원문 보기' })).toBeVisible();
   },
 };
+
+/** 운영자 픽: 생각을 카드 위에 인용으로 싣는다. */
+export const FounderPick: StoryObj<typeof HomeNewsFeedItem> = {
+  args: {
+    item: {
+      ...meta.args!.item!,
+      newsId: 2,
+      originalUrl: 'https://youtu.be/KWX0G8HI3_k',
+      sourceLabel: 'YouTube',
+      sourceType: 'OPS_PICK',
+      hasDetail: true,
+      pick: true,
+      pickComment:
+        '석·박사의 핵심은 새 지식을 만드는 사고의 틀이라고 봐요. 에이전트를 쓰는 사람도 연구자처럼 실험하면서 자기만의 조종 체계를 세워야 해요.',
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText('제로원 픽')).toBeVisible();
+    await expect(canvas.getByTestId('news-pick-comment')).toBeVisible();
+  },
+};
