@@ -1,7 +1,7 @@
 import { ArrowUp, ChevronRight, Eye, MessageCircle } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import type { ComponentPropsWithoutRef } from 'react';
+import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 import {
   FEED_REACTION_ITEM_CLASS,
   FEED_REACTIONS_CLASS,
@@ -94,6 +94,8 @@ interface HomeFeedCommunityPostCardProps {
   /** 'room': 방 안 목록. 방 이름 줄 없이 같은 카드를 쓴다. */
   variant?: 'feed' | 'room';
   /** 주면 "도움됨"을 누를 수 있다. */
+  /** 글쓴이 이름 자리를 바꿀 때(프로필을 열 수 없는 글쓴이 안내). */
+  authorNameSlot?: ReactNode;
   helpfulToggle?: {
     testId: string;
     pressed: boolean;
@@ -170,6 +172,7 @@ export function HomeFeedCommunityPostCard({
   testId = 'home-feed-card',
   variant = 'feed',
   helpfulToggle,
+  authorNameSlot,
 }: HomeFeedCommunityPostCardProps) {
   const memberAvatars = data.roomMemberAvatarUrls ?? [];
   const preview = data.preview?.trim();
@@ -185,12 +188,14 @@ export function HomeFeedCommunityPostCard({
   const author = data.authorName ? (
     <>
       <AuthorAvatar name={data.authorName} avatarUrl={data.authorAvatarUrl} />
-      <span
-        title={data.authorName}
-        className="font-designer-14b max-w-1500 min-w-0 truncate text-text-strong"
-      >
-        {data.authorName}
-      </span>
+      {authorNameSlot ?? (
+        <span
+          title={data.authorName}
+          className="font-designer-14b max-w-1500 min-w-0 truncate text-text-strong"
+        >
+          {data.authorName}
+        </span>
+      )}
     </>
   ) : null;
 
@@ -315,7 +320,8 @@ export function HomeFeedCommunityPostCard({
           text={preview}
           href={data.href}
           className="mt-75"
-          cutByServer={preview.length >= SERVER_EXCERPT_LIMIT}
+          // 서버가 자른 길이는 앞뒤 공백을 지우기 전 길이다.
+          cutByServer={(data.preview?.length ?? 0) >= SERVER_EXCERPT_LIMIT}
         />
       ) : null}
 
@@ -323,7 +329,9 @@ export function HomeFeedCommunityPostCard({
         <Link
           href={data.href}
           className="mt-150 block empty:hidden"
-          aria-label={`${data.title} 읽기`}
+          // 제목·본문 링크와 같은 곳이라 키보드와 화면 낭독에서는 건너뛴다.
+          tabIndex={-1}
+          aria-hidden="true"
         >
           <FeedMedia src={data.thumbnailUrl} alt={data.thumbnailAlt ?? ''} />
         </Link>
