@@ -3,6 +3,7 @@ import {
   getInsightMapForSeo,
   getInsightSitemapResourcesInServer,
 } from '@/api/endpoints/seo/insight-seo.server';
+import AdSlot from '@/components/common/ad-slot';
 import { JsonLd } from '@/components/common/seo/json-ld';
 import { listInsightArticles } from '@/components/insights/article-list';
 import { InsightArticleList } from '@/components/insights/insight-article-list';
@@ -60,6 +61,7 @@ export default async function InsightsPage() {
         </p>
       </header>
       <InsightArticleList articles={articles} />
+      <AdSlot placement="insights" />
     </main>
   );
 }
