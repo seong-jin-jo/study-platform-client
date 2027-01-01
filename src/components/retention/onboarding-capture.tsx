@@ -24,8 +24,8 @@ const GOALS: Array<{
 }> = [
   {
     value: 'WEBAPP_MONETIZATION',
-    title: '웹앱 수익화',
-    description: '만든 것을 실제 사용자에게 닿게 해요',
+    title: '서비스 운영·수익화',
+    description: '내 서비스를 운영하며 사용자와 수익을 만들어요',
   },
   {
     value: 'WORK_AUTOMATION',
@@ -34,8 +34,8 @@ const GOALS: Array<{
   },
   {
     value: 'DESIGNER_VIBECODING',
-    title: '디자이너의 바이브코딩',
-    description: '화면 설계에서 실제 구현까지 이어가요',
+    title: '취업·이직 포트폴리오',
+    description: '취업과 이직에 보여줄 결과물을 만들어요',
   },
 ];
 

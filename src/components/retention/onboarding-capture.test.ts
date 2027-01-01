@@ -140,7 +140,7 @@ describe('리텐션 온보딩 완료 이동', () => {
       createElement(OnboardingCapture),
     );
 
-    await clickButton(container, '웹앱 수익화');
+    await clickButton(container, '서비스 운영·수익화');
     await fillEmail(container);
     await clickButton(container, '이메일로 새 글과 프로그램 소식 받기');
     await clickButton(container, '목표 방으로 들어가기');
@@ -165,7 +165,7 @@ describe('리텐션 온보딩 완료 이동', () => {
       createElement(OnboardingCapture),
     );
 
-    await clickButton(container, '웹앱 수익화');
+    await clickButton(container, '서비스 운영·수익화');
     await fillEmail(container);
     await clickButton(container, '목표 방으로 들어가기');
 
@@ -179,6 +179,37 @@ describe('리텐션 온보딩 완료 이동', () => {
         .find((anchor) => anchor.textContent?.includes('홈으로 이동하기'))
         ?.getAttribute('href'),
     ).toBe('/');
+    await act(async () => root.unmount());
+  });
+
+  it.each([
+    ['서비스 운영·수익화', 'WEBAPP_MONETIZATION'],
+    ['업무 자동화', 'WORK_AUTOMATION'],
+    ['취업·이직 포트폴리오', 'DESIGNER_VIBECODING'],
+  ])('%s 카드는 백엔드가 받는 값 %s 를 보낸다', async (title, value) => {
+    const { container, root } = await renderInDom(
+      createElement(OnboardingCapture),
+    );
+
+    await clickButton(container, title);
+    await fillEmail(container);
+    await clickButton(container, '목표 방으로 들어가기');
+
+    expect(testState.requests).toEqual([
+      expect.objectContaining({ roomGoalType: value }),
+    ]);
+    await act(async () => root.unmount());
+  });
+
+  it('이메일 없이 누르면 보내지 않는다', async () => {
+    const { container, root } = await renderInDom(
+      createElement(OnboardingCapture),
+    );
+
+    await clickButton(container, '취업·이직 포트폴리오');
+    await clickButton(container, '목표 방으로 들어가기');
+
+    expect(testState.requests).toEqual([]);
     await act(async () => root.unmount());
   });
 });

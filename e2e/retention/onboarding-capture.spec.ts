@@ -89,7 +89,7 @@ test.describe
           .getByRole('button', { name: '닫기', exact: true })
           .click();
       }
-      await page.getByRole('button', { name: '웹앱 수익화' }).click();
+      await page.getByRole('button', { name: '서비스 운영·수익화' }).click();
       await page
         .getByLabel('안내받을 이메일')
         .fill('retention-e2e@zeroone.it.kr');

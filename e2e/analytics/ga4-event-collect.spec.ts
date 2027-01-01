@@ -128,7 +128,7 @@ test('로컬 가입 완료가 GA4 collect 요청으로 이어진다', async ({
   await page.goto('/onboarding/retention?cohort=ga4-local-e2e', {
     waitUntil: 'networkidle',
   });
-  await page.getByRole('button', { name: '웹앱 수익화' }).click();
+  await page.getByRole('button', { name: '서비스 운영·수익화' }).click();
   await page.getByLabel('안내받을 이메일').fill('ga4-local-e2e@zeroone.it.kr');
   await page.getByRole('button', { name: '목표 방으로 들어가기' }).click();
 
