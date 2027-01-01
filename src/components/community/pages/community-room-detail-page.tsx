@@ -4,35 +4,30 @@ import {
   ChevronLeft,
   CircleAlert,
   Crown,
-  Eye,
   Flame,
   HandHeart,
   House,
-  MessageCircle,
   PenLine,
   RefreshCw,
   Search,
-  ThumbsUp,
   User,
   Users,
 } from 'lucide-react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { type ReactNode, Suspense, useEffect, useMemo, useState } from 'react';
 import LoginModal from '@/components/auth/modals/login-modal';
 import { cn } from '@/components/common/ui/(shadcn)/lib/utils';
 import Button from '@/components/common/ui/button';
-import IconButton from '@/components/common/ui/icon-button';
 import { BaseInput } from '@/components/common/ui/input';
 import { Modal } from '@/components/common/ui/modal';
 import PageContainer from '@/components/common/ui/page-container';
 import ToggleButton from '@/components/common/ui/toggle/button';
 import JoinCommunityRoomModal from '@/components/community/modals/join-community-room-modal';
 import RoomHero from '@/components/community/room-hero';
+import RoomPostCard from '@/components/community/room-post-card';
 import { useAuthReady } from '@/features/auth/model/use-auth';
 import { buildCommunityRoomWriteHref } from '@/features/community/model/community-route';
 import CommunityAuthorNameTrigger from '@/features/community/ui/community-author-name-trigger';
-import { getCommunityBoardMeta } from '@/features/community/ui/community-meta-badge';
 import { useSeoHydrationReady } from '@/features/seo/ui/seo-hydration-boundary';
 import {
   useClaimCommunityRoomOwnershipMutation,
@@ -47,10 +42,6 @@ import {
 } from '@/hooks/queries/community/use-community-room-posts-query';
 import { useDebounce } from '@/hooks/use-debounce';
 import { useToastStore } from '@/stores/use-toast-store';
-import {
-  COMMUNITY_UNSUPPORTED_BOARD,
-  isCommunityBoard,
-} from '@/types/community/domain';
 import type {
   CommunityPostSort,
   CommunityPostSummary,
@@ -59,9 +50,6 @@ import type { CommunityRoomSummary } from '@/types/community/room-hub';
 import { analyzeError } from '@/utils/error-handler';
 
 const HELPFUL_POST_IDS_STORAGE_KEY = 'zero-one.community.helpful-post-ids';
-
-const getPostThumbnail = (post: CommunityPostSummary) =>
-  post.previewImageUrl?.trim() || undefined;
 
 const readHelpfulPostIds = () => {
   if (typeof window === 'undefined') return new Set<number>();
@@ -146,128 +134,6 @@ const RoomState = ({
     {action}
   </section>
 );
-
-const PostCard = ({
-  post,
-  helpful,
-  isPreview = false,
-  onToggleHelpful,
-  pending,
-}: {
-  post: CommunityPostSummary;
-  helpful: boolean;
-  isPreview?: boolean;
-  onToggleHelpful: (postId: number, currentHelpful: boolean) => void;
-  pending: boolean;
-}) => {
-  const thumbnail = getPostThumbnail(post);
-  const authorProfileImageUrl = post.author.profileImageUrl?.trim();
-
-  return (
-    <article className="border-border-subtle bg-background-default rounded-200 group flex overflow-hidden border transition-colors hover:border-border-default">
-      <div className="bg-background-alternative flex w-500 shrink-0 flex-col items-center gap-25 py-125">
-        {isPreview || post.board === 'qna' ? (
-          <ThumbsUp
-            className="text-text-subtlest mt-75 size-175"
-            aria-hidden="true"
-          />
-        ) : (
-          <IconButton
-            data-testid={`community-post-helpful-${post.postId}`}
-            label={`도움됨 ${post.stats.likeCount}`}
-            aria-pressed={helpful}
-            disabled={pending}
-            tone="ghost"
-            size="xs"
-            className={cn(
-              'size-325 disabled:opacity-60',
-              helpful
-                ? 'bg-background-accent-rose-subtle text-text-brand'
-                : 'text-text-subtlest hover:bg-background-accent-rose-subtle hover:text-text-brand',
-            )}
-            onClick={() => onToggleHelpful(post.postId, helpful)}
-          >
-            <ThumbsUp className="size-175" aria-hidden="true" />
-            <span className="sr-only">도움됨 {post.stats.likeCount}</span>
-          </IconButton>
-        )}
-        <strong className="font-designer-12b text-text-strong tabular-nums">
-          {post.stats.likeCount}
-        </strong>
-        <span className="font-designer-10b text-text-subtlest">도움됨</span>
-      </div>
-
-      <div className="min-w-0 flex-1 px-225 py-225 lg:px-275 lg:py-275">
-        <div className="flex flex-wrap items-center gap-50">
-          {!authorProfileImageUrl && (
-            <span
-              role="img"
-              aria-label={`${post.author.name} 프로필`}
-              className="font-designer-10b bg-background-disabled text-text-subtle flex size-250 items-center justify-center rounded-full"
-            >
-              <User className="size-150" aria-hidden="true" />
-            </span>
-          )}
-          <CommunityAuthorNameTrigger
-            memberId={post.author.memberId}
-            publicProfileUuid={post.author.publicProfileUuid ?? undefined}
-            name={post.author.name}
-            image={authorProfileImageUrl}
-            imageSize={20}
-            className="font-designer-11b text-text-strong"
-          />
-          <span className="font-designer-11m text-text-subtlest">
-            · {formatCreatedAt(post.createdAt)}
-          </span>
-          <span className="font-designer-10b bg-background-accent-gray-subtle text-text-subtle rounded-full px-100 py-25">
-            {
-              getCommunityBoardMeta(
-                isCommunityBoard(post.board)
-                  ? post.board
-                  : COMMUNITY_UNSUPPORTED_BOARD,
-              ).label
-            }
-          </span>
-        </div>
-
-        <div className="mt-75 flex gap-125">
-          <div className="min-w-0 flex-1">
-            <Link
-              href={`/community/${post.postId}`}
-              className="font-designer-16b text-text-strong group-hover:text-text-brand block transition-colors"
-            >
-              {post.title}
-            </Link>
-            <p className="font-designer-12r text-text-subtle mt-50 line-clamp-2 leading-relaxed">
-              {post.excerpt || '본문 미리보기를 준비하고 있어요.'}
-            </p>
-          </div>
-          {thumbnail && (
-            <Image
-              src={thumbnail}
-              width={88}
-              height={64}
-              alt={post.previewImageAlt || `${post.title} 미리보기`}
-              unoptimized
-              className="border-border-subtle bg-background-disabled hidden h-800 w-1100 shrink-0 rounded-150 border object-cover sm:block"
-            />
-          )}
-        </div>
-
-        <div className="font-designer-11m text-text-subtlest mt-100 flex flex-wrap items-center gap-125">
-          <span className="flex items-center gap-50">
-            <MessageCircle className="size-150" aria-hidden="true" />
-            댓글 {post.stats.commentCount}
-          </span>
-          <span className="flex items-center gap-50">
-            <Eye className="size-150" aria-hidden="true" />
-            조회 {post.stats.viewCount}
-          </span>
-        </div>
-      </div>
-    </article>
-  );
-};
 
 const LeaveRoomModal = ({
   isPending,
@@ -552,7 +418,7 @@ export default function CommunityRoomDetailPage({
     >
       <Link
         href="/community"
-        className="font-designer-13b text-text-subtle hover:text-text-strong flex w-fit items-center gap-50"
+        className="font-designer-13b text-text-subtle hover:text-text-strong flex min-h-550 w-fit min-w-550 items-center gap-50"
       >
         <ChevronLeft className="size-150" aria-hidden="true" />방 목록
       </Link>
@@ -721,7 +587,7 @@ export default function CommunityRoomDetailPage({
               displayedPosts.length > 0 && (
                 <div className="flex flex-col gap-300 lg:gap-400">
                   {displayedPosts.map((post) => (
-                    <PostCard
+                    <RoomPostCard
                       key={post.postId}
                       post={post}
                       helpful={helpfulPostIds.has(post.postId)}
