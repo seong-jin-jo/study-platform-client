@@ -656,7 +656,6 @@ function FloatingCTABar() {
           Not expressible in CSS/SVG: Depth (approximated by shadow-3) and the
           GPU lens specular — these are the documented residual gaps. */}
       <svg aria-hidden className="pointer-events-none absolute h-0 w-0">
-        <title>Liquid glass filter definitions</title>
         <filter
           id="liquid-glass"
           x="-10%"

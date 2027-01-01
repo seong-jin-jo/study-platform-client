@@ -1,26 +1,26 @@
-import type { Metadata } from "next";
+import type { Metadata } from 'next';
 
 // 영문 회사 소개. 해외 프로그램(Claude Startups 등) 심사자가 사업자 실체를 영어로
 // 확인할 수 있게 둔다. 2026-10-09 Claude Startups 거절 메일("회사를 확인하지 못함") 대응.
 // 백엔드 호출이 없는 정적 페이지다.
 export const metadata: Metadata = {
-  title: "About | ZERO ONE IT",
+  title: 'About ZERO ONE IT: AI building community in Korea',
   description:
-    "ZERO ONE IT (zeroone.it.kr) is a Korean AI-building community and class platform operated by Jeongseong Company.",
-  alternates: { canonical: "/about" },
+    'ZERO ONE IT (zeroone.it.kr) is a Korean AI-building community and class platform operated by Jeongseong Company.',
+  alternates: { canonical: '/about' },
 };
 
 const COMPANY_FACTS: ReadonlyArray<readonly [string, string]> = [
-  ["Company", "Jeongseong Company (정성컴퍼니)"],
-  ["Service", "ZERO ONE IT, https://zeroone.it.kr"],
-  ["Founder & CEO", "Seongjin Jo"],
-  ["Founded", "November 2025"],
-  ["Business registration no.", "798-31-01774 (Republic of Korea)"],
+  ['Company', 'Jeongseong Company (정성컴퍼니)'],
+  ['Service', 'ZERO ONE IT, https://zeroone.it.kr'],
+  ['Founder & CEO', 'Seongjin Jo'],
+  ['Founded', 'November 2025'],
+  ['Business registration no.', '798-31-01774 (Republic of Korea)'],
   [
-    "Address",
-    "Room 203, 620-17 Yeoksam-dong, Gangnam-gu, Seoul, Republic of Korea",
+    'Address',
+    'Room 203, 620-17 Yeoksam-dong, Gangnam-gu, Seoul, Republic of Korea',
   ],
-  ["Contact", "support@zeroone.it.kr"],
+  ['Contact', 'support@zeroone.it.kr'],
 ];
 
 export default function AboutPage() {

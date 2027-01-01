@@ -11,7 +11,7 @@ import {
 // Next.js App Router가 페이지 파일의 named export로 metadata를 요구한다.
 // eslint-disable-next-line react-refresh/only-export-components
 export const metadata: Metadata = {
-  title: '개인정보처리방침 | ZERO ONE IT',
+  title: '개인정보처리방침: 시행 중 방침과 개정 이력 | ZERO ONE IT',
   description:
     '정성컴퍼니(제로원·바이브링고)의 개인정보처리방침입니다. 2026-12-13 시행 개정안(v1.0)과 현재 시행 중인 방침(v0.3) 안내, 개정 이력을 확인하세요.',
   alternates: {
@@ -71,7 +71,7 @@ export default function PrivacyPolicyPage() {
           <div
             className={PROSE_CLASS}
             // 저장소 안 승인 원문만 렌더한다(사용자 입력 아님).
-             
+
             dangerouslySetInnerHTML={{ __html: noticeHtml }}
           />
         </aside>
@@ -112,7 +112,7 @@ export default function PrivacyPolicyPage() {
           <div
             className={PROSE_CLASS}
             // 저장소 안 승인 원문만 렌더한다(사용자 입력 아님).
-             
+
             dangerouslySetInnerHTML={{ __html: bodyHtml }}
           />
         </section>

@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import LandingContent from '@/components/landing/landing-content';
 
 export const metadata: Metadata = {
-  title: 'ZERO ONE IT | 노베이스 바이브코딩 입문',
-  description: 'AI로 만들다 멈췄다면, 그 자리를 묻는 공부방이 있어요.',
+  title: '비개발자를 위한 노베이스 바이브코딩 입문 | ZERO ONE IT',
+  description:
+    'AI로 만들다 멈췄다면, 그 자리를 묻는 공부방이 있어요. 개발 안 해본 사람 기준으로 쓴 바이브코딩 입문 글과 클로드 코드 1:1 챌린지를 함께 안내합니다.',
   keywords: [
     '바이브코딩',
     '노베이스 코딩',
