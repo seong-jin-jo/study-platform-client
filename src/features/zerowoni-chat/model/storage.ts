@@ -66,12 +66,13 @@ export const clearChat = (): void => {
   }
 };
 
-// 캐릭터를 닫은 상태는 그 기기에서 계속 기억한다(localStorage).
+// 캐릭터를 닫은 상태는 그 탭 세션 동안만 기억한다(sessionStorage).
+// 새로고침해도 닫혀 있고, 새 탭이나 다음 방문에는 다시 나온다.
 const DISMISSED_KEY = 'zerowoni-chat:dismissed:v1';
 
 export const loadDismissed = (): boolean => {
   try {
-    return window.localStorage.getItem(DISMISSED_KEY) === '1';
+    return window.sessionStorage.getItem(DISMISSED_KEY) === '1';
   } catch {
     return false;
   }
@@ -79,8 +80,17 @@ export const loadDismissed = (): boolean => {
 
 export const saveDismissed = (): void => {
   try {
-    window.localStorage.setItem(DISMISSED_KEY, '1');
+    window.sessionStorage.setItem(DISMISSED_KEY, '1');
   } catch {
     // 저장소가 막혀 있으면 이번 화면에서만 닫는다.
+  }
+};
+
+/** 예전에 localStorage 에 영구로 남긴 닫힘 값을 지운다. 읽지는 않는다. */
+export const removeLegacyDismissed = (): void => {
+  try {
+    window.localStorage.removeItem(DISMISSED_KEY);
+  } catch {
+    // 저장소가 막혀 있으면 남아 있어도 읽지 않으니 그대로 둔다.
   }
 };

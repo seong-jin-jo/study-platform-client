@@ -472,6 +472,7 @@ describe('ZW-10 하루 한정 문구와 남은 횟수', () => {
 
 describe('BUG4 캐릭터 닫기', () => {
   const dismissSelector = '[data-testid="zerowoni-dismiss"]';
+  const dismissedKey = 'zerowoni-chat:dismissed:v1';
   const dock = () => container.querySelector('[data-testid="zerowoni-widget"]');
   const remount = async () => {
     await act(async () => root.unmount());
@@ -479,7 +480,7 @@ describe('BUG4 캐릭터 닫기', () => {
     await mount();
   };
 
-  it('BUG4-1 닫으면 사라지고 같은 기기에서 다시 열어도 나타나지 않는다', async () => {
+  it('BUG4-1 닫으면 같은 탭에서는 새로고침해도 나타나지 않는다', async () => {
     await mount();
     expect(
       container.querySelector(dismissSelector)?.getAttribute('aria-label'),
@@ -490,6 +491,23 @@ describe('BUG4 캐릭터 닫기', () => {
     await remount();
     expect(dock()).toBeNull();
     expect(container.querySelector(dismissSelector)).toBeNull();
+  });
+
+  it('BUG4-3 새 탭(빈 sessionStorage)에서는 다시 나타난다', async () => {
+    await mount();
+    await click(dismissSelector);
+    expect(window.localStorage.getItem(dismissedKey)).toBeNull();
+
+    window.sessionStorage.clear();
+    await remount();
+    expect(dock()).not.toBeNull();
+  });
+
+  it('BUG4-4 예전에 영구로 닫은 값은 읽지 않고 지운다', async () => {
+    window.localStorage.setItem(dismissedKey, '1');
+    await mount();
+    expect(dock()).not.toBeNull();
+    expect(window.localStorage.getItem(dismissedKey)).toBeNull();
   });
 
   it('BUG4-2 저장소가 막혀도 화면이 깨지지 않고 이번 화면에서는 닫힌다', async () => {
