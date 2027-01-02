@@ -270,6 +270,21 @@ export const BEFORE_AFTER = [
   },
 ] as const;
 
+export const BEFORE_AFTER_PHOTOS = [
+  {
+    when: '6주 전',
+    text: 'AI에게 물어보고 복사만 한다',
+    image: '/images/challenge/before-6weeks.jpg',
+    tone: 'bg-white/10 text-white',
+  },
+  {
+    when: '6주 뒤',
+    text: 'AI를 지휘하고 결과에 책임진다',
+    image: '/images/challenge/after-6weeks.jpg',
+    tone: 'bg-rose-500 text-white',
+  },
+] as const;
+
 export const PHILOSOPHY_LINE =
   'AI에게 개발을 맡길 수는 있어도, 제품에 대한 판단과 책임까지 맡길 수는 없습니다.';
 
@@ -311,51 +326,58 @@ export const QNA_SAMPLE = [
 
 export const DIFF_ROWS = [
   {
-    label: '가격',
-    ai: '월 3만원 안팎',
-    video: '정가 7만~25만원',
-    tutor: '4회 49만~99만원',
-    ours: '6주 25만원',
-  },
-  {
-    label: '배우는 방식',
-    ai: '물어본 것만 답을 받는다',
-    video: '정해진 커리큘럼을 혼자 본다',
-    tutor: '수업 시간에 강사와 같이 한다',
-    ours: '스스로 만들고 매주 1:1 리뷰와 라이브 세션으로 확인받는다',
+    label: '틀렸을 때',
+    ai: '틀린 줄 모르고 넘어간다',
+    video: '혼자 찾는다',
+    ours: '강사가 내 결과물을 보고 짚는다',
   },
   {
     label: '만드는 것',
     ai: '그때그때의 답',
     video: '강사와 똑같은 예제',
-    tutor: '강사와 같이 만든 결과물',
-    ours: '내가 기획하고 만든 서비스나 업무 자동화',
+    ours: '내가 기획한 서비스, 업무 자동화',
   },
   {
-    label: '틀렸을 때',
-    ai: '틀린 줄 모르기 쉽다',
-    video: '혼자 찾는다',
-    tutor: '수업에서 강사가 짚는다',
-    ours: '매주 결과물을 보고 짚고, 통과·보완·실패로 판정한다',
+    label: '이어 가는 힘',
+    ai: '마음먹은 날만',
+    video: '미루다 멈추기 쉽다',
+    ours: '매주 제출하고 매주 확인받는다',
   },
   {
     label: '끝나면',
     ai: '대화 기록',
     video: '수강 완료',
-    tutor: '수업에서 만든 결과물',
-    ours: '설명하고 책임질 수 있는 결과물, 주차별 평가 기록, 수료증',
-  },
-  {
-    label: '맞는 사람',
-    ai: '지금 답 하나가 필요한 분',
-    video: '원리를 순서대로 보고 싶은 분',
-    tutor: '강사와 단둘이 오래 배우고 싶은 분',
-    ours: '혼자서도 끝까지 만드는 힘을 기르고 싶은 분',
+    ours: '설명하고 책임질 수 있는 결과물',
   },
 ] as const;
 
-export const DIFF_NOTE =
-  '2027년 1월 2일에 확인한 공개 가격입니다. 인강은 인프런의 클로드 코드·바이브 코딩 강의 4개 정가, 1:1 과외는 크몽의 바이브 코딩 레슨 2개(회당 90분, 120분) 기준입니다. 챌린지의 라이브 세션은 같은 주차 수강생과 함께 합니다.';
+/** 피드백 견본: 쓴 글 가운데 강사가 짚은 곳을 mark 로 표시 */
+export const FEEDBACK_CASES = [
+  {
+    kind: '실습 피드백',
+    where: 'GitHub Discussions',
+    mine: '방명록을 배포했습니다. ',
+    mark: '글이 잘 저장됩니다.',
+    feedback:
+      '저장까지 확인한 점 좋습니다. 그런데 지금은 누구나 남의 글을 지울 수 있어요. 어디서 막아야 할까요?',
+    next: 'Supabase 권한 규칙을 켜고, 남의 글 삭제가 막히는 화면을 캡처했습니다.',
+  },
+  {
+    kind: '용어 피드백',
+    where: '노션',
+    mine: '훅: Claude에게 ',
+    mark: '꼭 지키라고 알려 주는 규칙.',
+    feedback:
+      '그건 CLAUDE.md에 더 가까워요. 알려 주는 것과 저절로 도는 것의 차이가 빠졌습니다. 지난주에 건 훅은 누가 실행했나요?',
+    next: '훅: 정해 둔 순간에 내가 시키지 않아도 도는 장치.',
+  },
+] as const;
+
+export const FEEDBACK_WHEN = [
+  { title: '용어', body: '내 말로 쓴 정의에서 빠진 부분을 짚습니다' },
+  { title: '결과물', body: 'GitHub에 올린 것을 보고 질문을 남깁니다' },
+  { title: '설명', body: '주말 라이브 세션에서 꼬리질문으로 확인합니다' },
+] as const;
 
 export const INSTRUCTOR_STORY =
   '서비스를 만들고 운영하면서 지금의 작업 방식을 갖추기까지 5년이 걸렸습니다. 그사이 개발자 스터디를 2년 동안 꾸리며 300명과 같이 공부했고, 대학생·주니어부터 토스·카카오 출신, 10~20년 차까지 개발자·디자이너들과 팀을 꾸려 서비스 5개를 만들어 운영했습니다. 최근 1년 동안은 에이전트 사용에만 1,000만 원 가량을 쓰며 노하우를 쌓았습니다. 그 5년과 1년에서 배운 것을 6주 안에 전하는 것이 이 챌린지의 목표입니다.';

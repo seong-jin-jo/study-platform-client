@@ -7,8 +7,9 @@ import { ResultChip } from './challenge-artifact-mocks';
 import { SectionHeading } from './challenge-sections';
 import {
   BEFORE_AFTER,
-  DIFF_NOTE,
   DIFF_ROWS,
+  FEEDBACK_CASES,
+  FEEDBACK_WHEN,
   GAINS,
   MARKET_FACTS,
   PHILOSOPHY_LINE,
@@ -306,42 +307,36 @@ export function ChallengeStudySection() {
   );
 }
 
-function FeedbackCard({
-  kind,
-  where,
-  mine,
-  feedback,
-  next,
-}: {
-  kind: string;
-  where: string;
-  mine: string;
-  feedback: string;
-  next: string;
-}) {
+function FeedbackCase({ item }: { item: (typeof FEEDBACK_CASES)[number] }) {
   return (
-    <li className="flex flex-col overflow-hidden rounded-300 bg-white">
-      <div className="flex items-center justify-between gap-150 border-b border-gray-100 px-300 py-200">
-        <span className="text-[17px] font-bold text-gray-900">{kind}</span>
-        <span className="text-[13px] text-gray-500">{where}</span>
+    <li className="flex flex-col gap-250 border-t border-white/15 pt-400 md:gap-300">
+      <p className="text-[14px] font-semibold text-white/60 md:text-[15px]">
+        {item.kind} · {item.where}
+      </p>
+      <div className="flex flex-col gap-75">
+        <span className="text-[14px] font-semibold text-white/60">
+          수강생이 쓴 것
+        </span>
+        <p className="text-pretty text-[18px] leading-[1.6] text-white/80 md:text-[22px]">
+          {item.mine}
+          <mark className="bg-transparent font-bold text-white underline decoration-rose-500 decoration-[3px] underline-offset-[6px]">
+            {item.mark}
+          </mark>
+        </p>
       </div>
-      <div className="flex flex-1 flex-col gap-250 p-300 text-[15px] leading-[1.65] md:text-[16px]">
-        <div className="flex flex-col gap-50">
-          <span className="text-[13px] font-semibold text-gray-500">학생A</span>
-          <p className="text-pretty text-gray-700">{mine}</p>
-        </div>
-        <div className="flex flex-col gap-50 rounded-200 bg-rose-50 p-250">
-          <span className="text-[13px] font-bold text-rose-600">
-            강사 피드백
-          </span>
-          <p className="text-pretty font-medium text-gray-900">{feedback}</p>
-        </div>
-        <div className="flex flex-col gap-50">
-          <span className="text-[13px] font-semibold text-green-700">
-            고친 뒤
-          </span>
-          <p className="text-pretty font-bold text-gray-900">{next}</p>
-        </div>
+      <div className="flex flex-col gap-125 rounded-300 bg-white p-350 md:ml-800 md:p-500">
+        <span className="text-[15px] font-bold text-rose-600 md:text-[16px]">
+          강사 피드백
+        </span>
+        <p className="text-pretty text-[21px] font-bold leading-[1.5] tracking-[-0.3px] text-gray-900 md:text-[30px]">
+          {item.feedback}
+        </p>
+      </div>
+      <div className="flex flex-col gap-75">
+        <span className="text-[14px] font-semibold text-green-400">고친 뒤</span>
+        <p className="text-pretty text-[18px] font-bold leading-[1.6] text-white md:text-[22px]">
+          {item.next}
+        </p>
       </div>
     </li>
   );
@@ -351,31 +346,42 @@ export function ChallengeFeedbackSection() {
   return (
     <section
       id="feedback"
-      className="w-full bg-gray-900 px-300 py-1000 md:py-1500"
+      className="w-full bg-gray-900 px-300 py-1000 md:py-1750"
     >
-      <div className="mx-auto flex max-w-page flex-col items-center gap-600">
-        <SectionHeading
-          invert
-          label="피드백"
-          title={'내가 쓴 것, 내가 만든 것을\n강사가 직접 보고 답합니다'}
-          description="이론은 노션에, 실습은 GitHub에 남깁니다. 아래는 견본입니다."
-        />
-        <ul className="grid w-full gap-250 md:grid-cols-2 lg:w-10/12">
-          <FeedbackCard
-            kind="용어 피드백"
-            where="노션"
-            mine="훅: Claude에게 꼭 지키라고 알려 주는 규칙."
-            feedback="그건 CLAUDE.md에 더 가까워요. 알려 주는 것과 저절로 도는 것의 차이가 빠졌습니다. 지난주에 건 훅은 누가 실행했나요?"
-            next="훅: 정해 둔 순간에 내가 시키지 않아도 도는 장치."
-          />
-          <FeedbackCard
-            kind="실습 피드백"
-            where="GitHub Discussions"
-            mine="[2주차] 방명록을 배포했습니다. 글이 잘 저장됩니다."
-            feedback="저장까지 확인한 점 좋습니다. 그런데 지금은 누구나 남의 글을 지울 수 있어요. 어디서 막아야 할까요?"
-            next="Supabase 권한 규칙을 켜고, 남의 글 삭제가 막히는 화면을 캡처했습니다."
-          />
+      <div className="mx-auto flex max-w-page flex-col items-center gap-700 md:gap-900">
+        <div className="flex flex-col items-center gap-250 text-center">
+          <span className="text-[14px] font-semibold text-rose-400 md:text-[16px]">
+            이 과정의 핵심, 1:1 피드백
+          </span>
+          <h2 className="text-balance text-[32px] font-extrabold leading-[1.28] tracking-[-0.8px] text-white md:text-[52px]">
+            매주 내 결과물을 보고
+            <br />
+            강사가 직접 답합니다
+          </h2>
+          <p className="text-pretty text-[16px] leading-[1.65] text-white/75 md:text-[19px]">
+            돌아가기만 하는 코드에서 무엇이 빠졌는지 짚어 드립니다.
+          </p>
+        </div>
+        <ul className="grid w-full gap-250 md:grid-cols-3 md:gap-300 lg:w-10/12">
+          {FEEDBACK_WHEN.map((item) => (
+            <li key={item.title} className="flex flex-col gap-50">
+              <span className="text-[20px] font-bold text-white md:text-[24px]">
+                {item.title}
+              </span>
+              <span className="text-pretty text-[15px] leading-[1.6] text-white/70 md:text-[16px]">
+                {item.body}
+              </span>
+            </li>
+          ))}
         </ul>
+        <ul className="flex w-full flex-col gap-700 md:gap-900 lg:w-10/12">
+          {FEEDBACK_CASES.map((item) => (
+            <FeedbackCase key={item.kind} item={item} />
+          ))}
+        </ul>
+        <p className="text-[14px] text-white/50">
+          위 내용은 견본입니다. 실제 수강생의 글은 공개하지 않습니다.
+        </p>
       </div>
     </section>
   );
@@ -387,46 +393,37 @@ export function ChallengeDiffSection() {
       <div className="mx-auto flex max-w-page flex-col items-center gap-600">
         <SectionHeading
           label="다른 점"
-          title={
-            'AI, 인강, 1:1 과외와\n무엇이 다른가요?'
-          }
+          title={'AI와 혼자 할 때,\n인강을 볼 때와 무엇이 다른가요?'}
         />
-        <div className="w-full overflow-hidden rounded-300 border border-gray-200">
-          <div className="grid grid-cols-3 bg-gray-50 text-[13px] font-semibold text-gray-500 md:grid-cols-[0.8fr_1.1fr_1.1fr_1.2fr_1.8fr] md:text-[15px]">
-            <span className="hidden px-200 py-200 md:block" />
-            <span className="px-150 py-200 md:px-200">AI에게 묻기</span>
-            <span className="px-150 py-200 md:px-200">인강</span>
-            <span className="px-150 py-200 md:px-200">1:1 과외</span>
-            <span className="col-span-3 bg-rose-500 px-150 py-150 text-white md:col-span-1 md:px-200 md:py-200">
+        <div className="w-full overflow-hidden rounded-300 border border-gray-200 lg:w-10/12">
+          <div className="grid grid-cols-[1fr_1fr_1.35fr] bg-gray-50 text-[13px] font-semibold text-gray-500 md:grid-cols-[0.8fr_1.2fr_1.2fr_1.9fr] md:text-[16px]">
+            <span className="hidden px-250 py-200 md:block" />
+            <span className="px-150 py-200 md:px-250">AI와 혼자</span>
+            <span className="px-150 py-200 md:px-250">인강</span>
+            <span className="bg-rose-500 px-150 py-200 text-white md:px-250">
               6주 1:1 챌린지
             </span>
           </div>
           {DIFF_ROWS.map((row) => (
             <div
               key={row.label}
-              className="grid grid-cols-3 border-t border-gray-200 text-[14px] leading-[1.5] md:grid-cols-[0.8fr_1.1fr_1.1fr_1.2fr_1.8fr] md:text-[16px]"
+              className="grid grid-cols-[1fr_1fr_1.35fr] border-t border-gray-200 text-[14px] leading-[1.5] md:grid-cols-[0.8fr_1.2fr_1.2fr_1.9fr] md:text-[18px]"
             >
-              <span className="col-span-3 px-150 pt-200 text-[14px] font-bold text-gray-900 md:col-span-1 md:px-200 md:py-250 md:text-[16px]">
+              <span className="col-span-3 px-150 pt-200 text-[14px] font-bold text-gray-900 md:col-span-1 md:px-250 md:py-300 md:text-[17px]">
                 {row.label}
               </span>
-              <span className="text-pretty px-150 py-150 text-gray-500 md:px-200 md:py-250">
+              <span className="text-pretty px-150 py-200 text-gray-500 md:px-250 md:py-300">
                 {row.ai}
               </span>
-              <span className="text-pretty px-150 py-150 text-gray-500 md:px-200 md:py-250">
+              <span className="text-pretty px-150 py-200 text-gray-500 md:px-250 md:py-300">
                 {row.video}
               </span>
-              <span className="text-pretty px-150 py-150 text-gray-500 md:px-200 md:py-250">
-                {row.tutor}
-              </span>
-              <span className="col-span-3 text-pretty bg-rose-50 px-150 py-200 font-bold text-gray-900 md:col-span-1 md:px-200 md:py-250">
+              <span className="text-pretty bg-rose-50 px-150 py-200 font-bold text-gray-900 md:px-250 md:py-300">
                 {row.ours}
               </span>
             </div>
           ))}
         </div>
-        <p className="text-pretty text-[13px] leading-[1.6] text-gray-500 md:text-[14px]">
-          {DIFF_NOTE}
-        </p>
       </div>
     </section>
   );

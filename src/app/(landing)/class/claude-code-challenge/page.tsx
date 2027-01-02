@@ -58,9 +58,9 @@ export default function ClaudeCodeChallengePage() {
       <ChallengePhilosophySection />
       <ChallengeGainsSection />
       <ChallengeDiffSection />
+      <ChallengeFeedbackSection />
       <ChallengeWeeksSection />
       <ChallengeStudySection />
-      <ChallengeFeedbackSection />
       <ChallengeCertificateSection />
       <ChallengeInstructorSection />
       <ChallengePriceSection />

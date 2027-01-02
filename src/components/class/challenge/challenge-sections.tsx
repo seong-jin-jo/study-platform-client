@@ -1,8 +1,10 @@
+import Image from 'next/image';
 import type { ReactNode } from 'react';
 import ShareButton from '@/components/common/share/share-button';
 import { cn } from '@/components/common/ui/(shadcn)/lib/utils';
 import { WeekArtifactMock } from './challenge-artifact-mocks';
 import {
+  BEFORE_AFTER_PHOTOS,
   CHALLENGE_APPLY_HREF,
   CHALLENGE_APPLY_LABEL,
   CHALLENGE_NAME,
@@ -82,6 +84,43 @@ export function ApplyLink({
 }
 
 /* 1. 훅: 6주 뒤 남는 것 */
+/** 6주 전후 사진: 당근·숨고·크몽 대표 이미지와 같은 사진을 쓴다 */
+function BeforeAfterPhotos() {
+  return (
+    <figure className="flex w-full flex-col gap-100 md:w-10/12 lg:w-3/4">
+      <div className="grid grid-cols-2 overflow-hidden rounded-300">
+        {BEFORE_AFTER_PHOTOS.map((photo) => (
+          <div key={photo.when} className="flex flex-col">
+            <div className="relative aspect-[5/4] w-full">
+              <Image
+                src={photo.image}
+                alt={photo.text}
+                fill
+                priority
+                sizes="(min-width: 768px) 450px, 50vw"
+                className="object-cover"
+              />
+            </div>
+            <div
+              className={`flex flex-1 flex-col gap-25 px-175 py-200 text-left md:px-300 md:py-250 ${photo.tone}`}
+            >
+              <span className="text-[13px] font-semibold opacity-80 md:text-[15px]">
+                {photo.when}
+              </span>
+              <span className="text-balance text-[16px] font-bold leading-[1.4] md:text-[22px]">
+                {photo.text}
+              </span>
+            </div>
+          </div>
+        ))}
+      </div>
+      <figcaption className="text-right text-[12px] text-white/50">
+        사진은 AI로 만든 연출 이미지
+      </figcaption>
+    </figure>
+  );
+}
+
 export function ChallengeHeroSection() {
   return (
     <section className="w-full bg-gray-900 px-300 pb-1000 pt-1000 text-white md:pb-1500 md:pt-1250">
@@ -103,6 +142,8 @@ export function ChallengeHeroSection() {
             {HERO_GOAL}
           </p>
         </div>
+
+        <BeforeAfterPhotos />
 
         <div className="flex w-full flex-col gap-150 md:w-10/12 lg:w-3/4">
           <span className="text-[13px] font-semibold text-white/60 md:text-[14px]">
