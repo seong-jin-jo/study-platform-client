@@ -474,10 +474,10 @@ export function ChallengePriceSection() {
               6주 전체
             </span>
             <span className="text-[44px] font-extrabold tracking-[-1px] text-gray-900 md:text-[56px]">
-              30만원
+              25만원
             </span>
             <span className="text-[15px] text-gray-600 md:text-[16px]">
-              한 주 5만원
+              한 주 4만원대
             </span>
           </div>
           <div className="flex flex-col items-center gap-75 rounded-200 bg-rose-50 p-300 text-center">

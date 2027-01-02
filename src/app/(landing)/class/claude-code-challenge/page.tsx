@@ -22,7 +22,7 @@ import { ChallengeStickyCta } from '@/components/class/challenge/challenge-stick
 
 const TITLE = '클로드 코드(Claude Code) 6주 1:1 챌린지 | ZERO ONE IT';
 const DESCRIPTION =
-  '내 분야에서 AI 활용 상위 1%로. 6주 동안 매주 결과물과 노하우를 하나씩 쌓고 1:1로 확인받습니다. 30만원, 합격한 분만 결제하고 7일 안 전액 환불.';
+  '내 분야에서 AI 활용 상위 1%로. 6주 동안 매주 결과물과 노하우를 하나씩 쌓고 1:1로 확인받습니다. 25만원, 합격한 분만 결제하고 7일 안 전액 환불.';
 const URL = 'https://www.zeroone.it.kr/class/claude-code-challenge';
 
 export const metadata: Metadata = {

@@ -7,6 +7,7 @@ import { ResultChip } from './challenge-artifact-mocks';
 import { SectionHeading } from './challenge-sections';
 import {
   BEFORE_AFTER,
+  DIFF_NOTE,
   DIFF_ROWS,
   GAINS,
   MARKET_FACTS,
@@ -387,38 +388,45 @@ export function ChallengeDiffSection() {
         <SectionHeading
           label="다른 점"
           title={
-            'AI는 답을, 인강은 지식을 줍니다.\n여기서는 실력을 검증받습니다'
+            'AI, 인강, 1:1 과외와\n무엇이 다른가요?'
           }
         />
-        <div className="w-full overflow-hidden rounded-300 border border-gray-200 lg:w-10/12">
-          <div className="grid grid-cols-[1fr_1fr_1.5fr] bg-gray-50 text-[13px] font-semibold text-gray-500 md:grid-cols-[1fr_1.3fr_1.3fr_2fr] md:text-[15px]">
-            <span className="hidden px-250 py-200 md:block" />
-            <span className="px-150 py-200 md:px-250">AI에게 묻기</span>
-            <span className="px-150 py-200 md:px-250">인강</span>
-            <span className="bg-rose-500 px-150 py-200 text-white md:px-250">
+        <div className="w-full overflow-hidden rounded-300 border border-gray-200">
+          <div className="grid grid-cols-3 bg-gray-50 text-[13px] font-semibold text-gray-500 md:grid-cols-[0.8fr_1.1fr_1.1fr_1.2fr_1.8fr] md:text-[15px]">
+            <span className="hidden px-200 py-200 md:block" />
+            <span className="px-150 py-200 md:px-200">AI에게 묻기</span>
+            <span className="px-150 py-200 md:px-200">인강</span>
+            <span className="px-150 py-200 md:px-200">1:1 과외</span>
+            <span className="col-span-3 bg-rose-500 px-150 py-150 text-white md:col-span-1 md:px-200 md:py-200">
               6주 1:1 챌린지
             </span>
           </div>
           {DIFF_ROWS.map((row) => (
             <div
               key={row.label}
-              className="grid grid-cols-[1fr_1fr_1.5fr] border-t border-gray-200 text-[14px] leading-[1.5] md:grid-cols-[1fr_1.3fr_1.3fr_2fr] md:text-[17px]"
+              className="grid grid-cols-3 border-t border-gray-200 text-[14px] leading-[1.5] md:grid-cols-[0.8fr_1.1fr_1.1fr_1.2fr_1.8fr] md:text-[16px]"
             >
-              <span className="col-span-3 px-150 pt-200 text-[13px] font-bold text-gray-900 md:col-span-1 md:px-250 md:py-300 md:text-[17px]">
+              <span className="col-span-3 px-150 pt-200 text-[14px] font-bold text-gray-900 md:col-span-1 md:px-200 md:py-250 md:text-[16px]">
                 {row.label}
               </span>
-              <span className="text-pretty px-150 py-200 text-gray-500 md:px-250 md:py-300">
+              <span className="text-pretty px-150 py-150 text-gray-500 md:px-200 md:py-250">
                 {row.ai}
               </span>
-              <span className="text-pretty px-150 py-200 text-gray-500 md:px-250 md:py-300">
+              <span className="text-pretty px-150 py-150 text-gray-500 md:px-200 md:py-250">
                 {row.video}
               </span>
-              <span className="text-pretty bg-rose-50 px-150 py-200 font-bold text-gray-900 md:px-250 md:py-300">
+              <span className="text-pretty px-150 py-150 text-gray-500 md:px-200 md:py-250">
+                {row.tutor}
+              </span>
+              <span className="col-span-3 text-pretty bg-rose-50 px-150 py-200 font-bold text-gray-900 md:col-span-1 md:px-200 md:py-250">
                 {row.ours}
               </span>
             </div>
           ))}
         </div>
+        <p className="text-pretty text-[13px] leading-[1.6] text-gray-500 md:text-[14px]">
+          {DIFF_NOTE}
+        </p>
       </div>
     </section>
   );
